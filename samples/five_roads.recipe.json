@@ -1,0 +1,92 @@
+{
+  "format": "roadworks-recipe",
+  "version": 1,
+  "name": "five_roads",
+  "seed": 0,
+  "types": [],
+  "nodes": [
+    {
+      "id": "c",
+      "at": [0, 0],
+      "kind": "auto",
+      "corner_radius": 6
+    },
+    {
+      "id": "e0",
+      "at": [60, 0],
+      "kind": "open_end",
+      "corner_radius": 6
+    },
+    {
+      "id": "e72",
+      "at": [18.541, 57.063],
+      "kind": "open_end",
+      "corner_radius": 6
+    },
+    {
+      "id": "e144",
+      "at": [-48.541, 35.267],
+      "kind": "open_end",
+      "corner_radius": 6
+    },
+    {
+      "id": "e216",
+      "at": [-48.541, -35.267],
+      "kind": "open_end",
+      "corner_radius": 6
+    },
+    {
+      "id": "e288",
+      "at": [18.541, -57.063],
+      "kind": "open_end",
+      "corner_radius": 6
+    }
+  ],
+  "roads": [
+    {
+      "id": "c_e0",
+      "from": "c",
+      "to": "e0",
+      "type": "urban_street",
+      "via": [],
+      "curve": "straight",
+      "bend_radius": 15
+    },
+    {
+      "id": "c_e72",
+      "from": "c",
+      "to": "e72",
+      "type": "urban_street",
+      "via": [],
+      "curve": "straight",
+      "bend_radius": 15
+    },
+    {
+      "id": "c_e144",
+      "from": "c",
+      "to": "e144",
+      "type": "boulevard",
+      "via": [],
+      "curve": "straight",
+      "bend_radius": 15
+    },
+    {
+      "id": "c_e216",
+      "from": "c",
+      "to": "e216",
+      "type": "urban_street",
+      "via": [],
+      "curve": "straight",
+      "bend_radius": 15
+    },
+    {
+      "id": "c_e288",
+      "from": "c",
+      "to": "e288",
+      "type": "urban_street",
+      "via": [],
+      "curve": "straight",
+      "bend_radius": 15
+    }
+  ]
+}

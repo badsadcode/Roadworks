@@ -1,0 +1,62 @@
+{
+  "format": "roadworks-recipe",
+  "version": 1,
+  "name": "fork_25",
+  "seed": 0,
+  "types": [],
+  "nodes": [
+    {
+      "id": "c",
+      "at": [0, 0],
+      "kind": "auto",
+      "corner_radius": 6
+    },
+    {
+      "id": "e0",
+      "at": [60, 0],
+      "kind": "open_end",
+      "corner_radius": 6
+    },
+    {
+      "id": "e180",
+      "at": [-60, 0],
+      "kind": "open_end",
+      "corner_radius": 6
+    },
+    {
+      "id": "e25",
+      "at": [54.378, 25.357],
+      "kind": "open_end",
+      "corner_radius": 6
+    }
+  ],
+  "roads": [
+    {
+      "id": "c_e0",
+      "from": "c",
+      "to": "e0",
+      "type": "urban_street",
+      "via": [],
+      "curve": "straight",
+      "bend_radius": 15
+    },
+    {
+      "id": "c_e180",
+      "from": "c",
+      "to": "e180",
+      "type": "urban_street",
+      "via": [],
+      "curve": "straight",
+      "bend_radius": 15
+    },
+    {
+      "id": "c_e25",
+      "from": "c",
+      "to": "e25",
+      "type": "urban_street",
+      "via": [],
+      "curve": "straight",
+      "bend_radius": 15
+    }
+  ]
+}

@@ -14,5 +14,7 @@
   </ItemGroup>
   <ItemGroup>
     <Using Include="Xunit" />
+    <!-- a copy of NoorEngine docs/interchange/noor.asset.schema.json -->
+    <None Include="noor.asset.schema.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

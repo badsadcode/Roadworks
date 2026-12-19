@@ -1,0 +1,47 @@
+{
+  "format": "roadworks-recipe",
+  "version": 1,
+  "name": "width_change",
+  "seed": 0,
+  "types": [],
+  "nodes": [
+    {
+      "id": "a",
+      "at": [-60, 0],
+      "kind": "open_end",
+      "corner_radius": 6
+    },
+    {
+      "id": "b",
+      "at": [0, 0],
+      "kind": "auto",
+      "corner_radius": 6
+    },
+    {
+      "id": "c",
+      "at": [60, 0],
+      "kind": "open_end",
+      "corner_radius": 6
+    }
+  ],
+  "roads": [
+    {
+      "id": "a_b",
+      "from": "a",
+      "to": "b",
+      "type": "boulevard",
+      "via": [],
+      "curve": "straight",
+      "bend_radius": 15
+    },
+    {
+      "id": "b_c",
+      "from": "b",
+      "to": "c",
+      "type": "residential_street",
+      "via": [],
+      "curve": "straight",
+      "bend_radius": 15
+    }
+  ]
+}

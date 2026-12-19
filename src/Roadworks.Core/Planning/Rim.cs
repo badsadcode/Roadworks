@@ -279,7 +279,7 @@ internal sealed class Rim
             }
             k++;
             Smooth(run);
-            // how it ends: round when little or nothing follows, flush against what does follow
+            // how it ends: flush against a strip about as wide that follows, round otherwise
             if (layer != Layer.Kerb)
             {
                 var before = ring[(first + n - 1) % n]; var after = ring[k % n];
@@ -293,7 +293,7 @@ internal sealed class Rim
         void End(Run run, bool cut, double next, bool atStart)
         {
             double r = atStart ? run.Width[0].R : run.Width[^1].R;
-            if (cut || next >= r / 2) return;
+            if (cut || next >= r * 0.8) return;
             if (atStart) run.RoundStart = true; else run.RoundEnd = true;
             if (layer == Layer.Shoulder) return;
             // end a little earlier, so that the rounding stays beside the kerb

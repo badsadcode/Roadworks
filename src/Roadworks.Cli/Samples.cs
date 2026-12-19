@@ -95,11 +95,11 @@ public static class Samples
     {
         var list = new List<Sample>
         {
-            new("roundabout", "Roundabout", Demo(), (-39, 108.5, 78, 47)),
-            new("crossroads", "Crossroads", Demo(), (-39, -23.5, 78, 47)),
-            new("fork_25", "Fork at 25 degrees", Star("fork_25", 60, (0, "urban_street"), (180, "urban_street"), (25, "urban_street")), (-23, -23, 46, 46)),
-            new("boulevard_t", "Boulevard with a side street", Star("boulevard_t", 60, (0, "boulevard"), (180, "boulevard"), (90, "urban_street")), (-23, -23, 46, 46)),
-            new("five_roads", "Five roads", Star("five_roads", 60, (0, "urban_street"), (72, "urban_street"), (144, "boulevard"), (216, "urban_street"), (288, "urban_street")), (-23, -23, 46, 46)),
+            new("roundabout", "Roundabout", Demo(), (-60, 91.9, 120, 72.3)),
+            new("crossroads", "Crossroads", Demo(), (-60, -34.4, 120, 72.3)),
+            new("fork_25", "Fork at 25 degrees", Star("fork_25", 60, (0, "urban_street"), (180, "urban_street"), (25, "urban_street")), (-45, -45, 90, 90)),
+            new("boulevard_t", "Boulevard with a side street", Star("boulevard_t", 60, (0, "boulevard"), (180, "boulevard"), (90, "urban_street")), (-45, -45, 90, 90)),
+            new("five_roads", "Five roads", Star("five_roads", 60, (0, "urban_street"), (72, "urban_street"), (144, "boulevard"), (216, "urban_street"), (288, "urban_street")), (-45, -45, 90, 90)),
         };
 
         var t = New("width_change");

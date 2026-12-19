@@ -1,0 +1,228 @@
+{
+  "format": "roadworks-recipe",
+  "version": 1,
+  "name": "small_town",
+  "seed": 0,
+  "types": [],
+  "nodes": [
+    {
+      "id": "w",
+      "at": [-130, 5],
+      "kind": "open_end",
+      "corner_radius": 6
+    },
+    {
+      "id": "x1",
+      "at": [-60, 0],
+      "kind": "auto",
+      "corner_radius": 6
+    },
+    {
+      "id": "x2",
+      "at": [0, 0],
+      "kind": "auto",
+      "corner_radius": 6
+    },
+    {
+      "id": "ring",
+      "at": [85, 10],
+      "kind": "roundabout",
+      "corner_radius": 6
+    },
+    {
+      "id": "e",
+      "at": [170, 0],
+      "kind": "open_end",
+      "corner_radius": 6
+    },
+    {
+      "id": "n1",
+      "at": [-70, -90],
+      "kind": "open_end",
+      "corner_radius": 6
+    },
+    {
+      "id": "n2",
+      "at": [12, -80],
+      "kind": "auto",
+      "corner_radius": 6
+    },
+    {
+      "id": "n3",
+      "at": [95, -90],
+      "kind": "open_end",
+      "corner_radius": 6
+    },
+    {
+      "id": "s1",
+      "at": [-55, 70],
+      "kind": "auto",
+      "corner_radius": 6
+    },
+    {
+      "id": "s2",
+      "at": [8, 60],
+      "kind": "auto",
+      "corner_radius": 6
+    },
+    {
+      "id": "s3",
+      "at": [80, 95],
+      "kind": "open_end",
+      "corner_radius": 6
+    },
+    {
+      "id": "dead",
+      "at": [-110, 60],
+      "kind": "auto",
+      "corner_radius": 6
+    },
+    {
+      "id": "far",
+      "at": [40, -50],
+      "kind": "auto",
+      "corner_radius": 6
+    }
+  ],
+  "roads": [
+    {
+      "id": "w_x1",
+      "from": "w",
+      "to": "x1",
+      "type": "boulevard",
+      "via": [],
+      "curve": "straight",
+      "bend_radius": 15
+    },
+    {
+      "id": "x1_x2",
+      "from": "x1",
+      "to": "x2",
+      "type": "boulevard",
+      "via": [],
+      "curve": "straight",
+      "bend_radius": 15
+    },
+    {
+      "id": "x2_ring",
+      "from": "x2",
+      "to": "ring",
+      "type": "boulevard",
+      "via": [[40, 2]
+      ],
+      "curve": "smooth",
+      "bend_radius": 15
+    },
+    {
+      "id": "ring_e",
+      "from": "ring",
+      "to": "e",
+      "type": "rural_road",
+      "via": [[130, 12]
+      ],
+      "curve": "smooth",
+      "bend_radius": 15
+    },
+    {
+      "id": "x1_n1",
+      "from": "x1",
+      "to": "n1",
+      "type": "urban_street",
+      "via": [],
+      "curve": "straight",
+      "bend_radius": 15
+    },
+    {
+      "id": "x2_n2",
+      "from": "x2",
+      "to": "n2",
+      "type": "green_street",
+      "via": [],
+      "curve": "straight",
+      "bend_radius": 15
+    },
+    {
+      "id": "ring_n3",
+      "from": "ring",
+      "to": "n3",
+      "type": "urban_street",
+      "via": [],
+      "curve": "straight",
+      "bend_radius": 15
+    },
+    {
+      "id": "n2_far",
+      "from": "n2",
+      "to": "far",
+      "type": "residential_street",
+      "via": [],
+      "curve": "straight",
+      "bend_radius": 15
+    },
+    {
+      "id": "far_n3",
+      "from": "far",
+      "to": "n3",
+      "type": "residential_street",
+      "via": [],
+      "curve": "straight",
+      "bend_radius": 15
+    },
+    {
+      "id": "x1_s1",
+      "from": "x1",
+      "to": "s1",
+      "type": "residential_street",
+      "via": [],
+      "curve": "straight",
+      "bend_radius": 15
+    },
+    {
+      "id": "s1_s2",
+      "from": "s1",
+      "to": "s2",
+      "type": "cobbled_street",
+      "via": [],
+      "curve": "straight",
+      "bend_radius": 15
+    },
+    {
+      "id": "x2_s2",
+      "from": "x2",
+      "to": "s2",
+      "type": "one_sided_street",
+      "via": [],
+      "curve": "straight",
+      "bend_radius": 15
+    },
+    {
+      "id": "s2_s3",
+      "from": "s2",
+      "to": "s3",
+      "type": "gravel_road",
+      "via": [[45, 72]
+      ],
+      "curve": "smooth",
+      "bend_radius": 15
+    },
+    {
+      "id": "ring_s3",
+      "from": "ring",
+      "to": "s3",
+      "type": "dirt_road",
+      "via": [[92, 55]
+      ],
+      "curve": "smooth",
+      "bend_radius": 15
+    },
+    {
+      "id": "s1_dead",
+      "from": "s1",
+      "to": "dead",
+      "type": "residential_street",
+      "via": [],
+      "curve": "straight",
+      "bend_radius": 15
+    }
+  ]
+}

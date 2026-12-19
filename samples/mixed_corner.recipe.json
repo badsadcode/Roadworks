@@ -1,0 +1,77 @@
+{
+  "format": "roadworks-recipe",
+  "version": 1,
+  "name": "mixed_corner",
+  "seed": 0,
+  "types": [],
+  "nodes": [
+    {
+      "id": "c",
+      "at": [0, 0],
+      "kind": "auto",
+      "corner_radius": 6
+    },
+    {
+      "id": "w",
+      "at": [-45, 0],
+      "kind": "open_end",
+      "corner_radius": 6
+    },
+    {
+      "id": "e",
+      "at": [45, 0],
+      "kind": "open_end",
+      "corner_radius": 6
+    },
+    {
+      "id": "s",
+      "at": [5, 45],
+      "kind": "open_end",
+      "corner_radius": 6
+    },
+    {
+      "id": "n",
+      "at": [-8, -45],
+      "kind": "open_end",
+      "corner_radius": 6
+    }
+  ],
+  "roads": [
+    {
+      "id": "w_c",
+      "from": "w",
+      "to": "c",
+      "type": "urban_street",
+      "via": [],
+      "curve": "straight",
+      "bend_radius": 15
+    },
+    {
+      "id": "c_e",
+      "from": "c",
+      "to": "e",
+      "type": "one_sided_street",
+      "via": [],
+      "curve": "straight",
+      "bend_radius": 15
+    },
+    {
+      "id": "c_s",
+      "from": "c",
+      "to": "s",
+      "type": "dirt_road",
+      "via": [],
+      "curve": "straight",
+      "bend_radius": 15
+    },
+    {
+      "id": "c_n",
+      "from": "c",
+      "to": "n",
+      "type": "gravel_road",
+      "via": [],
+      "curve": "straight",
+      "bend_radius": 15
+    }
+  ]
+}

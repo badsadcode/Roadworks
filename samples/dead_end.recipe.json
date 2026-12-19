@@ -1,0 +1,32 @@
+{
+  "format": "roadworks-recipe",
+  "version": 1,
+  "name": "dead_end",
+  "seed": 0,
+  "types": [],
+  "nodes": [
+    {
+      "id": "a",
+      "at": [-45, 0],
+      "kind": "open_end",
+      "corner_radius": 6
+    },
+    {
+      "id": "b",
+      "at": [20, 0],
+      "kind": "auto",
+      "corner_radius": 6
+    }
+  ],
+  "roads": [
+    {
+      "id": "a_b",
+      "from": "a",
+      "to": "b",
+      "type": "boulevard",
+      "via": [],
+      "curve": "straight",
+      "bend_radius": 15
+    }
+  ]
+}

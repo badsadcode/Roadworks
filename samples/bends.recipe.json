@@ -1,0 +1,33 @@
+{
+  "format": "roadworks-recipe",
+  "version": 1,
+  "name": "bends",
+  "seed": 0,
+  "types": [],
+  "nodes": [
+    {
+      "id": "a",
+      "at": [-60, -20],
+      "kind": "open_end",
+      "corner_radius": 6
+    },
+    {
+      "id": "b",
+      "at": [60, 25],
+      "kind": "open_end",
+      "corner_radius": 6
+    }
+  ],
+  "roads": [
+    {
+      "id": "a_b",
+      "from": "a",
+      "to": "b",
+      "type": "boulevard",
+      "via": [[-20, -20],[0, 20]
+      ],
+      "curve": "straight",
+      "bend_radius": 15
+    }
+  ]
+}

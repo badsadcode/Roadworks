@@ -1,0 +1,186 @@
+{
+  "format": "roadworks-recipe",
+  "version": 1,
+  "name": "noorroads_demo",
+  "seed": 0,
+  "types": [],
+  "nodes": [
+    {
+      "id": "centre",
+      "at": [0, 0],
+      "kind": "auto",
+      "corner_radius": 6.5
+    },
+    {
+      "id": "roundabout",
+      "at": [0, 140],
+      "kind": "roundabout",
+      "corner_radius": 6,
+      "roundabout": {
+        "island_radius": 9.5,
+        "ring_width": 7.5,
+        "flare_radius": 12,
+        "outer_radius": 17
+      }
+    },
+    {
+      "id": "south_t",
+      "at": [0, -135],
+      "kind": "auto",
+      "corner_radius": 6
+    },
+    {
+      "id": "west",
+      "at": [-150, 0],
+      "kind": "auto",
+      "corner_radius": 6
+    },
+    {
+      "id": "east",
+      "at": [150, 0],
+      "kind": "auto",
+      "corner_radius": 6
+    },
+    {
+      "id": "highway_west",
+      "at": [-170, -135],
+      "kind": "auto",
+      "corner_radius": 6
+    },
+    {
+      "id": "highway_east",
+      "at": [180, -135],
+      "kind": "auto",
+      "corner_radius": 6
+    },
+    {
+      "id": "north",
+      "at": [15, 275],
+      "kind": "open_end",
+      "corner_radius": 6
+    },
+    {
+      "id": "north_east",
+      "at": [155, 165],
+      "kind": "open_end",
+      "corner_radius": 6
+    },
+    {
+      "id": "north_west",
+      "at": [-145, 150],
+      "kind": "open_end",
+      "corner_radius": 6
+    }
+  ],
+  "roads": [
+    {
+      "id": "centre_roundabout",
+      "from": "centre",
+      "to": "roundabout",
+      "type": "boulevard",
+      "via": [[12, 70]
+      ],
+      "curve": "smooth",
+      "bend_radius": 15
+    },
+    {
+      "id": "centre_south_t",
+      "from": "centre",
+      "to": "south_t",
+      "type": "boulevard",
+      "via": [],
+      "curve": "straight",
+      "bend_radius": 15
+    },
+    {
+      "id": "centre_west",
+      "from": "centre",
+      "to": "west",
+      "type": "urban_street",
+      "via": [[-75, -15]
+      ],
+      "curve": "smooth",
+      "bend_radius": 15
+    },
+    {
+      "id": "centre_east",
+      "from": "centre",
+      "to": "east",
+      "type": "urban_street",
+      "via": [[75, 12]
+      ],
+      "curve": "smooth",
+      "bend_radius": 15
+    },
+    {
+      "id": "highway_west_south_t",
+      "from": "highway_west",
+      "to": "south_t",
+      "type": "highway",
+      "via": [[-85, -145]
+      ],
+      "curve": "smooth",
+      "bend_radius": 15
+    },
+    {
+      "id": "south_t_highway_east",
+      "from": "south_t",
+      "to": "highway_east",
+      "type": "highway",
+      "via": [[90, -125]
+      ],
+      "curve": "smooth",
+      "bend_radius": 15
+    },
+    {
+      "id": "east_highway_east",
+      "from": "east",
+      "to": "highway_east",
+      "type": "rural_road",
+      "via": [[175, -65]
+      ],
+      "curve": "smooth",
+      "bend_radius": 15
+    },
+    {
+      "id": "roundabout_north",
+      "from": "roundabout",
+      "to": "north",
+      "type": "rural_road",
+      "via": [[-18, 210]
+      ],
+      "curve": "smooth",
+      "bend_radius": 15
+    },
+    {
+      "id": "roundabout_north_east",
+      "from": "roundabout",
+      "to": "north_east",
+      "type": "gravel_road",
+      "via": [[80, 135],[120, 175]
+      ],
+      "curve": "smooth",
+      "bend_radius": 15
+    },
+    {
+      "id": "roundabout_north_west",
+      "from": "roundabout",
+      "to": "north_west",
+      "type": "industrial_road",
+      "via": [[-75, 160]
+      ],
+      "curve": "smooth",
+      "bend_radius": 15
+    },
+    {
+      "id": "west_highway_west",
+      "from": "west",
+      "to": "highway_west",
+      "type": "industrial_road",
+      "via": [[-175, -65]
+      ],
+      "curve": "smooth",
+      "bend_radius": 15
+    }
+  ]
+}
