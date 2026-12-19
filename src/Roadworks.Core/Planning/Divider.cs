@@ -106,11 +106,19 @@ internal static class Divider
         graph.Split(bendsAt);
 
         // ---- the final triangles
-        var final = graph.Lines().ToList();
-        if (final.Count == 0) return new([], [], [], []);
-        var (end, map2) = Triangulate(graph.Points, final.Select(l => (l.U, l.V)).ToList());
-        AddInside(end, final, map2, bendsAt);
-        end.Thicken(0.02);
+        Triangulation end;
+        List<(int U, int V, int Right, int Left)> final;
+        int[] map2;
+        for (int round = 0; ; round++)
+        {
+            final = graph.Lines().ToList();
+            if (final.Count == 0) return new([], [], [], []);
+            (end, map2) = Triangulate(graph.Points, final.Select(l => (l.U, l.V)).ToList());
+            AddInside(end, final, map2, bendsAt);
+            end.Thicken(0.02);
+            // in a narrow strip a splinter can be unavoidable with the points there are; one more, opposite it, helps
+            if (round == 3 || !graph.Widen(Splinters(end, map2))) break;
+        }
         var belongs = Flood(end, final, map2);
 
         var verts = new List<Mm>();
@@ -257,6 +265,27 @@ internal static class Divider
             }
             if (!any) return;
         }
+    }
+
+    /// <summary>For every triangle thinner than 5 mm: its flat corner, and the fixed lines on the far side of its long edge.</summary>
+    private static List<(Mm At, int U, int V)> Splinters(Triangulation tri, int[] map)
+    {
+        var found = new List<(Mm, int, int)>();
+        var back = new Dictionary<int, int>();
+        for (int i = 0; i < map.Length; i++) if (map[i] >= 0) back[map[i]] = i;
+        for (int t = 0; t < tri.TriangleCount; t++)
+        {
+            if (tri.IsOuter(t)) continue;
+            P2 At(int i) => tri.Points[tri.Corner(t, i % 3)].ToP2();
+            int flat = Enumerable.Range(0, 3).MaxBy(i => P2.Distance(At(i + 1), At(i + 2)));
+            P2 a = At(flat + 1), b = At(flat + 2);
+            if (P2.Cross(b - a, At(flat) - a) / P2.Distance(a, b) >= 0.005 || tri.IsFixed(t, flat)) continue;
+            int u = tri.Neighbour(t, flat);
+            for (int i = 0; i < 3; i++)
+                if (tri.IsFixed(u, i) && back.TryGetValue(tri.Corner(u, (i + 1) % 3), out int p) && back.TryGetValue(tri.Corner(u, (i + 2) % 3), out int q))
+                    found.Add((tri.Points[tri.Corner(t, flat)], p, q));
+        }
+        return found;
     }
 
     private static bool BesideLine(Triangulation tri, Mm p)

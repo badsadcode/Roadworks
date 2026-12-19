@@ -23,6 +23,8 @@ The heart of it, explained in [CONCEPT.md](CONCEPT.md). Details that matter:
   Who owns a triangle follows from the lines crossed on the way to it; nothing is measured, so nothing can be misjudged.
 - A line is only cut when both pieces are shorter than it was. Without that rule, two points on the two sides of a
   4 cm line sent it back and forth for ever (found by the first samples).
+- In a strip that narrows to almost nothing, the points at hand can leave no choice but a splinter. Then the line opposite
+  gets one more point (seed 10235).
 
 ## D4: NetTopologySuite prepares the shapes; Clipper2 was tried and dropped
 Uniting and growing shapes is a library's job. Both candidates were built in and compared:

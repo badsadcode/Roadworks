@@ -161,4 +161,26 @@ internal sealed class Outlines(IReadOnlyList<Mm> source)
             Cut(p, depth + 1); Cut(q, depth + 1);
         }
     }
+
+    /// <summary>Adds a vertex to each of these lines where it passes the given spot. Says whether it could do anything.</summary>
+    public bool Widen(List<(Mm At, int U, int V)> wanted)
+    {
+        bool any = false;
+        foreach (var (at, u, v) in wanted)
+        {
+            var e = _edges.Find(e => !e.Dead && ((e.U == u && e.V == v) || (e.U == v && e.V == u)));
+            if (e == null) continue;
+            P2 a = _points[e.U].ToP2(), b = _points[e.V].ToP2();
+            at.ToP2().ToSegment(a, b, out double t);
+            double l = P2.Distance(a, b);
+            if (t * l < 0.05 || (1 - t) * l < 0.05) continue;
+            int m = _points.Count;
+            _points.Add(Mm.From(P2.Lerp(a, b, t)));
+            e.Dead = true;
+            _edges.Add(new Edge { U = e.U, V = m, Right = e.Right, Left = e.Left });
+            _edges.Add(new Edge { U = m, V = e.V, Right = e.Right, Left = e.Left });
+            any = true;
+        }
+        return any;
+    }
 }

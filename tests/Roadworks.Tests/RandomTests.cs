@@ -21,6 +21,11 @@ public class RandomTests(ITestOutputHelper output)
     }
 
     [Fact]
+    public void Seeds_that_once_failed_stay_fixed() =>
+        // 10235: a splinter in the distant version; 574 and 898: a median that ran into the outer kerb
+        Assert.All(new ulong[] { 574, 898, 10235 }, seed => Assert.Null(Torture.Try(seed)));
+
+    [Fact]
     public void Neighbouring_seeds_give_different_networks()
     {
         // they once did not: each was the last one's sequence moved by one place
