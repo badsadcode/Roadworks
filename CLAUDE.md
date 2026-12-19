@@ -20,7 +20,7 @@ together, stop: that is the mistake this project exists to undo.
 | `src/Roadworks.Cli` | the command, samples, random networks, benchmark |
 
 ## Habits
-- Build and test: `dotnet build Roadworks.slnx -c Release`, `dotnet test Roadworks.slnx -c Release` (about 4 minutes; `ROADWORKS_SEEDS=200` for a quick look).
+- Build and test: `dotnet build Roadworks.slnx -c Release`, `dotnet test Roadworks.slnx -c Release` (about 5 minutes; `ROADWORKS_SEEDS=200` for a quick look).
 - After any change in `Planning` or `Geometry`: run the tests, and **look** at `roadworks samples out/look`. Clean is not the same as right.
 - A failing seed is a bug in the planning, not in the test. Do not loosen a limit to make it pass. Recipe and picture are in `out/torture`.
 - Same recipe, same bytes: no clocks, no `Random`, no results that depend on the order of threads or dictionaries.

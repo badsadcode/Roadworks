@@ -126,9 +126,14 @@ internal sealed class Outlines(IReadOnlyList<Mm> source)
         return found;
     }
 
+    /// <summary>
+    /// Whether a line from a to c would lie along another line leaving a: hair-close at the far end, or making a needle
+    /// (an angle under two degrees) sharper than it was with v. A needle is no gap, but close to its tip the two lines
+    /// are nearer to each other than anything in a plan should be.
+    /// </summary>
     private bool Beside(int a, int c, int v)
     {
-        P2 o = _points[a].ToP2(), d = _points[c].ToP2() - o;
+        P2 o = _points[a].ToP2(), d = _points[c].ToP2() - o, before = _points[v].ToP2() - o;
         double l = d.Length;
         foreach (var e in _at[a])
         {
@@ -138,6 +143,8 @@ internal sealed class Outlines(IReadOnlyList<Mm> source)
             if (P2.Dot(d, f) <= 0) continue;
             // how far the end of the shorter one is from the longer one
             if (Math.Abs(P2.Cross(d, f)) / Math.Max(l, f.Length) < Arrangement.Reach / Mm.PerMetre) return true;
+            double angle = Math.Abs(P2.Cross(d, f)) / (l * f.Length);
+            if (angle < 0.035 && (P2.Dot(before, f) <= 0 || angle < 0.99 * Math.Abs(P2.Cross(before, f)) / (before.Length * f.Length))) return true;
         }
         return false;
     }

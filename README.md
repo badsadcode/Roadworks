@@ -47,10 +47,10 @@ NoorRoads takes about 1000 per 100 m for the surface alone. Longer straight stre
 
 | Whole town, junctions included | Triangles per 100 m | Distant version | Time to build |
 |---|---|---|---|
-| 104 roads, 8.2 km, flat | 377 + 35 paint | 114 | 1.2 s |
+| 104 roads, 8.2 km, flat | 377 + 35 paint | 114 | 1.3 s |
 | 104 roads, 8.2 km, hills | 462 + 111 paint | 127 | 1.3 s |
-| 338 roads, 27 km, flat | 345 + 21 paint | 104 | 5.1 s |
-| 338 roads, 27 km, hills | 435 + 73 paint | 119 | 5.2 s |
+| 338 roads, 27 km, flat | 345 + 21 paint | 104 | 5.3 s |
+| 338 roads, 27 km, hills | 435 + 73 paint | 119 | 5.5 s |
 
 Building is something for loading time or a background thread, not for a single frame.
 

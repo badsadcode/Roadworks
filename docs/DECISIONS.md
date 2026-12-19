@@ -24,7 +24,8 @@ The heart of it, explained in [CONCEPT.md](CONCEPT.md). Details that matter:
 - A line is only cut when both pieces are shorter than it was. Without that rule, two points on the two sides of a
   4 cm line sent it back and forth for ever (found by the first samples).
 - In a strip that narrows to almost nothing, the points at hand can leave no choice but a splinter. Then the line opposite
-  gets one more point (seed 10235).
+  gets one more point (seed 10235). And simplifying a line may not make a needle, two lines leaving one point at under two
+  degrees (seed 504560).
 
 ## D4: NetTopologySuite prepares the shapes; Clipper2 was tried and dropped
 Uniting and growing shapes is a library's job. Both candidates were built in and compared:
@@ -34,6 +35,8 @@ Uniting and growing shapes is a library's job. Both candidates were built in and
   without an error. NetTopologySuite got the same corner right.
 - **NetTopologySuite** (BSD-3 licence, maintained: commits this month, no known security warnings) is used in
   `Geometry/Shapes.cs` only, so it can be swapped in one file.
+- Once in 5000 networks it gave up with an error (seed 2002821); `Shapes.cs` then tries again on rounded coordinates.
+
 The promise of no gaps does not depend on it. If a library returned nonsense, the plan would be nonsense without holes.
 
 ## D5: Roads that meet end to end become one chain

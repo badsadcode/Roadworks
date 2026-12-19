@@ -22,8 +22,8 @@ public class RandomTests(ITestOutputHelper output)
 
     [Fact]
     public void Seeds_that_once_failed_stay_fixed() =>
-        // 10235: a splinter in the distant version; 574 and 898: a median that ran into the outer kerb
-        Assert.All(new ulong[] { 574, 898, 10235 }, seed => Assert.Null(Torture.Try(seed)));
+        // 2002821: the polygon library gave up on a union; 504560: a needle of verge in the distant version; 10235: a splinter in the distant version; 574 and 898: a median that ran into the outer kerb
+        Assert.All(new ulong[] { 574, 898, 10235, 504560, 2002821 }, seed => Assert.Null(Torture.Try(seed)));
 
     [Fact]
     public void Neighbouring_seeds_give_different_networks()

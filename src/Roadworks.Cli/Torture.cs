@@ -20,7 +20,7 @@ public static class Torture
             if (result.Plan.Triangles.Count == 0) bad.Add("Nothing was built.");
             bad.AddRange(SenseCheck.Check(recipe, result));
             if (twice && ResultCheck.Fingerprint(result) != ResultCheck.Fingerprint(Roadbuilder.Build(RecipeFile.Parse(RecipeFile.Write(recipe))))) bad.Add("The same recipe gave two different results.");
-            if (seed % 5 == 0) bad.AddRange(ResultCheck.Check(Roadbuilder.Build(recipe, BuildOptions.Distant)).Select(b => "Distant version: " + b));
+            bad.AddRange(ResultCheck.Check(Roadbuilder.Build(recipe, BuildOptions.Distant)).Select(b => "Distant version: " + b));
             return bad.Count == 0 ? null : string.Join("; ", bad.Take(4)) + (bad.Count > 4 ? $" and {bad.Count - 4} more" : "");
         }
         catch (Exception e) { return $"{e.GetType().Name}: {e.Message} {e.StackTrace?.Split('\n')[0].Trim()}"; }

@@ -128,12 +128,30 @@ internal static class Shapes
     private static Region Union(NetTopologySuite.Geometries.Geometry[] shapes)
     {
         if (shapes.Length == 0) return new Region();
-        // the library's newer union tries exact numbers first and rounds only when those lead nowhere
-        return From(OverlayNGRobust.Union((IEnumerable<NetTopologySuite.Geometries.Geometry>)shapes));
+        return From(Patiently(round => round == null
+            ? OverlayNGRobust.Union((IEnumerable<NetTopologySuite.Geometries.Geometry>)shapes)
+            : UnaryUnionNG.Union((IEnumerable<NetTopologySuite.Geometries.Geometry>)shapes, round)));
     }
 
-    public static Region Without(Region a, Region b) =>
-        a.IsEmpty || b.IsEmpty ? a : From(OverlayNGRobust.Overlay(To(a), To(b), SpatialFunction.Difference));
+    public static Region Without(Region a, Region b)
+    {
+        if (a.IsEmpty || b.IsEmpty) return a;
+        var (p, q) = (To(a), To(b));
+        return From(Patiently(round => round == null
+            ? OverlayNGRobust.Overlay(p, q, SpatialFunction.Difference)
+            : OverlayNG.Overlay(p, q, SpatialFunction.Difference, round)));
+    }
+
+    /// <summary>
+    /// The library works with exact numbers first, and once in many thousands of networks that leads it into a corner.
+    /// On rounded ones (0.01 mm, then 0.1 mm) it uses another method that does not have that corner.
+    /// </summary>
+    private static NetTopologySuite.Geometries.Geometry Patiently(Func<PrecisionModel?, NetTopologySuite.Geometries.Geometry> work)
+    {
+        foreach (var round in new[] { null, new PrecisionModel(1e5) })
+            try { return work(round); } catch (TopologyException) { }
+        return work(new PrecisionModel(1e4));
+    }
 
     /// <summary>The shape grown (or, below zero, shrunk) by a distance, outward corners round.</summary>
     public static Region Grow(Region a, double by)
