@@ -7,16 +7,17 @@ namespace Roadworks.Cli;
 public static class RandomNetworks
 {
     /// <summary>A small generator of our own (SplitMix64), so that a seed means the same network in every .NET version.</summary>
-    private sealed class Dice(ulong seed)
+    private sealed class Dice(ulong number)
     {
-        private ulong _s = seed * 0x9E3779B97F4A7C15 + 0x1234567;
-        private ulong Next()
+        // scrambled first: seeds one apart would otherwise give the same numbers, one place further on
+        private ulong _s = Mix(number + 1);
+        private static ulong Mix(ulong z)
         {
-            ulong z = _s += 0x9E3779B97F4A7C15;
             z = (z ^ (z >> 30)) * 0xBF58476D1CE4E5B9;
             z = (z ^ (z >> 27)) * 0x94D049BB133111EB;
             return z ^ (z >> 31);
         }
+        private ulong Next() => Mix(_s += 0x9E3779B97F4A7C15);
         public double To(double lo, double hi) => lo + (hi - lo) * ((Next() >> 11) / (double)(1UL << 53));
         public int Of(int n) => (int)(Next() % (ulong)n);
         public bool Chance(double p) => To(0, 1) < p;

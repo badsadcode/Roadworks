@@ -111,7 +111,11 @@ public static class RecipeCheck
             if (length < 0.5) throw Bad($"Road \"{road.Id}\" is shorter than half a metre.");
         }
         foreach (var n in r.Nodes)
-            if (!r.Roads.Any(q => q.From == n.Id || q.To == n.Id)) remarks.Add($"No road uses node \"{n.Id}\".");
+        {
+            int uses = r.Roads.Count(q => q.From == n.Id) + r.Roads.Count(q => q.To == n.Id);
+            if (uses == 0) remarks.Add($"No road uses node \"{n.Id}\".");
+            if (uses > 1 && n.Kind == NodeKind.OpenEnd) remarks.Add($"Node \"{n.Id}\" is an open end but {uses} roads meet there; it is treated as a junction.");
+        }
         return remarks;
 
         static bool Near(P2 p) => Between(p.X, -99_000, 99_000) && Between(p.Z, -99_000, 99_000);

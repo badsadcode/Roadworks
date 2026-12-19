@@ -86,7 +86,7 @@ internal sealed class Planner
                     int j = i;
                     while (j + 1 < c.Sections.Count && c.Sections[j + 1].Type.Median > 0) j++;
                     double a = Math.Max(from, c.Sections[i].Start), b = Math.Min(to, c.Sections[j].End);
-                    bool cutA = a < 0.05 && c.From.Kind == NodeKind.OpenEnd, cutB = b > c.Length - 0.05 && c.To.Kind == NodeKind.OpenEnd;
+                    bool cutA = a < 0.05 && c.CutStart, cutB = b > c.Length - 0.05 && c.CutEnd;
                     double half(double s) => c.Median(Math.Clamp(s, c.Sections[i].Start, c.Sections[j].End - 1e-4)) / 2;
                     a += cutA ? 0 : half(a) + (c.DeadStart && a < 0.05 ? 6 : 1.5);
                     b -= cutB ? 0 : half(b) + (c.DeadEnd && b > c.Length - 0.05 ? 6 : 1.5);

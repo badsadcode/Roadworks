@@ -1,52 +1,135 @@
-using System.Diagnostics;
+using System.Globalization;
 using Roadworks.Export;
 using Roadworks.Recipes;
 
 namespace Roadworks.Cli;
 
-public static partial class Program
+public static class Program
 {
+    private const string Help = """
+        roadworks: recipes of roads in, game-ready surfaces out
+
+          roadworks build <recipe.json> [--out <folder>]
+              writes <name>.glb, <name>.lod1.glb, the recipe, the markings as data, a picture and <name>.noor.json
+          roadworks picture <recipe.json> <picture.png> [--frame x,z,width,height] [--pixel metres] [--wires]
+              draws it from above; what is covered twice would show red
+          roadworks check <recipe.json>
+              builds it and says what is wrong with the result, if anything
+          roadworks types
+              lists the built-in road types
+          roadworks samples <folder>
+              writes the sample networks as recipes and pictures
+          roadworks random <seed> <recipe.json>
+              writes the random network of a seed as a recipe
+          roadworks torture <first seed> <count> [--threads n]
+              builds and checks random networks; failing seeds are printed and drawn in out/torture
+          roadworks bench
+              triangles and times; only meaningful with nothing else running
+
+        Exit codes: 0 fine, 1 something is wrong with the recipe or the result, 2 wrong use.
+        """;
+
     public static int Main(string[] args)
     {
+        CultureInfo.CurrentCulture = CultureInfo.InvariantCulture;
+        var words = new List<string>();
+        var options = new Dictionary<string, string>();
+        for (int i = 0; i < args.Length; i++)
+        {
+            if (!args[i].StartsWith("--")) { words.Add(args[i]); continue; }
+            if (args[i] is "--wires" or "--help") options[args[i]] = "";
+            else if (args[i] is "--out" or "--frame" or "--pixel" or "--threads" && i + 1 < args.Length) options[args[i]] = args[++i];
+            else return Wrong($"Unknown option or missing value: {args[i]}");
+        }
         try
         {
-            if (args.Length > 0 && args[0] == "bench") return Bench.Run();
-            if (args.Length > 0 && args[0] == "look") return Look(args[1..]);
-            if (args.Length > 0 && args[0] == "torture")
+            switch (words.Count > 0 && !options.ContainsKey("--help") ? words[0] : "help", words.Count - 1)
             {
-                var w = Stopwatch.StartNew();
-                var f = Torture.Run(ulong.Parse(args[1]), int.Parse(args[2]), 8, "out/torture");
-                foreach (var x in f.Take(40)) Console.WriteLine($"{x.Seed}: {x.What}");
-                Console.WriteLine($"{f.Count} of {args[2]} failed, {w.Elapsed.TotalSeconds:0} s");
-                return f.Count == 0 ? 0 : 1;
+                case ("build", 1): return Build(words[1], options.GetValueOrDefault("--out", "out"));
+                case ("picture", 2): return Picture(words[1], words[2], options);
+                case ("check", 1): return Check(words[1]);
+                case ("types", 0):
+                    foreach (var t in RoadTypes.All) Console.WriteLine($"{t.Id,-20} {t.Name}, {t.Half * 2:0.0} m between the edges, {t.Surface.ToString().ToLowerInvariant()}");
+                    return 0;
+                case ("samples", 1): return WriteSamples(words[1]);
+                case ("random", 2):
+                    File.WriteAllText(words[2], RecipeFile.Write(RandomNetworks.Make(ulong.Parse(words[1]))));
+                    return 0;
+                case ("torture", 2): return Torment(ulong.Parse(words[1]), int.Parse(words[2]), int.Parse(options.GetValueOrDefault("--threads", "8")));
+                case ("bench", 0): return Bench.Run();
+                case ("help", _): Console.WriteLine(Help); return words.Count > 0 || options.Count > 0 ? 0 : 2;
+                default: return Wrong("Unknown command, or the wrong number of words after it.");
             }
-            return 2;
         }
         catch (RecipeException e) { Console.Error.WriteLine(e.Message); return 1; }
+        catch (IOException e) { Console.Error.WriteLine(e.Message); return 1; }
+        catch (FormatException e) { return Wrong(e.Message); }
     }
 
-    private static int Look(string[] a)
+    private static int Wrong(string what)
     {
-        string dir = a[0];
-        Directory.CreateDirectory(dir);
+        Console.Error.WriteLine(what + " Try: roadworks help");
+        return 2;
+    }
+
+    private static int Build(string path, string folder)
+    {
+        foreach (string f in RoadFiles.Write(RecipeFile.Load(path), folder, DateTimeOffset.UtcNow)) Console.WriteLine(f);
+        return 0;
+    }
+
+    private static int Picture(string path, string picture, Dictionary<string, string> options)
+    {
+        var r = Roadbuilder.Build(RecipeFile.Load(path));
+        var f = TopView.Frame(r);
+        if (options.TryGetValue("--frame", out string? text))
+        {
+            var n = text.Split(',').Select(double.Parse).ToArray();
+            if (n.Length != 4 || n[2] <= 0 || n[3] <= 0) return Wrong("--frame wants x,z,width,height.");
+            f = (n[0], n[1], n[2], n[3]);
+        }
+        double pixel = options.TryGetValue("--pixel", out text) ? double.Parse(text) : Math.Max(f.Width, f.Height) / 1600;
+        if (!(pixel > 0) || f.Width / pixel > 12000 || f.Height / pixel > 12000) return Wrong("That picture would be too large.");
+        var p = TopView.Draw(r, f.X, f.Z, f.Width, f.Height, pixel, options.ContainsKey("--wires"), Math.Max(f.Width, f.Height) / pixel > 4000 ? 1 : 3);
+        File.WriteAllBytes(picture, p.ToPng());
+        Console.WriteLine($"{r.RoadLength:0} m of road, {r.Triangles} triangles, {p.CoveredTwice:0.00} m2 covered twice");
+        return 0;
+    }
+
+    private static int Check(string path)
+    {
+        var r = Roadbuilder.Build(RecipeFile.Load(path));
+        foreach (string s in r.Remarks) Console.WriteLine("remark: " + s);
+        var bad = ResultCheck.Check(r);
+        foreach (string s in bad) Console.WriteLine("wrong: " + s);
+        Console.WriteLine($"{r.RoadLength:0} m of road, {r.Triangles} triangles, {(bad.Count == 0 ? "nothing wrong" : bad.Count + " things wrong")}");
+        return bad.Count == 0 ? 0 : 1;
+    }
+
+    private static int WriteSamples(string folder)
+    {
+        Directory.CreateDirectory(folder);
         foreach (var s in Samples.All())
         {
-            if (a.Length > 1 && !a[1..].Contains(s.Name)) continue;
-            var w = Stopwatch.StartNew();
-            try
-            {
-                var r = Roadbuilder.Build(s.Recipe);
-                var ms = w.ElapsedMilliseconds;
-                var v = s.View ?? TopView.Frame(r);
-                double px = Math.Max(v.Item3, v.Item4) / 900;
-                var p = TopView.Draw(r, v.Item1, v.Item2, v.Item3, v.Item4, px);
-                File.WriteAllBytes(Path.Combine(dir, s.Name + ".png"), p.ToPng());
-                File.WriteAllBytes(Path.Combine(dir, s.Name + "_wires.png"), TopView.Draw(r, v.Item1, v.Item2, v.Item3, v.Item4, px, true).ToPng());
-                Console.WriteLine($"{s.Name}: {ms} ms, {r.RoadLength:0} m, surface {r.Meshes.Where(m => !m.Material.StartsWith("mark")).Sum(m => m.Triangles)}, paint {r.Meshes.Where(m => m.Material.StartsWith("mark")).Sum(m => m.Triangles)}, twice {p.CoveredTwice:0.00}");
-                foreach (var b in ResultCheck.Check(r).Take(6)) Console.WriteLine("   " + b);
-            }
-            catch (Exception e) when (e is not RecipeException) { Console.WriteLine($"{s.Name}: {e.GetType().Name} {e.Message} {e.StackTrace?.Split('\n')[0]}"); }
+            File.WriteAllText(Path.Combine(folder, s.Name + ".recipe.json"), RecipeFile.Write(s.Recipe));
+            var r = Roadbuilder.Build(s.Recipe);
+            var v = s.View ?? TopView.Frame(r);
+            double pixel = Math.Max(v.Item3, v.Item4) / 900;
+            var p = TopView.Draw(r, v.Item1, v.Item2, v.Item3, v.Item4, pixel);
+            File.WriteAllBytes(Path.Combine(folder, s.Name + ".png"), p.ToPng());
+            File.WriteAllBytes(Path.Combine(folder, s.Name + "_wires.png"), TopView.Draw(r, v.Item1, v.Item2, v.Item3, v.Item4, pixel, true).ToPng());
+            var bad = ResultCheck.Check(r);
+            Console.WriteLine($"{s.Name,-16} {r.RoadLength,5:0} m, {r.Triangles,5} triangles, {p.CoveredTwice:0.00} m2 covered twice, {(bad.Count == 0 ? "nothing wrong" : string.Join("; ", bad.Take(3)))}");
         }
         return 0;
+    }
+
+    private static int Torment(ulong from, int count, int threads)
+    {
+        var clock = System.Diagnostics.Stopwatch.StartNew();
+        var failures = Torture.Run(from, count, threads, Path.Combine("out", "torture"));
+        foreach (var f in failures.Take(40)) Console.WriteLine($"seed {f.Seed}: {f.What}");
+        Console.WriteLine($"{count - failures.Count} of {count} random networks are fine ({clock.Elapsed.TotalSeconds:0} s)");
+        return failures.Count == 0 ? 0 : 1;
     }
 }

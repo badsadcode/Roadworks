@@ -39,6 +39,9 @@ internal sealed class Chain
     /// <summary>Whether the road simply stops at its first or last point.</summary>
     public bool DeadStart { get; init; }
     public bool DeadEnd { get; init; }
+    /// <summary>Whether it is cut straight off there, because the map goes on in another piece.</summary>
+    public bool CutStart { get; init; }
+    public bool CutEnd { get; init; }
 
     // ---- the line
 

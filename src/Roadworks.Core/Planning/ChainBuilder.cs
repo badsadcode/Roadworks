@@ -15,7 +15,7 @@ internal static class ChainBuilder
         var nodes = recipe.Nodes.ToDictionary(n => n.Id);
         var arms = recipe.Nodes.ToDictionary(n => n.Id, _ => new List<Arm>());
         foreach (var r in recipe.Roads) { arms[r.From].Add(new(r, true)); arms[r.To].Add(new(r, false)); }
-        bool Through(string id) => nodes[id].Kind == NodeKind.Auto && arms[id].Count == 2 && arms[id][0].Road != arms[id][1].Road;
+        bool Through(string id) => nodes[id].Kind != NodeKind.Roundabout && arms[id].Count == 2 && arms[id][0].Road != arms[id][1].Road;
 
         var used = new HashSet<Road>();
         var chains = new List<Chain>();
@@ -38,14 +38,14 @@ internal static class ChainBuilder
                         if (used.Contains(next.Road)) break;
                         arm = next;
                     }
-                    chains.Add(Draw(chains.Count, list, nodes, types, id => nodes[id].Kind == NodeKind.Auto && arms[id].Count == 1));
+                    chains.Add(Draw(chains.Count, list, nodes, types, (id, kind) => nodes[id].Kind == kind && arms[id].Count == 1));
                 }
         return chains;
     }
 
     private sealed record Knot(P2 P, int RoadBefore, int RoadAfter);
 
-    private static Chain Draw(int index, List<(Road Road, bool Reversed)> roads, Dictionary<string, Node> nodes, Dictionary<string, RoadType> types, Func<string, bool> dead)
+    private static Chain Draw(int index, List<(Road Road, bool Reversed)> roads, Dictionary<string, Node> nodes, Dictionary<string, RoadType> types, Func<string, NodeKind, bool> ends)
     {
         // all recipe points of the chain, without repeats
         var knots = new List<Knot>();
@@ -148,7 +148,8 @@ internal static class ChainBuilder
         for (int i = 0; i < roads.Count; i++)
             if (bounds[i + 1] - bounds[i] > 0.01 || roads.Count == 1)
                 sections.Add(new Section(roads[i].Road, types[roads[i].Road.Type], roads[i].Reversed, bounds[i], bounds[i + 1]));
-        var chain = new Chain { Index = index, From = nodes[start], To = nodes[end], Sections = sections, Points = line, At = at, DeadStart = dead(start), DeadEnd = dead(end) };
+        var chain = new Chain { Index = index, From = nodes[start], To = nodes[end], Sections = sections, Points = line, At = at, 
+            DeadStart = ends(start, NodeKind.Auto), DeadEnd = ends(end, NodeKind.Auto), CutStart = ends(start, NodeKind.OpenEnd), CutEnd = ends(end, NodeKind.OpenEnd) };
         foreach (double s in chain.Changes().ToList())
         {
             int i = at.BinarySearch(s);

@@ -130,12 +130,8 @@ internal sealed class Rim
             P2 a = c.Points[i], b = c.Points[i + 1], d = (b - a).Unit();
             double s = P2.Dot(mid - a, d), l = c.At[i + 1] - c.At[i], side = P2.Cross(d, mid - a);
             // the straight end of a road
-            if ((i == 0 || i == c.Points.Count - 2) && (i == 0 ? c.From : c.To).Kind == NodeKind.OpenEnd)
-            {
-                double end = i == 0 ? Math.Abs(s) : 9;
-                if (i == c.Points.Count - 2 && c.To.Kind == NodeKind.OpenEnd) end = Math.Min(c.From.Kind == NodeKind.OpenEnd ? end : 9, Math.Abs(s - l));
-                if (end < 0.01 && Math.Abs(side) < c.Half(i == 0 && Math.Abs(s) < 0.01 ? 0 : c.Length) && Math.Abs(P2.Dot(p.Along, d)) < 0.1) { p.Chain = null; p.Cut = true; return; }
-            }
+            bool first = i == 0 && c.CutStart && Math.Abs(s) < 0.01, last = i == c.Points.Count - 2 && c.CutEnd && Math.Abs(s - l) < 0.01;
+            if ((first || last) && Math.Abs(side) < c.Half(first ? 0 : c.Length) && Math.Abs(P2.Dot(p.Along, d)) < 0.1) { p.Chain = null; p.Cut = true; return; }
             // the road lies to the right of the edge, so the edge runs against the chain on its right-hand side
             bool right = side > 0;
             if (Math.Abs(P2.Dot(p.Along, d)) < 0.9 || P2.Dot(p.Along, d) > 0 == right) continue;
