@@ -69,12 +69,13 @@ Extra points for hills are put where the ground strays more than 3 cm from the f
 So they can never sink into a slope or float. They stop at junctions for the same reason medians do (D8). Dashes are
 separate pieces, 2 triangles each; a game that wants fewer can draw the lines itself from `<name>.markings.json`.
 
-## D11: Files follow Noor Interchange v0.4, with one open question for Tom
+## D11: Files follow Noor Interchange v0.4, under the name "Roadworks" (Tom, 19 Dec 2026)
 GLB with collision, one distant GLB, recipe, picture, manifest; checked with Khronos' validator (no errors, no warnings)
-and against the manifest's schema. The schema only accepts tool names beginning with `Noor` or `Bad`, and has *NoorRoads*
-down for roads. Until Tom decides, manifests say `"tool": "NoorRoads"` with `"roadworks": {"program": "Roadworks"}` beside
-it, which is valid today. Determinism is declared as `same_platform`: the same recipe gives the same bytes on the same
-kind of computer; other processors may round a sine differently.
+and against the manifest's schema, with one known exception: manifests say `"tool": "Roadworks"`, Tom's name for it, while
+the schema in NoorEngine only accepts tool names beginning with `Noor` or `Bad`. Tom said to leave NoorEngine alone for
+now, so anything that checks manifests strictly against that schema will refuse ours until the name is allowed there
+(`generator.tool` in `noor.asset.schema.json`). Determinism is declared as `same_platform`: the same recipe gives the
+same bytes on the same kind of computer; other processors may round a sine differently.
 
 ## D12: The test that counts is random
 Samples show what we thought of. `roadworks torture` and the test suite make up networks nastier than real ones (forks of

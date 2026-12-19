@@ -46,8 +46,8 @@ public static class RoadFiles
             ["id"] = id.ToString("D"),
             ["name"] = recipe.Name,
             ["kind"] = "road",
-            // the exchange format only knows tool names that begin with Noor or Bad, and has NoorRoads down for roads (D11)
-            ["generator"] = new { tool = "NoorRoads", version = Roadbuilder.Version, determinism = "same_platform" },
+            // Tom's choice; the exchange format's schema does not list the name yet (D11)
+            ["generator"] = new { tool = "Roadworks", version = Roadbuilder.Version, determinism = "same_platform" },
             ["recipe"] = new { file = recipeFile.Name, seed = recipe.Seed, sha256 = Sha(recipeFile.Data) },
             ["created"] = created.UtcDateTime.ToString("yyyy-MM-dd'T'HH:mm:ss'Z'"),
             ["space"] = new { up = "+Y", forward = "+Z", handedness = "right", units = "meters" },
@@ -69,7 +69,6 @@ public static class RoadFiles
             ["validation"] = new { gltf_validator = "not_run", errors = 0, warnings = 0 },
             ["roadworks"] = new
             {
-                program = "Roadworks",
                 pivot_in_recipe_space = new[] { pivot.X, pivot.Y, pivot.Z },
                 road_length = Math.Round(near.RoadLength, 1),
                 materials = near.Meshes.Select(m => m.Material).ToArray(),
