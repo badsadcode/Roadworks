@@ -1,0 +1,91 @@
+using Roadworks.Geometry;
+
+namespace Roadworks.Recipes;
+
+/// <summary>Everything needed to make a piece of road network again: points, roads between them, and road types (D2).</summary>
+public sealed class Recipe
+{
+    public const string FormatName = "roadworks-recipe";
+    public const int CurrentVersion = 1;
+
+    public string Format { get; set; } = FormatName;
+    public int Version { get; set; } = CurrentVersion;
+    public string Name { get; set; } = "roads";
+    /// <summary>For random parts (none so far); the exchange format wants every recipe to carry one.</summary>
+    public ulong Seed { get; set; }
+    /// <summary>The licence of the data the recipe was made from, e.g. "ODbL-1.0" for OpenStreetMap.</summary>
+    public string? License { get; set; }
+    /// <summary>The credit line that licence asks for, word for word.</summary>
+    public string? Attribution { get; set; }
+    /// <summary>A simple ground for tools and tests. Games pass their own height function instead.</summary>
+    public GroundShape? Ground { get; set; }
+    /// <summary>Road types of this recipe; they are found before the built-in ones with the same id.</summary>
+    public List<RoadType> Types { get; set; } = [];
+    public List<Node> Nodes { get; set; } = [];
+    public List<Road> Roads { get; set; } = [];
+}
+
+public enum NodeKind
+{
+    /// <summary>Worked out from the roads that meet here: end, bend, change of type or junction.</summary>
+    Auto,
+    Roundabout,
+    /// <summary>The road is cut straight off here, because the map goes on in another piece.</summary>
+    OpenEnd,
+}
+
+public sealed class Node
+{
+    public string Id { get; set; } = "";
+    /// <summary>Where it is: [x, z] in metres, +X east, +Z south.</summary>
+    public P2 At { get; set; }
+    public NodeKind Kind { get; set; }
+    /// <summary>Radius of the kerb corners at a junction, for roads that meet at a right angle. Sharper and flatter corners follow from it.</summary>
+    public double CornerRadius { get; set; } = 6;
+    public Roundabout? Roundabout { get; set; }
+}
+
+public sealed class Roundabout
+{
+    public double IslandRadius { get; set; } = 9;
+    public double RingWidth { get; set; } = 7;
+    /// <summary>Radius of the curves with which the roads open into the ring.</summary>
+    public double FlareRadius { get; set; } = 12;
+    public double OuterRadius => IslandRadius + RingWidth;
+}
+
+public enum CurveKind
+{
+    /// <summary>Straight lines with rounded bends.</summary>
+    Straight,
+    /// <summary>One smooth curve through all the points.</summary>
+    Smooth,
+}
+
+public sealed class Road
+{
+    public string Id { get; set; } = "";
+    public string From { get; set; } = "";
+    public string To { get; set; } = "";
+    /// <summary>Id of a road type: one of the recipe's own or a built-in one (<see cref="RoadTypes"/>).</summary>
+    public string Type { get; set; } = "urban_street";
+    /// <summary>Points between the two nodes, [x, z].</summary>
+    public List<P2> Via { get; set; } = [];
+    public CurveKind Curve { get; set; }
+    /// <summary>Radius of the bends of a straight-line road, in metres at the middle of the road; made smaller where there is no room.</summary>
+    public double BendRadius { get; set; } = 15;
+}
+
+/// <summary>A made-up ground: a height, a slope and waves.</summary>
+public sealed class GroundShape
+{
+    public double Height { get; set; }
+    /// <summary>Metres up per metre east and per metre south.</summary>
+    public P2 Slope { get; set; }
+    public double WaveHeight { get; set; }
+    public double WaveLength { get; set; } = 120;
+
+    public double At(double x, double z) =>
+        Height + Slope.X * x + Slope.Z * z
+        + (WaveHeight == 0 ? 0 : WaveHeight * Math.Sin(x * 2 * Math.PI / WaveLength) * Math.Cos(z * 2 * Math.PI / (WaveLength * 1.3)));
+}

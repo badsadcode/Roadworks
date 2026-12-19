@@ -1,0 +1,13 @@
+<Project>
+  <!-- Shared by every Roadworks project. net8.0 like Tecton's library: the games (Godot 4.8, .NET 10) reference it without trouble (D1). -->
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <LangVersion>12</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Authors>Bad Ideas Works</Authors>
+    <Product>Roadworks</Product>
+    <Version>0.1.0</Version>
+    <InvariantGlobalization>true</InvariantGlobalization>
+  </PropertyGroup>
+</Project>

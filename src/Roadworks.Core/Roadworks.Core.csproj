@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Recipe in, plan, meshes and files out. No engine, no window, no Windows (D1). -->
+  <PropertyGroup>
+    <RootNamespace>Roadworks</RootNamespace>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <NoWarn>CS1591</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="NetTopologySuite" Version="2.6.0" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="Roadworks.Tests" />
+    <InternalsVisibleTo Include="roadworks" />
+  </ItemGroup>
+</Project>

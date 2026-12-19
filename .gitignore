@@ -1,0 +1,10 @@
+bin/
+obj/
+out/
+*.user
+.vs/
+.idea/
+TestResults/
+__pycache__/
+# 49 MB of full-size pictures from the games; they stay on Tom's disk
+docs/reference/places_before/

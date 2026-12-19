@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The roadworks command, the sample networks and the random ones the tests use. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>roadworks</AssemblyName>
+    <RootNamespace>Roadworks.Cli</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Roadworks.Core\Roadworks.Core.csproj" />
+  </ItemGroup>
+</Project>

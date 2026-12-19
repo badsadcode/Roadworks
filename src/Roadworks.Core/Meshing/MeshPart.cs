@@ -1,0 +1,43 @@
+using System.Numerics;
+
+namespace Roadworks.Meshing;
+
+/// <summary>
+/// Triangles of one material. Positions in metres, +Y up, right-handed; triangles are counter-clockwise seen from their
+/// front, as glTF and most engines want. <see cref="Uv"/> is in metres on the ground (along the wall for kerb faces), so a
+/// texture's size is set in the material.
+/// </summary>
+public sealed class MeshPart(string material)
+{
+    public string Material { get; } = material;
+    public List<Vector3> Positions { get; } = [];
+    public List<Vector3> Normals { get; } = [];
+    public List<Vector2> Uv { get; } = [];
+    public List<int> Indices { get; } = [];
+    public int Triangles => Indices.Count / 3;
+}
+
+/// <summary>Colours for materials, for files and pictures; games put their own textures on the material's name.</summary>
+public static class Palette
+{
+    public static (byte R, byte G, byte B) Of(string material)
+    {
+        if (material == "kerb") return (150, 153, 156);
+        if (material == "marking_white") return (235, 235, 230);
+        int cut = material.LastIndexOf('_');
+        string kind = material[..cut], surface = material[(cut + 1)..];
+        if (kind == "bike_lane") return (126, 74, 66);
+        if (kind is "island" or "median" && surface == "grass") return (80, 130, 70);
+        if (kind == "verge") return (84, 118, 70);
+        return surface switch
+        {
+            "asphalt" => kind == "shoulder" ? ((byte)88, (byte)91, (byte)99) : ((byte)70, (byte)74, (byte)84),
+            "concrete" => (132, 136, 140),
+            "cobble" => (104, 98, 96),
+            "paving" => kind == "carriageway" ? ((byte)150, (byte)142, (byte)130) : ((byte)176, (byte)181, (byte)187),
+            "gravel" => (140, 125, 105),
+            "dirt" => (118, 94, 70),
+            _ => (92, 112, 74),
+        };
+    }
+}

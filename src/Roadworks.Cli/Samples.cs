@@ -1,0 +1,140 @@
+using Roadworks.Geometry;
+using Roadworks.Recipes;
+
+namespace Roadworks.Cli;
+
+/// <summary>Small networks that show one thing each. The first five are the shapes of docs/reference/noorroads_from_above.png.</summary>
+public static class Samples
+{
+    public sealed record Sample(string Name, string Title, Recipe Recipe, (double X, double Z, double W, double H)? View = null);
+
+    private static Recipe New(string name) => new() { Name = name };
+    private static Node N(Recipe r, string id, double x, double z, NodeKind kind = NodeKind.OpenEnd)
+    {
+        var n = new Node { Id = id, At = new(x, z), Kind = kind };
+        r.Nodes.Add(n);
+        return n;
+    }
+    private static Road R(Recipe r, string from, string to, string type, params (double X, double Z)[] via)
+    {
+        var road = new Road { Id = $"{from}_{to}", From = from, To = to, Type = type, Via = via.Select(p => new P2(p.X, p.Z)).ToList(), Curve = via.Length > 0 ? CurveKind.Smooth : CurveKind.Straight };
+        r.Roads.Add(road);
+        return road;
+    }
+
+    public static Recipe Star(string name, double length, params (double Degrees, string Type)[] arms)
+    {
+        var r = New(name);
+        N(r, "c", 0, 0, NodeKind.Auto);
+        foreach (var (deg, type) in arms)
+        {
+            double a = deg * Math.PI / 180;
+            string id = "e" + deg.ToString(System.Globalization.CultureInfo.InvariantCulture);
+            N(r, id, Math.Round(Math.Cos(a) * length, 3), Math.Round(Math.Sin(a) * length, 3));
+            R(r, "c", id, type);
+        }
+        return r;
+    }
+
+    /// <summary>NoorRoads' demo network with the same points and road types.</summary>
+    public static Recipe Demo()
+    {
+        var r = New("noorroads_demo");
+        // NoorRoads' highway runs through as one road type here too; its corner radius is 6.5
+        N(r, "centre", 0, 0, NodeKind.Auto).CornerRadius = 6.5;
+        var ring = N(r, "roundabout", 0, 140, NodeKind.Roundabout);
+        ring.Roundabout = new() { IslandRadius = 9.5, RingWidth = 7.5 };
+        N(r, "south_t", 0, -135, NodeKind.Auto);
+        N(r, "west", -150, 0, NodeKind.Auto);
+        N(r, "east", 150, 0, NodeKind.Auto);
+        N(r, "highway_west", -170, -135, NodeKind.Auto);
+        N(r, "highway_east", 180, -135, NodeKind.Auto);
+        N(r, "north", 15, 275);
+        N(r, "north_east", 155, 165);
+        N(r, "north_west", -145, 150);
+        R(r, "centre", "roundabout", "boulevard", (12, 70));
+        R(r, "centre", "south_t", "boulevard");
+        R(r, "centre", "west", "urban_street", (-75, -15));
+        R(r, "centre", "east", "urban_street", (75, 12));
+        R(r, "highway_west", "south_t", "highway", (-85, -145));
+        R(r, "south_t", "highway_east", "highway", (90, -125));
+        R(r, "east", "highway_east", "rural_road", (175, -65));
+        R(r, "roundabout", "north", "rural_road", (-18, 210));
+        R(r, "roundabout", "north_east", "gravel_road", (80, 135), (120, 175));
+        R(r, "roundabout", "north_west", "industrial_road", (-75, 160));
+        R(r, "west", "highway_west", "industrial_road", (-175, -65));
+        return r;
+    }
+
+    public static Recipe Straight(string type, double length = 100)
+    {
+        var r = New("straight_" + type);
+        N(r, "a", 0, 0); N(r, "b", length, 0);
+        R(r, "a", "b", type);
+        return r;
+    }
+
+    /// <summary>A small piece of town with most things in it.</summary>
+    private static Recipe Town()
+    {
+        var r = New("small_town");
+        N(r, "w", -130, 5); N(r, "x1", -60, 0, NodeKind.Auto); N(r, "x2", 0, 0, NodeKind.Auto); N(r, "ring", 85, 10, NodeKind.Roundabout);
+        N(r, "e", 170, 0);
+        N(r, "n1", -70, -90); N(r, "n2", 12, -80, NodeKind.Auto); N(r, "n3", 95, -90);
+        N(r, "s1", -55, 70, NodeKind.Auto); N(r, "s2", 8, 60, NodeKind.Auto); N(r, "s3", 80, 95);
+        N(r, "dead", -110, 60, NodeKind.Auto); N(r, "far", 40, -50, NodeKind.Auto);
+        R(r, "w", "x1", "boulevard"); R(r, "x1", "x2", "boulevard"); R(r, "x2", "ring", "boulevard", (40, 2));
+        R(r, "ring", "e", "rural_road", (130, 12)); R(r, "x1", "n1", "urban_street"); R(r, "x2", "n2", "green_street");
+        R(r, "ring", "n3", "urban_street"); R(r, "n2", "far", "residential_street"); R(r, "far", "n3", "residential_street");
+        R(r, "x1", "s1", "residential_street"); R(r, "s1", "s2", "cobbled_street"); R(r, "x2", "s2", "one_sided_street");
+        R(r, "s2", "s3", "gravel_road", (45, 72)); R(r, "ring", "s3", "dirt_road", (92, 55)); R(r, "s1", "dead", "residential_street");
+        return r;
+    }
+
+    public static List<Sample> All()
+    {
+        var list = new List<Sample>
+        {
+            new("roundabout", "Roundabout", Demo(), (-39, 108.5, 78, 47)),
+            new("crossroads", "Crossroads", Demo(), (-39, -23.5, 78, 47)),
+            new("fork_25", "Fork at 25 degrees", Star("fork_25", 60, (0, "urban_street"), (180, "urban_street"), (25, "urban_street")), (-23, -23, 46, 46)),
+            new("boulevard_t", "Boulevard with a side street", Star("boulevard_t", 60, (0, "boulevard"), (180, "boulevard"), (90, "urban_street")), (-23, -23, 46, 46)),
+            new("five_roads", "Five roads", Star("five_roads", 60, (0, "urban_street"), (72, "urban_street"), (144, "boulevard"), (216, "urban_street"), (288, "urban_street")), (-23, -23, 46, 46)),
+        };
+
+        var t = New("width_change");
+        N(t, "a", -60, 0); N(t, "b", 0, 0, NodeKind.Auto); N(t, "c", 60, 0);
+        R(t, "a", "b", "boulevard"); R(t, "b", "c", "residential_street");
+        list.Add(new("width_change", "Boulevard becomes a side street", t, (-45, -20, 90, 40)));
+
+        t = New("pavement_ends");
+        N(t, "a", -45, 0); N(t, "b", 0, 0, NodeKind.Auto); N(t, "c", 45, 8);
+        R(t, "a", "b", "green_street"); R(t, "b", "c", "rural_road");
+        list.Add(new("pavement_ends", "Street becomes a country road", t, (-40, -16, 80, 36)));
+
+        t = New("dead_end");
+        N(t, "a", -45, 0); N(t, "b", 20, 0, NodeKind.Auto);
+        R(t, "a", "b", "boulevard");
+        list.Add(new("dead_end", "Dead end", t, (-40, -16, 70, 32)));
+
+        t = New("short_link");
+        N(t, "a", 0, 0, NodeKind.Auto); N(t, "b", 17, 6, NodeKind.Auto);
+        N(t, "w", -50, -4); N(t, "n", -6, -50); N(t, "s", 4, 50); N(t, "e", 62, 0); N(t, "ne", 22, -50);
+        R(t, "a", "b", "urban_street"); R(t, "w", "a", "urban_street"); R(t, "n", "a", "residential_street");
+        R(t, "a", "s", "residential_street"); R(t, "b", "e", "urban_street"); R(t, "ne", "b", "green_street");
+        list.Add(new("short_link", "Two junctions close together", t, (-35, -32, 84, 64)));
+
+        t = New("bends");
+        N(t, "a", -60, -20); N(t, "b", 60, 25);
+        R(t, "a", "b", "boulevard", (-20, -20), (0, 20)).Curve = CurveKind.Straight;
+        list.Add(new("bends", "Bends", t, (-55, -35, 110, 75)));
+
+        t = New("mixed_corner");
+        N(t, "c", 0, 0, NodeKind.Auto); N(t, "w", -45, 0); N(t, "e", 45, 0); N(t, "s", 5, 45); N(t, "n", -8, -45);
+        R(t, "w", "c", "urban_street"); R(t, "c", "e", "one_sided_street"); R(t, "c", "s", "dirt_road"); R(t, "c", "n", "gravel_road");
+        list.Add(new("mixed_corner", "Streets with and without pavements", t, (-35, -30, 70, 60)));
+
+        list.Add(new("small_town", "A small piece of town", Town(), null));
+        return list;
+    }
+}

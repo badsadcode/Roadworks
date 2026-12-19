@@ -1,0 +1,43 @@
+using System.Numerics; using NoorRoads.Core.Generation; using NoorRoads.Core.Models;
+void Look(RoadProject p, string name, float x0, float z0, float w, float h, float px)
+{
+    var s = RoadNetworkCompiler.CompileProject(p);
+    int T(IEnumerable<MeshBuffer> m) => m.Sum(b => b.Indices.Count) / 3;
+    float metres = p.Roads.Sum(r => { float l = 0; for (int i = 1; i < r.ControlPoints.Count; i++) l += Vector3.Distance(r.ControlPoints[i - 1].Position, r.ControlPoints[i].Position); return l; });
+    Console.WriteLine($"{name}: {metres:0} m of road; triangles: roads {T(s.RoadMeshes)}, junctions {T(s.IntersectionMeshes)}, markings {T(s.MarkingMeshes)}, props {T(s.PropMeshes)}, ground {T([s.TerrainMesh])}; road surfaces alone {T(s.RoadMeshes) / metres:0.0} a metre");
+    int W = (int)(w / px), H = (int)(h / px); var col = new byte[W * H * 3]; var top = new int[W * H]; var hits = new byte[W * H]; Array.Fill(top, -1); int id = 0;
+    (byte, byte, byte) C(MaterialCategory m) => m switch { MaterialCategory.Asphalt => (70, 74, 84), MaterialCategory.Concrete => (168, 174, 180), MaterialCategory.CurbStone => (120, 124, 128), MaterialCategory.MedianGrass => (80, 130, 70), MaterialCategory.Gravel => (140, 125, 105), _ => (110, 120, 110) };
+    foreach (var m in s.RoadMeshes.Concat(s.IntersectionMeshes))
+    {
+        if (m.Name.Contains("Bridge")) continue; id++; var c = C(m.Material);
+        for (int i = 0; i + 2 < m.Indices.Count; i += 3)
+        {
+            var a = m.Vertices[(int)m.Indices[i]].Position; var b = m.Vertices[(int)m.Indices[i + 1]].Position; var d = m.Vertices[(int)m.Indices[i + 2]].Position;
+            float ar = (b.X - a.X) * (d.Z - a.Z) - (b.Z - a.Z) * (d.X - a.X); if (MathF.Abs(ar) < 1e-4f) continue;
+            int u0 = Math.Max(0, (int)((MathF.Min(a.X, MathF.Min(b.X, d.X)) - x0) / px)), u1 = Math.Min(W - 1, (int)((MathF.Max(a.X, MathF.Max(b.X, d.X)) - x0) / px) + 1), v0 = Math.Max(0, (int)((MathF.Min(a.Z, MathF.Min(b.Z, d.Z)) - z0) / px)), v1 = Math.Min(H - 1, (int)((MathF.Max(a.Z, MathF.Max(b.Z, d.Z)) - z0) / px) + 1);
+            for (int v = v0; v <= v1; v++) for (int u = u0; u <= u1; u++)
+            {
+                float x = x0 + (u + .5f) * px, z = z0 + (v + .5f) * px;
+                float e1 = ((b.X - a.X) * (z - a.Z) - (b.Z - a.Z) * (x - a.X)) / ar, e2 = ((d.X - b.X) * (z - b.Z) - (d.Z - b.Z) * (x - b.X)) / ar, e3 = ((a.X - d.X) * (z - d.Z) - (a.Z - d.Z) * (x - d.X)) / ar;
+                if (e1 < 0 || e2 < 0 || e3 < 0) continue; int k = v * W + u;
+                if (top[k] >= 0 && top[k] != id) hits[k] = 1; top[k] = id; (col[k * 3], col[k * 3 + 1], col[k * 3 + 2]) = c;
+            }
+        }
+    }
+    long cover = top.LongCount(t => t >= 0), twice = hits.LongCount(t => t > 0);
+    for (int k = 0; k < top.Length; k++) if (hits[k] > 0) { col[k * 3] = 240; col[k * 3 + 1] = 60; col[k * 3 + 2] = 50; } else if (top[k] < 0) { col[k * 3] = 46; col[k * 3 + 1] = 62; col[k * 3 + 2] = 48; }
+    Console.WriteLine($"   covered {cover * px * px:0} m2, twice {twice * px * px:0.0} m2");
+    using var f = File.Create(name + ".ppm"); f.Write(System.Text.Encoding.ASCII.GetBytes($"P6 {W} {H} 255\n")); f.Write(col);
+}
+Look(RoadNetworkCompiler.CreateDemoProject(), "demo", -60, -175, 120, 350, 0.1f);
+RoadProject Star(params (float Deg, string Preset)[] arms)
+{
+    var p = new RoadProject(); p.Terrain.ResolutionX = p.Terrain.ResolutionZ = 65; p.Terrain.WorldSizeX = p.Terrain.WorldSizeZ = 300; p.Terrain.MaxElevation = 0; TerrainGenerator.GenerateProceduralTerrain(p.Terrain);
+    var c = new RoadNode { Name = "c" }; p.Nodes.Add(c);
+    foreach (var (g, pr) in arms) { float a = g * MathF.PI / 180; var e = new RoadNode { Name = $"e{g}", Position = new Vector3(MathF.Cos(a) * 60, 0, MathF.Sin(a) * 60) }; p.Nodes.Add(e); var r = new RoadSegment { Name = $"r{g}", StartNodeId = c.Id, EndNodeId = e.Id }; r.ApplyPreset(p.FindPreset(pr)!); r.ControlPoints.Add(new(c.Position)); r.ControlPoints.Add(new(e.Position)); p.Roads.Add(r); }
+    p.RebuildNodeConnections(); return p;
+}
+const string U = "preset_urban_street", B = "preset_boulevard";
+Look(Star((0, U), (180, U), (25, U)), "fork25", -45, -45, 90, 90, 0.1f);
+Look(Star((0, B), (180, B), (90, U)), "boulevard_T", -45, -45, 90, 90, 0.1f);
+Look(Star((0, U), (72, U), (144, B), (216, U), (288, U)), "five", -45, -45, 90, 90, 0.1f);

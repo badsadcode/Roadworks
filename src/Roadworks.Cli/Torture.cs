@@ -1,0 +1,59 @@
+using Roadworks.Export;
+using Roadworks.Recipes;
+
+namespace Roadworks.Cli;
+
+/// <summary>Builds random networks and checks every one; a failing seed is named and drawn.</summary>
+public static class Torture
+{
+    public sealed record Failure(ulong Seed, string What);
+
+    /// <summary>What is wrong with one seed's network, or null.</summary>
+    public static string? Try(ulong seed, bool twice = true)
+    {
+        var recipe = RandomNetworks.Make(seed);
+        if (recipe.Roads.Count == 0) return null;
+        try
+        {
+            var result = Roadbuilder.Build(recipe);
+            var bad = ResultCheck.Check(result);
+            if (result.Plan.Triangles.Count == 0) bad.Add("Nothing was built.");
+            bad.AddRange(SenseCheck.Check(recipe, result));
+            if (twice && ResultCheck.Fingerprint(result) != ResultCheck.Fingerprint(Roadbuilder.Build(RecipeFile.Parse(RecipeFile.Write(recipe))))) bad.Add("The same recipe gave two different results.");
+            if (seed % 5 == 0) bad.AddRange(ResultCheck.Check(Roadbuilder.Build(recipe, BuildOptions.Distant)).Select(b => "Distant version: " + b));
+            return bad.Count == 0 ? null : string.Join("; ", bad.Take(4)) + (bad.Count > 4 ? $" and {bad.Count - 4} more" : "");
+        }
+        catch (Exception e) { return $"{e.GetType().Name}: {e.Message} {e.StackTrace?.Split('\n')[0].Trim()}"; }
+    }
+
+    public static List<Failure> Run(ulong from, int count, int threads, string? pictures)
+    {
+        var failures = new List<Failure>();
+        Parallel.For(0, count, new ParallelOptions { MaxDegreeOfParallelism = threads }, i =>
+        {
+            ulong seed = from + (ulong)i;
+            if (Try(seed) is not { } what) return;
+            lock (failures)
+            {
+                failures.Add(new(seed, what));
+                if (pictures != null && failures.Count <= 20) Draw(seed, pictures);
+            }
+        });
+        return failures.OrderBy(f => f.Seed).ToList();
+    }
+
+    /// <summary>The network of a seed as recipe and, when it can be built at all, as picture.</summary>
+    public static void Draw(ulong seed, string folder)
+    {
+        Directory.CreateDirectory(folder);
+        var recipe = RandomNetworks.Make(seed);
+        File.WriteAllText(Path.Combine(folder, $"seed_{seed}.recipe.json"), RecipeFile.Write(recipe));
+        try
+        {
+            var r = Roadbuilder.Build(recipe);
+            var v = TopView.Frame(r);
+            File.WriteAllBytes(Path.Combine(folder, $"seed_{seed}.png"), TopView.Draw(r, v.X, v.Z, v.Width, v.Height, Math.Max(v.Width, v.Height) / 1400).ToPng());
+        }
+        catch (Exception) { /* no picture of what cannot be built; the recipe is there */ }
+    }
+}
