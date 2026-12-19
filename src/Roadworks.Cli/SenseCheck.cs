@@ -13,7 +13,7 @@ public static class SenseCheck
         // one road alone between two nodes, long enough: what lies across its middle must be its own cross-section
         foreach (var road in recipe.Roads)
         {
-            if (road.Via.Count > 0) continue;
+            if (road.Via.Count > 0 || road.Structure != Structure.Ground) continue;
             P2 a = recipe.Nodes.First(n => n.Id == road.From).At, b = recipe.Nodes.First(n => n.Id == road.To).At, mid = (a + b) * 0.5;
             var type = recipe.Types.Concat(RoadTypes.All).First(t => t.Id == road.Type);
             double reach = 14 + type.Half;
@@ -21,6 +21,8 @@ public static class SenseCheck
             if (P2.Distance(a, b) < 2 * reach + 2 * Widest(recipe) + 40) continue;
             if (recipe.Nodes.Any(n => P2.Distance(n.At, mid) < reach + 60)) continue;
             if (recipe.Roads.Any(o => o != road && Near(recipe, o, mid, reach + 40))) continue;
+            if (recipe.Areas.Any(q => q.Outline.Any(p => P2.Distance(p, mid) < reach + 100) || Math.Abs(P2.Area(q.Outline)) > 1e4)) continue;
+            if (recipe.Crossings.Any(q => P2.Distance(q.At, mid) < reach + 60)) continue;
             P2 right = (b - a).Unit().Right;
             foreach (bool r in new[] { true, false })
             {

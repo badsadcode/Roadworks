@@ -28,7 +28,8 @@ public class FileTests
     [InlineData("\"to\":\"b\"", "\"to\":\"b\",\"type\":\"canal\"", "canal")]
     [InlineData("[50,0]", "[0,0]", "shorter")]
     [InlineData("\"version\":1", "\"version\":2", "version")]
-    [InlineData("\"version\":1", "\"version\":1,\"areas\":[]", "planned")]
+    [InlineData("\"version\":1", "\"version\":1,\"areas\":[{\"id\":\"q\",\"outline\":[[0,0],[9,0]]}]", "three corners")]
+    [InlineData("\"to\":\"b\"", "\"to\":\"b\",\"structure\":\"bridge\",\"rise\":-3", "rise")]
     [InlineData("roadworks-recipe", "something", "format")]
     [InlineData("\"id\":\"b\"", "\"id\":\"a\"", "twice")]
     public void A_bad_recipe_is_refused_in_plain_words(string old, string put, string says)

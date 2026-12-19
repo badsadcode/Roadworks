@@ -15,7 +15,7 @@ internal sealed class Arrangement
     public const long Reach = 20;
 
     public List<Mm> Points { get; } = [];
-    /// <summary>Lines from vertex U to vertex V (U &lt; V). Tag: the sum of 16^layer, plus when the layer lies to the right of U→V.</summary>
+    /// <summary>Lines from vertex U to vertex V (U &lt; V). Tag: the sum of 8^layer, plus when the layer lies to the right of U→V.</summary>
     public List<(int U, int V, Int128 Tag)> Lines { get; private set; } = [];
 
     private readonly PointGrid _grid;
@@ -31,10 +31,13 @@ internal sealed class Arrangement
         return i;
     }
 
+    /// <summary>Puts down points that must stay where they are. Only before the first outline.</summary>
+    public void Nail(IEnumerable<P2> points) { foreach (var p in points) Vertex(Mm.From(p)); }
+
     /// <summary>Adds the outline of a layer's region.</summary>
     public void Add(Region region, int layer)
     {
-        Int128 tag = Int128.One << (4 * layer);
+        Int128 tag = Int128.One << (3 * layer);
         foreach (var ring in region.Rings)
         {
             int last = Vertex(Mm.From(ring[^1]));
@@ -96,8 +99,7 @@ internal sealed class Arrangement
                 var (u, v, _) = Lines[i];
                 _grid.Along(Points[u], Points[v], Reach, found);
                 found.RemoveAll(w => !Within(w, u, v));
-                // a very short line is cut once at a time: between two vertices on its two sides a piece could be longer again
-                if (found.Count > 1 && Square(u, v) < 36 * Reach * Reach) found.RemoveRange(1, found.Count - 1);
+                if (found.Count > 1 && !AllShorter(found, u, v)) found.RemoveRange(1, found.Count - 1);
                 foreach (int w in found) Cut(i, w);
             }
             // crossings; those on a line cut above wait for the next pass, when that line has moved
@@ -155,6 +157,20 @@ internal sealed class Arrangement
         if (w == u || w == v) return false;
         long l = Square(u, v);
         return Square(u, w) < l && Square(w, v) < l;
+    }
+
+    /// <summary>The same for several cuts at once: between two vertices on the two sides of a short line, a piece could be longer again.</summary>
+    private bool AllShorter(List<int> cuts, int u, int v)
+    {
+        Mm p = Points[u], q = Points[v];
+        long l = Square(u, v);
+        int from = u;
+        foreach (int w in cuts.OrderBy(w => (Points[w].X - p.X) * (q.X - p.X) + (Points[w].Z - p.Z) * (q.Z - p.Z)).ThenBy(w => w).Append(v))
+        {
+            if (Square(from, w) >= l) return false;
+            from = w;
+        }
+        return true;
     }
 
     private long Square(int a, int b)

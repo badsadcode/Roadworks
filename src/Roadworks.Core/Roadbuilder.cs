@@ -17,25 +17,36 @@ public sealed record BuildOptions
     public bool Markings { get; init; } = true;
     /// <summary>How far the outer edge goes down below the ground, to hide where road and terrain meet; 0 for none.</summary>
     public double Skirt { get; init; } = 0.3;
-    /// <summary>Set when no height function is given: nothing needs checking for bends then.</summary>
-    internal bool FlatGround { get; init; }
 
     public static BuildOptions Distant { get; } = new() { Deviation = 0.2, HeightDeviation = 0.2, Kerbs = false, Markings = false };
 }
 
-/// <summary>A built network: the flat plan, the meshes made from it and the painted lines.</summary>
-public sealed record RoadworksResult(Plan Plan, IReadOnlyList<MeshPart> Meshes, IReadOnlyList<Marking> Markings, IReadOnlyList<string> Remarks)
+/// <summary>One sheet of a network: the ground, a bridge, a cutting or a tunnel.</summary>
+public sealed record BuiltLayer(string Name, Plan Plan, IReadOnlyList<MeshPart> Meshes)
 {
+    /// <summary>Lines where this layer meets another one; only there may its surface be open.</summary>
+    internal IReadOnlyList<(P2 A, P2 B)> Seams { get; init; } = [];
+    internal LayerKind Kind { get; init; }
+}
+
+/// <summary>A built network: flat plans, the meshes made from them and the painted lines.</summary>
+public sealed record RoadworksResult(IReadOnlyList<BuiltLayer> Layers, IReadOnlyList<Marking> Markings, IReadOnlyList<string> Remarks)
+{
+    /// <summary>The plan of everything on the ground.</summary>
+    public Plan Plan => Layers[0].Plan;
+    public IReadOnlyList<MeshPart> Meshes { get; } = Layers.SelectMany(l => l.Meshes).ToList();
     public int Triangles => Meshes.Sum(m => m.Triangles);
     /// <summary>Length of all roads along their middle lines, metres.</summary>
     public double RoadLength { get; init; }
+    /// <summary>Outlines of open cuttings, [x, z]: a game has to take its terrain away there.</summary>
+    public IReadOnlyList<IReadOnlyList<P2>> Openings { get; init; } = [];
 }
 
 /// <summary>The front door: a recipe in, a road network out.</summary>
 public static class Roadbuilder
 {
     /// <summary>Goes into manifests; kept equal to the project's version.</summary>
-    public const string Version = "0.1.0";
+    public const string Version = "0.2.0";
 
     /// <param name="recipe">What to build.</param>
     /// <param name="options">How fine; null for close-up quality.</param>
@@ -45,15 +56,33 @@ public static class Roadbuilder
         var remarks = RecipeCheck.Check(recipe);
         var o = options ?? new BuildOptions();
         if (ground == null && recipe.Ground is { } g) ground = g.At;
-        if (ground == null) o = o with { FlatGround = true };
+        bool flat = ground == null;
         ground ??= (_, _) => 0;
-        if (recipe.Roads.Count == 0)
-            return new(new Plan { Vertices = [], Triangles = [], Owner = [], Across = [], Height = [], Lift = [] }, [], [], remarks);
-        var planner = new Planner(recipe, ground, o);
-        var surface = new SurfaceMesher(planner.Plan, o);
-        var markings = o.Markings ? MarkingPlanner.Plan(planner.Chains, planner.Rim) : [];
-        var meshes = surface.Build();
-        if (markings.Count > 0) meshes.AddRange(new MarkingMesher(planner.Plan).Build(markings));
-        return new(planner.Plan, meshes, markings, remarks) { RoadLength = planner.Chains.Sum(c => c.Length) };
+        var chains = ChainBuilder.Build(recipe);
+        var (layers, cuts) = Structures.Split(recipe, chains, ground, flat, remarks);
+        // layers do not depend on each other until their seams are made one
+        var planners = Shapes.Each(layers, l => new Planner(l, o));
+        remarks.AddRange(planners.SelectMany(p => p.Remarks));
+        Structures.Weld(cuts, planners.Select(p => p.Plan).ToList());
+
+        var built = new List<BuiltLayer>();
+        var markings = new List<Marking>();
+        var openings = new List<IReadOnlyList<P2>>();
+        for (int i = 0; i < layers.Count; i++)
+        {
+            var (layer, plan) = (layers[i], planners[i].Plan);
+            var meshes = new SurfaceMesher(plan, o, layer.Kind, layer.Name, cuts, ground).Build();
+            if (layer.Kind == LayerKind.Bridge && Piers.Build(layer, layers[0].Chains, ground) is { } piers) meshes.Add(piers);
+            if (o.Markings)
+            {
+                var lines = MarkingPlanner.Plan(planners[i]);
+                markings.AddRange(lines);
+                meshes.AddRange(new MarkingMesher(plan).Build(lines, layer.Name));
+            }
+            if (layer.Kind == LayerKind.Trench)
+                openings.AddRange(Shapes.Union(plan.Triangles.Select(t => new[] { plan.Vertices[t.A].ToP2(), plan.Vertices[t.B].ToP2(), plan.Vertices[t.C].ToP2() })).Rings.Where(r => P2.Area(r) > 0));
+            built.Add(new(layer.Name, plan, meshes) { Seams = cuts.Select(c => (c.A, c.B)).ToList(), Kind = layer.Kind });
+        }
+        return new(built, markings, remarks) { RoadLength = chains.Sum(c => c.Length), Openings = openings };
     }
 }

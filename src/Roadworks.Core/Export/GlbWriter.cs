@@ -60,13 +60,19 @@ public static class GlbWriter
             return accessors.Count - 1;
         }
 
+        var known = new Dictionary<string, int>();
         foreach (var part in parts)
         {
             var c = Palette.Of(part.Material);
-            materials.Add(new { name = part.Material, pbrMetallicRoughness = new { baseColorFactor = new[] { Linear(c.R), Linear(c.G), Linear(c.B), 1f }, metallicFactor = 0f, roughnessFactor = 0.9f } });
+            string node = part.Layer == "ground" ? part.Material : part.Layer + "." + part.Material;
+            if (!known.TryGetValue(part.Material, out int material))
+            {
+                known[part.Material] = material = materials.Count;
+                materials.Add(new { name = part.Material, pbrMetallicRoughness = new { baseColorFactor = new[] { Linear(c.R), Linear(c.G), Linear(c.B), 1f }, metallicFactor = 0f, roughnessFactor = 0.9f } });
+            }
             meshes.Add(new
             {
-                name = part.Material,
+                name = node,
                 primitives = new[]
                 {
                     new
@@ -78,11 +84,11 @@ public static class GlbWriter
                             ["TEXCOORD_0"] = Floats(part.Uv.SelectMany(u => new[] { u.X, u.Y }), part.Uv.Count, "VEC2"),
                         },
                         indices = Indices(part.Indices, part.Positions.Count),
-                        material = materials.Count - 1,
+                        material,
                     },
                 },
             });
-            nodes.Add(new { name = part.Material, mesh = meshes.Count - 1, extras = Noor(new() { ["part"] = "detail", ["props"] = new { ground = part.Material } }) });
+            nodes.Add(new { name = node, mesh = meshes.Count - 1, extras = Noor(new() { ["part"] = "detail", ["props"] = new { ground = part.Material, layer = part.Layer } }) });
         }
         if (collision)
         {

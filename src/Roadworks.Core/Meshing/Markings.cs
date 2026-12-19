@@ -5,7 +5,7 @@ using Roadworks.Recipes;
 
 namespace Roadworks.Meshing;
 
-public enum MarkingKind { Centre, Lane, Edge, BikeLane }
+public enum MarkingKind { Centre, Lane, Edge, BikeLane, Crossing, Bay }
 
 /// <summary>One painted line as data: a path on the ground, its width, and its dash pattern (0, 0 for an unbroken line).</summary>
 public sealed record Marking(MarkingKind Kind, string Road, double Width, double Dash, double Gap, IReadOnlyList<P2> Path);
@@ -13,12 +13,13 @@ public sealed record Marking(MarkingKind Kind, string Road, double Width, double
 /// <summary>Draws lane and edge lines between the junctions (D10).</summary>
 internal static class MarkingPlanner
 {
-    public static List<Marking> Plan(List<Chain> chains, Rim rim)
+    public static List<Marking> Plan(Planner plan)
     {
+        var (chains, rim) = (plan.Chains, plan.Rim);
         var result = new List<Marking>();
         foreach (var c in chains)
         {
-            var free = rim.Free(c);
+            var free = plan.Without(c, rim.Free(c), 0.4);
             foreach (var s in c.Sections)
             {
                 var t = s.Type;
@@ -50,25 +51,74 @@ internal static class MarkingPlanner
                 foreach (bool r in new[] { false, true })
                 {
                     var side = s.Side(r);
-                    if (!rim.Exposed.TryGetValue((c.Index, r), out var exposed) || (side.BikeLane == 0 && !side.EdgeLine)) continue;
-                    foreach (var (from, to) in exposed)
+                    if (side.BikeLane > 0 ? !rim.FullBikeLanes.TryGetValue((c.Index, r), out var lines) : !rim.Exposed.TryGetValue((c.Index, r), out lines) || !side.EdgeLine) continue;
+                    foreach (var (from, to) in plan.Without(c, lines!, 0.4))
                     {
-                        double a = Math.Max(from, s.Start), b = Math.Min(to, s.End);
-                        if (side.BikeLane > 0)
-                        {
-                            // only where the bike lane has its full width: not along its pointed ends
-                            double point = side.BikeLane * 3;
-                            if ((a > 0.05 && (a == from || a == s.Start)) || (a < 0.05 && c.DeadStart)) a += Ends(a, -1) ? point : 0;
-                            if ((b < c.Length - 0.05 && (b == to || b == s.End)) || (b > c.Length - 0.05 && c.DeadEnd)) b -= Ends(b, 1) ? point : 0;
-                            bool Ends(double at, int way) => at == from || at == to || c.Bike(at + way * 0.01, r) == 0;
-                            if (b - a > 1) Add(result, c, s, MarkingKind.BikeLane, a, b, q => (r ? 1 : -1) * (c.Half(q) - side.BikeLane), 0.12, 0, 0);
-                        }
-                        else if (b - a > 1) Add(result, c, s, MarkingKind.Edge, a, b, q => (r ? 1 : -1) * (c.Half(q) - 0.25), 0.12, 0, 0);
+                        double a = Math.Max(from, s.Start), b = Math.Min(to, s.End), inside = side.BikeLane > 0 ? side.BikeLane : 0.25;
+                        if (b - a > 1) Add(result, c, s, side.BikeLane > 0 ? MarkingKind.BikeLane : MarkingKind.Edge, a, b, q => (r ? 1 : -1) * (c.Half(q) - inside), 0.12, 0, 0);
                     }
                 }
             }
         }
+        foreach (var x in plan.Crossings.Where(x => x.Stripes))
+        {
+            // bars half a metre wide, half a metre apart, from kerb to kerb
+            double mid = (x.From + x.To) / 2, half = x.Chain.Half(mid);
+            int n = (int)Math.Floor((2 * half - 0.6 + 0.5) / 1.0);
+            for (int i = 0; i < n; i++)
+            {
+                double at = (i - (n - 1) / 2.0) * 1.0;
+                Add(result, x.Chain, x.Chain.SectionAt(mid), MarkingKind.Crossing, x.From, x.To, _ => at, 0.5, 0, 0);
+            }
+        }
+        foreach (var (area, shape) in plan.Areas) if (area.Bays && area.Kind == AreaKind.CarPark && !shape.IsEmpty) Bays(result, area, shape, chains);
         return result;
+    }
+
+    /// <summary>Parking bays, 2.5 by 5 m, in rows along the longest side with 6 m to drive between them.</summary>
+    private static void Bays(List<Marking> to, Area area, Region shape, List<Chain> roads)
+    {
+        var ring = shape.Rings.OrderByDescending(r => P2.Area(r)).First();
+        int longest = Enumerable.Range(0, area.Outline.Count).MaxBy(i => P2.Distance(area.Outline[i], area.Outline[(i + 1) % area.Outline.Count]));
+        P2 o = area.Outline[longest], u = (area.Outline[(longest + 1) % area.Outline.Count] - o).Unit(), v = u.Right;
+        if (ring.Average(p => P2.Dot(p - o, v)) < 0) v = -v;
+        double u0 = ring.Min(p => P2.Dot(p - o, u)), u1 = ring.Max(p => P2.Dot(p - o, u)), v1 = ring.Max(p => P2.Dot(p - o, v));
+        const double deep = 5, wide = 2.5, aisle = 6, edge = 0.4;
+        bool Free(P2 p)
+        {
+            if (!Shapes.Holds(shape, p)) return false;
+            for (int i = 0; i < ring.Count; i++) if (p.ToSegment(ring[i], ring[(i + 1) % ring.Count], out _) < edge - 0.05) return false;
+            return roads.All(c => Enumerable.Range(0, c.Points.Count - 1).All(i => p.ToSegment(c.Points[i], c.Points[i + 1], out _) > c.Half(c.At[i]) + 0.3));
+        }
+        int count = (int)Math.Floor((u1 - u0 - 2 * edge) / wide);
+        double first = u0 + (u1 - u0 - count * wide) / 2;
+        // rows: against the edge, an aisle, two back to back, an aisle, two back to back, ...
+        int row = 0;
+        for (double at = edge; at + deep <= v1 - edge + 1e-6; row++)
+        {
+            double back = row % 2 == 0 ? at : at + deep; // where the bays' closed end is
+            var bays = new bool[count];
+            for (int i = 0; i < count; i++)
+            {
+                P2 a = o + u * (first + i * wide);
+                bays[i] = new[] { 0.02, 0.5, 0.98 }.All(s => new[] { 0.01, 0.35, 0.7, 0.99 }.All(q => Free(a + u * (wide * s) + v * (at + deep * q))));
+            }
+            for (int i = 0; i <= count; i++)
+                if ((i > 0 && bays[i - 1]) || (i < count && bays[i]))
+                {
+                    P2 a = o + u * (first + i * wide);
+                    to.Add(new Marking(MarkingKind.Bay, area.Id, 0.1, 0, 0, [a + v * at, a + v * (at + deep)]));
+                }
+            for (int i = 0; i < count; i++)
+            {
+                if (!bays[i] || row == 0) continue; // the first row ends at the kerb
+                int j = i;
+                while (j + 1 < count && bays[j + 1]) j++;
+                if (row % 2 == 0) to.Add(new Marking(MarkingKind.Bay, area.Id, 0.1, 0, 0, [o + u * (first + i * wide) + v * back, o + u * (first + (j + 1) * wide) + v * back]));
+                i = j;
+            }
+            at += deep + (row % 2 == 0 ? aisle : 0);
+        }
     }
 
     private static void Add(List<Marking> to, Chain c, Section s, MarkingKind kind, double a, double b, Func<double, double> offset, double width, double dash, double gap)
@@ -104,9 +154,9 @@ internal sealed class MarkingMesher
         }
     }
 
-    public List<MeshPart> Build(IReadOnlyList<Marking> markings)
+    public List<MeshPart> Build(IReadOnlyList<Marking> markings, string layer)
     {
-        var part = new MeshPart("marking_white");
+        var part = new MeshPart("marking_white", layer);
         foreach (var m in markings)
         {
             var at = new List<double> { 0 };

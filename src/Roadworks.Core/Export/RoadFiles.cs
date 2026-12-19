@@ -24,11 +24,12 @@ public static class RoadFiles
         var id = IdOf(recipe.Name);
         var near = Roadbuilder.Build(recipe, null, ground);
         var far = Roadbuilder.Build(recipe, BuildOptions.Distant, ground);
-        if (near.Plan.Triangles.Count == 0) throw new RecipeException("The recipe has no roads, so there is nothing to write.");
+        if (near.Triangles == 0) throw new RecipeException("The recipe has no roads, so there is nothing to write.");
 
         // the origin: bottom centre of everything, on whole metres so that pieces are easy to place
-        var at = near.Plan.Vertices.Select(v => v.ToP2()).ToList();
-        var pivot = new Vector3((float)Math.Round((at.Min(p => p.X) + at.Max(p => p.X)) / 2), (float)Math.Round(near.Plan.Height.Min()), (float)Math.Round((at.Min(p => p.Z) + at.Max(p => p.Z)) / 2));
+        var all = near.Meshes.SelectMany(m => m.Positions).ToList();
+        float low = near.Plan.Height.Count > 0 ? (float)near.Plan.Height.Min() : all.Min(p => p.Y);
+        var pivot = new Vector3(MathF.Round((all.Min(p => p.X) + all.Max(p => p.X)) / 2), MathF.Round(low), MathF.Round((all.Min(p => p.Z) + all.Max(p => p.Z)) / 2));
 
         var files = new List<(string Name, string Role, int? Lod, byte[] Data)>
         {
@@ -38,7 +39,6 @@ public static class RoadFiles
             (name + ".markings.json", "other", null, Markings(near.Markings)),
             (name + ".preview.png", "preview", null, Preview(near)),
         };
-        var all = near.Meshes.SelectMany(m => m.Positions).ToList();
         var recipeFile = files.First(f => f.Role == "recipe");
         var manifest = new Dictionary<string, object?>
         {
@@ -71,7 +71,10 @@ public static class RoadFiles
             {
                 pivot_in_recipe_space = new[] { pivot.X, pivot.Y, pivot.Z },
                 road_length = Math.Round(near.RoadLength, 1),
-                materials = near.Meshes.Select(m => m.Material).ToArray(),
+                materials = near.Meshes.Select(m => m.Material).Distinct().ToArray(),
+                layers = near.Layers.Select(l => l.Name).ToArray(),
+                // where a game has to take its terrain away, [x, z] as in the recipe
+                openings = near.Openings.Select(o => o.Select(p => new[] { Math.Round(p.X, 3), Math.Round(p.Z, 3) })),
                 remarks = near.Remarks,
             },
         };

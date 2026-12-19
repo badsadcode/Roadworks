@@ -21,6 +21,7 @@ public static class Program
               writes the sample networks as recipes and pictures
           roadworks random <seed> <recipe.json>
               writes the random network of a seed as a recipe
+          roadworks torture <seed,seed,...>
           roadworks torture <first seed> <count> [--threads n]
               builds and checks random networks; failing seeds are printed and drawn in out/torture
           roadworks bench
@@ -55,6 +56,13 @@ public static class Program
                 case ("random", 2):
                     File.WriteAllText(words[2], RecipeFile.Write(RandomNetworks.Make(ulong.Parse(words[1]))));
                     return 0;
+                case ("torture", 1):
+                {
+                    var bad = Torture.Run(words[1].Split(',').Select(ulong.Parse).ToList(), 8, null);
+                    foreach (var f in bad) Console.WriteLine($"seed {f.Seed}: {f.What}");
+                    Console.WriteLine($"{bad.Count} failed");
+                    return bad.Count == 0 ? 0 : 1;
+                }
                 case ("torture", 2): return Torment(ulong.Parse(words[1]), int.Parse(words[2]), int.Parse(options.GetValueOrDefault("--threads", "8")));
                 case ("bench", 0): return Bench.Run();
                 case ("help", _): Console.WriteLine(Help); return words.Count > 0 || options.Count > 0 ? 0 : 2;

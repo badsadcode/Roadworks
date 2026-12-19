@@ -11,6 +11,9 @@ public class CheckerTests
 {
     private static RoadworksResult Good() => Roadbuilder.Build(Samples.Star("t", 40, (0, "urban_street"), (90, "green_street"), (200, "boulevard")));
 
+    private static RoadworksResult Put(RoadworksResult r, Plan? plan = null, IReadOnlyList<MeshPart>? meshes = null) =>
+        new([r.Layers[0] with { Plan = plan ?? r.Plan, Meshes = meshes ?? r.Layers[0].Meshes }, .. r.Layers.Skip(1)], r.Markings, r.Remarks);
+
     private static Plan With(Plan p, IReadOnlyList<Mm>? vertices = null, IReadOnlyList<(int, int, int)>? triangles = null, IReadOnlyList<Ground>? owner = null, IReadOnlyList<int>? across = null) => new()
     {
         Vertices = vertices ?? p.Vertices, Triangles = triangles?.Select(t => (t.Item1, t.Item2, t.Item3)).ToList() ?? p.Triangles,
@@ -27,7 +30,7 @@ public class CheckerTests
         // one with three neighbours: a hole in the middle
         int t = Enumerable.Range(0, r.Plan.Triangles.Count).First(i => r.Plan.Across[3 * i] >= 0 && r.Plan.Across[3 * i + 1] >= 0 && r.Plan.Across[3 * i + 2] >= 0);
         var tri = r.Plan.Triangles.Where((_, i) => i != t).ToList();
-        Assert.NotEmpty(ResultCheck.Check(r with { Plan = With(r.Plan, triangles: tri, owner: r.Plan.Owner.Where((_, i) => i != t).ToList(), across: r.Plan.Across.Where((_, i) => i / 3 != t).ToList()) }));
+        Assert.NotEmpty(ResultCheck.Check(Put(r, With(r.Plan, triangles: tri, owner: r.Plan.Owner.Where((_, i) => i != t).ToList(), across: r.Plan.Across.Where((_, i) => i / 3 != t).ToList()))));
     }
 
     [Fact]
@@ -36,7 +39,7 @@ public class CheckerTests
         var r = Good();
         var v = r.Plan.Vertices.ToList();
         v[v.Count / 2] = new Mm(v[v.Count / 2].X + 15_000, v[v.Count / 2].Z);
-        Assert.NotEmpty(ResultCheck.Check(r with { Plan = With(r.Plan, vertices: v) }));
+        Assert.NotEmpty(ResultCheck.Check(Put(r, With(r.Plan, vertices: v))));
     }
 
     [Fact]
@@ -53,7 +56,7 @@ public class CheckerTests
             Across = r.Plan.Across.Concat(r.Plan.Across.Select(a => a < 0 ? -1 : a + m)).ToList(),
             Height = r.Plan.Height.Concat(r.Plan.Height).ToList(), Lift = r.Plan.Lift.Concat(r.Plan.Lift).ToList(),
         };
-        Assert.Contains(ResultCheck.Check(r with { Plan = both }), s => s.Contains("overlap"));
+        Assert.Contains(ResultCheck.Check(Put(r, both)), s => s.Contains("overlap"));
     }
 
     [Fact]
@@ -64,7 +67,7 @@ public class CheckerTests
         var copy = new MeshPart("kerb");
         copy.Positions.AddRange(kerb.Positions); copy.Normals.AddRange(kerb.Normals); copy.Uv.AddRange(kerb.Uv);
         copy.Indices.AddRange(kerb.Indices.Take(kerb.Indices.Count - 3));
-        Assert.Contains(ResultCheck.Check(r with { Meshes = r.Meshes.Select(m => m == kerb ? copy : m).ToList() }), s => s.Contains("open edges"));
+        Assert.Contains(ResultCheck.Check(Put(r, meshes: r.Meshes.Select(m => m == kerb ? copy : m).ToList())), s => s.Contains("open edges"));
     }
 
     [Fact]
@@ -75,6 +78,6 @@ public class CheckerTests
         var r = Roadbuilder.Build(recipe);
         Assert.Empty(SenseCheck.Check(recipe, r));
         var owner = r.Plan.Owner.Select(g => g.Kind == Kind.Pavement ? g with { Kind = Kind.Verge } : g).ToList();
-        Assert.NotEmpty(SenseCheck.Check(recipe, r with { Plan = With(r.Plan, owner: owner) }));
+        Assert.NotEmpty(SenseCheck.Check(recipe, Put(r, With(r.Plan, owner: owner))));
     }
 }

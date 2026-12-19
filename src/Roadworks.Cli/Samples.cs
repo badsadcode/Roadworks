@@ -134,6 +134,32 @@ public static class Samples
         R(t, "w", "c", "urban_street"); R(t, "c", "e", "one_sided_street"); R(t, "c", "s", "dirt_road"); R(t, "c", "n", "gravel_road");
         list.Add(new("mixed_corner", "Streets with and without pavements", t, (-35, -30, 70, 60)));
 
+        t = New("square");
+        N(t, "w", -60, 0); N(t, "c", 0, 0, NodeKind.Auto); N(t, "e", 60, 4); N(t, "s", 6, 60);
+        R(t, "w", "c", "boulevard"); R(t, "c", "e", "urban_street"); R(t, "c", "s", "residential_street");
+        t.Areas.Add(new() { Id = "square", Outline = { new(13, 11), new(58, 11.5), new(54, 52), new(9.5, 50) } });
+        t.Areas.Add(new() { Id = "lawn", Kind = AreaKind.Green, Outline = { new(-50, 13.4), new(-8, 13.4), new(-3, 50), new(-45, 46) } });
+        t.Crossings.Add(new() { At = new(-18, 0) }); t.Crossings.Add(new() { At = new(15, 1) }); t.Crossings.Add(new() { At = new(1, 14) }); t.Crossings.Add(new() { At = new(1.2, 15) });
+        t.KerbDrops.Add(new() { At = new(40, 8) });
+        list.Add(new("square", "A square, a lawn and crossings", t, (-50, -18, 110, 74)));
+
+        t = New("car_park");
+        N(t, "w", -60, 0); N(t, "c", 0, 0, NodeKind.Auto); N(t, "e", 60, 0); N(t, "p", 2, 24, NodeKind.Auto);
+        R(t, "w", "c", "urban_street"); R(t, "c", "e", "urban_street"); R(t, "c", "p", "residential_street");
+        t.Areas.Add(new() { Id = "parking", Kind = AreaKind.CarPark, Bays = true, Outline = { new(-34, 14), new(38, 14), new(38, 47), new(-34, 47) } });
+        list.Add(new("car_park", "Car park", t, (-45, -14, 94, 66)));
+
+        t = New("bridge");
+        N(t, "w", -110, 0); N(t, "a", -60, 0, NodeKind.Auto); N(t, "b", 60, 6, NodeKind.Auto); N(t, "e", 110, 10); N(t, "n", 4, -60); N(t, "s", -4, 60);
+        R(t, "w", "a", "urban_street"); R(t, "a", "b", "urban_street").Structure = Structure.Bridge; R(t, "b", "e", "urban_street"); R(t, "n", "s", "boulevard");
+        list.Add(new("bridge", "A bridge over a boulevard", t, (-90, -45, 180, 90)));
+
+        t = New("underpass");
+        N(t, "w", -150, 0); N(t, "a", -90, 0, NodeKind.Auto); N(t, "b", 90, 0, NodeKind.Auto); N(t, "e", 150, 0); N(t, "n", 0, -60); N(t, "c", 0, -20, NodeKind.Auto); N(t, "s", 0, 60);
+        R(t, "w", "a", "boulevard"); var deep = R(t, "a", "b", "boulevard"); deep.Structure = Structure.Tunnel; deep.Rise = 8; R(t, "b", "e", "boulevard");
+        R(t, "n", "c", "urban_street"); R(t, "c", "s", "urban_street");
+        list.Add(new("underpass", "An underpass", t, (-125, -45, 250, 90)));
+
         list.Add(new("small_town", "A small piece of town", Town(), null));
         return list;
     }

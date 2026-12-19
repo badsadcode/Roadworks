@@ -55,7 +55,7 @@ internal sealed class Outlines(IReadOnlyList<Mm> source)
     }
 
     /// <summary>Takes out vertices, least important first, as long as no line strays further than <paramref name="deviation"/>.</summary>
-    public void Simplify(double deviation)
+    public void Simplify(double deviation, HashSet<Mm> stay)
     {
         _grid = new PointGrid(_points, 1000);
         var all = _at.Keys.Order().ToList();
@@ -65,7 +65,7 @@ internal sealed class Outlines(IReadOnlyList<Mm> source)
         void Judge(int v)
         {
             latest.Remove(v);
-            if (!Middle(v, out int a, out int c, out var gone, out _, out _)) return;
+            if (stay.Contains(_points[v]) || !Middle(v, out int a, out int c, out var gone, out _, out _)) return;
             P2 p = _points[a].ToP2(), q = _points[c].ToP2();
             double off = 0;
             foreach (int g in gone) off = Math.Max(off, _points[g].ToP2().ToSegment(p, q, out _));
@@ -166,6 +166,42 @@ internal sealed class Outlines(IReadOnlyList<Mm> source)
             var q = new Edge { U = m, V = e.V, Right = e.Right, Left = e.Left };
             _edges.Add(p); _edges.Add(q);
             Cut(p, depth + 1); Cut(q, depth + 1);
+        }
+    }
+
+    /// <summary>Adds vertices where a short line crosses the outlines.</summary>
+    public void Pin(IReadOnlyList<(P2 A, P2 B)> pins)
+    {
+        if (pins.Count == 0) return;
+        var grid = new Grid<(P2 A, P2 B)>(8);
+        foreach (var p in pins) grid.Add(new P2(Math.Min(p.A.X, p.B.X), Math.Min(p.A.Z, p.B.Z)), new P2(Math.Max(p.A.X, p.B.X), Math.Max(p.A.Z, p.B.Z)), p);
+        foreach (var e in _edges.Where(e => !e.Dead).ToList())
+        {
+            P2 a = _points[e.U].ToP2(), b = _points[e.V].ToP2(), d = b - a;
+            double l = d.Length;
+            var at = new List<double>();
+            foreach (var (p, q) in grid.In(new P2(Math.Min(a.X, b.X), Math.Min(a.Z, b.Z)), new P2(Math.Max(a.X, b.X), Math.Max(a.Z, b.Z))))
+            {
+                double c = P2.Cross(d, q - p);
+                if (Math.Abs(c) < 0.05 * l * P2.Distance(p, q)) continue; // nearly alongside
+                double t = P2.Cross(p - a, q - p) / c, u = P2.Cross(p - a, d) / c;
+                if (u is >= 0 and <= 1 && t * l > 0.08 && (1 - t) * l > 0.08) at.Add(t);
+            }
+            if (at.Count == 0) continue;
+            at.Sort();
+            e.Dead = true;
+            int from = e.U;
+            double last = -1;
+            foreach (double t in at)
+            {
+                if ((t - last) * l < 0.08) continue;
+                last = t;
+                int m = _points.Count;
+                _points.Add(Mm.From(P2.Lerp(a, b, t)));
+                _edges.Add(new Edge { U = from, V = m, Right = e.Right, Left = e.Left });
+                from = m;
+            }
+            _edges.Add(new Edge { U = from, V = e.V, Right = e.Right, Left = e.Left });
         }
     }
 

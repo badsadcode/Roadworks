@@ -174,6 +174,64 @@ internal static class Shapes
         return Grow(extra, 0.008);
     }
 
+    /// <summary>
+    /// <see cref="Pockets(Region, double)"/> for a whole network given in pieces: tile by tile, several at a time. A tile
+    /// sees every piece that reaches into it, so nothing is missed at the seams; what two tiles both find is simply
+    /// found twice. Holes smaller than <paramref name="hole"/> square metres are filled too.
+    /// </summary>
+    public static List<P2[]> Pockets(IReadOnlyList<P2[]> pieces, double radius, double hole)
+    {
+        const double tile = 120;
+        double margin = radius * 4 + 1;
+        var tiles = new SortedDictionary<(int, int), List<int>>();
+        static int Of(double v) => (int)Math.Floor(v / tile);
+        for (int i = 0; i < pieces.Count; i++)
+        {
+            double x0 = double.MaxValue, z0 = x0, x1 = -x0, z1 = -x0;
+            foreach (var p in pieces[i]) { x0 = Math.Min(x0, p.X); x1 = Math.Max(x1, p.X); z0 = Math.Min(z0, p.Z); z1 = Math.Max(z1, p.Z); }
+            for (int x = Of(x0 - margin); x <= Of(x1 + margin); x++)
+                for (int z = Of(z0 - margin); z <= Of(z1 + margin); z++)
+                    if (tiles.TryGetValue((x, z), out var l)) l.Add(i); else tiles[(x, z)] = [i];
+        }
+        var work = tiles.ToList();
+        return Each(work, t =>
+        {
+            if (t.Value.Count < 2) return [];
+            var (tx, tz) = t.Key;
+            var here = Union(t.Value.Select(i => pieces[i]));
+            var found = Pockets(here, radius).Rings.Where(r => P2.Area(r) > 0).Select(r => r.ToArray()).ToList();
+            foreach (var r in here.Rings) if (P2.Area(r) < 0 && P2.Area(r) > -hole) { var f = r.ToArray(); Array.Reverse(f); found.Add(f); }
+            return found.Where(r => r.Any(p => p.X >= (tx - 0.01) * tile && p.X <= (tx + 1.01) * tile && p.Z >= (tz - 0.01) * tile && p.Z <= (tz + 1.01) * tile)).ToList();
+        }).SelectMany(l => l).ToList();
+    }
+
+    /// <summary>What two shapes share.</summary>
+    public static Region Common(Region a, Region b)
+    {
+        if (a.IsEmpty || b.IsEmpty) return new Region();
+        var (p, q) = (To(a), To(b));
+        return From(Patiently(round => round == null
+            ? OverlayNGRobust.Overlay(p, q, SpatialFunction.Intersection)
+            : OverlayNG.Overlay(p, q, SpatialFunction.Intersection, round)));
+    }
+
+    /// <summary>A drawn outline as a shape: either direction, and if it crosses itself the parts that make sense.</summary>
+    public static Region Outline(IReadOnlyList<P2> ring)
+    {
+        var p = ring.ToList();
+        if (P2.Distance(p[0], p[^1]) < 1e-6) p.RemoveAt(p.Count - 1);
+        return From(To(new Region { Rings = { P2.Area(p) < 0 ? Enumerable.Reverse(p).ToList() : p } }).Buffer(0));
+    }
+
+    public static bool Holds(Region r, P2 p)
+    {
+        bool inside = false;
+        foreach (var ring in r.Rings)
+            for (int i = 0, j = ring.Count - 1; i < ring.Count; j = i++)
+                if (ring[i].Z > p.Z != ring[j].Z > p.Z && p.X < (ring[j].X - ring[i].X) * (p.Z - ring[i].Z) / (ring[j].Z - ring[i].Z) + ring[i].X) inside = !inside;
+        return inside;
+    }
+
     // ---- the library's own form
 
     private static readonly GeometryFactory F = new();

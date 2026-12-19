@@ -7,9 +7,11 @@ namespace Roadworks.Meshing;
 /// front, as glTF and most engines want. <see cref="Uv"/> is in metres on the ground (along the wall for kerb faces), so a
 /// texture's size is set in the material.
 /// </summary>
-public sealed class MeshPart(string material)
+public sealed class MeshPart(string material, string layer = "ground")
 {
     public string Material { get; } = material;
+    /// <summary>"ground", or the bridge, cutting or tunnel it belongs to, e.g. "bridge_1": a game can hide a bridge that covers the player.</summary>
+    public string Layer { get; } = layer;
     public List<Vector3> Positions { get; } = [];
     public List<Vector3> Normals { get; } = [];
     public List<Vector2> Uv { get; } = [];
@@ -24,11 +26,17 @@ public static class Palette
     {
         if (material == "kerb") return (150, 153, 156);
         if (material == "marking_white") return (235, 235, 230);
+        if (material == "parapet") return (190, 188, 180);
+        if (material == "bridge_concrete") return (140, 140, 136);
+        if (material == "tunnel_concrete") return (112, 112, 110);
         int cut = material.LastIndexOf('_');
         string kind = material[..cut], surface = material[(cut + 1)..];
         if (kind == "bike_lane") return (126, 74, 66);
         if (kind is "island" or "median" && surface == "grass") return (80, 130, 70);
         if (kind == "verge") return (84, 118, 70);
+        if (kind == "green") return (74, 112, 64);
+        if (kind == "square" && surface == "paving") return (188, 178, 160);
+        if (kind == "car_park" && surface == "asphalt") return (82, 85, 93);
         return surface switch
         {
             "asphalt" => kind == "shoulder" ? ((byte)88, (byte)91, (byte)99) : ((byte)70, (byte)74, (byte)84),

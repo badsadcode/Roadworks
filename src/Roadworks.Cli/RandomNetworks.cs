@@ -25,7 +25,48 @@ public static class RandomNetworks
 
     private static readonly string[] Types = RoadTypes.All.Select(t => t.Id).ToArray();
 
-    public static Recipe Make(ulong seed)
+    /// <param name="seed">Which network.</param>
+    /// <param name="extras">With areas, crossings, lowered kerbs, bridges and tunnels.</param>
+    public static Recipe Make(ulong seed, bool extras = true)
+    {
+        var r = Roads(seed);
+        if (extras && r.Roads.Count > 0) Extras(r, new Dice(seed ^ 0x5EED5EED));
+        return r;
+    }
+
+    /// <summary>Things on and over the roads, dropped without looking: half on junctions, through each other, across everything.</summary>
+    private static void Extras(Recipe r, Dice d)
+    {
+        double x0 = r.Nodes.Min(n => n.At.X) - 20, x1 = r.Nodes.Max(n => n.At.X) + 20, z0 = r.Nodes.Min(n => n.At.Z) - 20, z1 = r.Nodes.Max(n => n.At.Z) + 20;
+        P2 Near()
+        {
+            // somewhere on a road, give or take
+            var road = r.Roads[d.Of(r.Roads.Count)];
+            var p = P2.Lerp(r.Nodes.First(n => n.Id == road.From).At, r.Nodes.First(n => n.Id == road.To).At, d.To(0, 1));
+            return new(Math.Round(p.X + d.To(-12, 12), 2), Math.Round(p.Z + d.To(-12, 12), 2));
+        }
+        if (d.Chance(0.6))
+            for (int i = d.Of(4); i >= 0; i--)
+            {
+                var c = d.Chance(0.5) ? Near() : new P2(d.To(x0, x1), d.To(z0, z1));
+                int n = 3 + d.Of(5);
+                double turn = d.To(0, 7), size = d.To(4, 45);
+                var a = new Area { Id = "area_" + i, Kind = (AreaKind)d.Of(3), OverRoads = d.Chance(0.15), Bays = d.Chance(0.6), Join = d.Chance(0.6) ? 1.5 : Round(d.To(0, 5)), Kerb = d.Chance(0.7) ? 0.15 : 0, Height = Round(d.To(0, 0.25)) };
+                for (int k = 0; k < n; k++)
+                {
+                    double q = turn + 2 * Math.PI * k / n, l = size * d.To(0.4, 1);
+                    a.Outline.Add(new(Math.Round(c.X + Math.Cos(q) * l, 2), Math.Round(c.Z + Math.Sin(q) * l, 2)));
+                }
+                if (Math.Abs(P2.Area(a.Outline)) > 2) r.Areas.Add(a);
+            }
+        if (d.Chance(0.6)) for (int i = d.Of(6); i >= 0; i--) r.Crossings.Add(new() { At = Near(), Width = d.Chance(0.7) ? 4 : Round(d.To(2, 10)), Stripes = d.Chance(0.9) });
+        if (d.Chance(0.4)) for (int i = d.Of(5); i >= 0; i--) r.KerbDrops.Add(new() { At = Near(), Width = Round(d.To(1, 12)), Height = Round(d.To(0, 0.1)) });
+        if (d.Chance(0.4))
+            foreach (var road in r.Roads)
+                if (d.Chance(0.3)) { road.Structure = d.Chance(0.6) ? Structure.Bridge : Structure.Tunnel; if (d.Chance(0.5)) road.Rise = Round(d.To(0, 12)); }
+    }
+
+    private static Recipe Roads(ulong seed)
     {
         var d = new Dice(seed);
         var r = new Recipe { Name = "random_" + seed, Seed = seed };

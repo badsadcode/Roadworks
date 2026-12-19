@@ -22,10 +22,13 @@ internal static class Divider
     /// <param name="dropKerbs">Give the kerb strips to their neighbours (distant versions).</param>
     /// <param name="bendsAt">Where a straight line between two spots needs a vertex because the ground is not straight (0..1), or a negative number.</param>
     /// <param name="decide">For undecided claims: picks from the neighbours (most shared edge first) and a spot inside.</param>
-    public static Result Divide(IReadOnlyList<Claim> claims, int road, double deviation, bool dropKerbs, Func<P2, P2, double> bendsAt, Func<Ground, List<Ground>, P2, Ground> decide)
+    /// <param name="nails">Points that stay exactly where they are wherever an outline comes by: where this sheet meets another.</param>
+    /// <param name="pins">Short lines on which the outlines must have vertices.</param>
+    public static Result Divide(IReadOnlyList<Claim> claims, int road, double deviation, bool dropKerbs, Func<P2, P2, double> bendsAt, Func<Ground, List<Ground>, P2, Ground> decide, IReadOnlyList<(P2, P2)> pins, IReadOnlyList<P2> nails)
     {
-        if (claims.Count > 31) throw new InvalidOperationException("Too many kinds of ground in one plan.");
+        if (claims.Count > 41) throw new InvalidOperationException("Too many kinds of ground in one plan.");
         var sheet = new Arrangement();
+        sheet.Nail(nails);
         // the carriageway first: where vertices are merged, the earlier one keeps its place
         sheet.Add(claims[road].Shape, road);
         for (int i = 0; i < claims.Count; i++) if (i != road) sheet.Add(claims[i].Shape, i);
@@ -51,9 +54,9 @@ internal static class Divider
             Span<bool> has = stackalloc bool[claims.Count];
             for (int i = 0; i < claims.Count; i++)
             {
-                int d = (int)(winding & 15);
-                if (d > 7) d -= 16;
-                winding = (winding - d) >> 4;
+                int d = (int)(winding & 7);
+                if (d > 3) d -= 8;
+                winding = (winding - d) >> 3;
                 has[i] = d > 0;
             }
             for (int i = 0; i < claims.Count; i++)
@@ -102,7 +105,8 @@ internal static class Divider
                 if (u < t || owner[u] == owner[t]) continue;
                 graph.Add(tri.Corner(t, (i + 1) % 3), tri.Corner(t, (i + 2) % 3), owner[t], owner[u]);
             }
-        graph.Simplify(deviation);
+        graph.Simplify(deviation, nails.Select(Mm.From).ToHashSet());
+        graph.Pin(pins);
         graph.Split(bendsAt);
 
         // ---- the final triangles

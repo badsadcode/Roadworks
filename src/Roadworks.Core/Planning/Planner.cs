@@ -3,30 +3,62 @@ using Roadworks.Recipes;
 
 namespace Roadworks.Planning;
 
-/// <summary>From recipe to plan: draws the claims (who wants which ground) and has <see cref="Divider"/> settle them.</summary>
+internal enum LayerKind { Ground, Bridge, Trench, Tunnel }
+
+/// <summary>What lies on one sheet: the ground with everything on it, or one bridge, cutting or tunnel (D15).</summary>
+internal sealed class Layer
+{
+    public required string Name { get; init; }
+    public required LayerKind Kind { get; init; }
+    public required List<Chain> Chains { get; init; }
+    public required Func<double, double, double> Height { get; init; }
+    public bool Flat { get; init; }
+    public List<Area> Areas { get; init; } = [];
+    public List<Crossing> Crossings { get; init; } = [];
+    public List<KerbDrop> KerbDrops { get; init; } = [];
+    /// <summary>The points of every seam in the network; each layer uses those it comes by.</summary>
+    public List<P2> SeamPoints { get; set; } = [];
+    public List<Node> Nodes => Chains.SelectMany(c => new[] { c.From, c.To }).Distinct().ToList();
+}
+
+/// <summary>A crossing in its place on a chain.</summary>
+internal sealed record PlacedCrossing(Chain Chain, double From, double To, bool Stripes);
+
+/// <summary>Plans one layer: draws the claims (who wants which ground) and has <see cref="Divider"/> settle them.</summary>
 internal sealed class Planner
 {
     public List<Chain> Chains { get; }
     public Rim Rim { get; }
     public Plan Plan { get; }
-    private readonly Func<double, double, double> _ground;
+    public List<PlacedCrossing> Crossings { get; } = [];
+    public List<string> Remarks { get; } = [];
+    public List<(Area Area, Region Shape)> Areas { get; } = [];
+    private readonly Layer _layer;
     private readonly BuildOptions _options;
+    private readonly List<KerbLine> _kerbLines;
+    private readonly double _height;
 
     /// <summary>Which surface runs on through a junction of unlike roads: the first of these.</summary>
     private static readonly Surface[] Rank = [Surface.Asphalt, Surface.Concrete, Surface.Cobble, Surface.Paving, Surface.Gravel, Surface.Dirt, Surface.Grass];
 
-    public Planner(Recipe recipe, Func<double, double, double> ground, BuildOptions options)
+    public Planner(Layer layer, BuildOptions options)
     {
-        _ground = ground;
+        _layer = layer;
         _options = options;
-        Chains = ChainBuilder.Build(recipe);
-        var road = Carriageway.Build(recipe, Chains);
-        Rim = new Rim(road, Chains);
+        Chains = layer.Chains;
+        _height = layer.Areas.Count > 0 ? layer.Areas[0].Height : 0.15;
+        var (road, roadPieces) = Carriageway.Build(layer.Nodes, Chains);
+        Rim = new Rim(road, Chains, layer.Kind == LayerKind.Bridge);
+        var pins = new List<(P2, P2)>();
+        _kerbLines = Rim.KerbLines(Drops(), pins);
 
-        var kerbLines = Rim.KerbLines.ToList();
         var claims = new List<Claim>();
+        static Region Sum(IEnumerable<Region> r) => Shapes.Union(r.ToArray());
+        // paving that covers the roads on it
+        foreach (var a in layer.Areas) Areas.Add((a, Shapes.Outline(a.Outline)));
+        foreach (var g in Areas.Where(a => a.Area.OverRoads).GroupBy(a => GroundOf(a.Area)).OrderBy(g => g.Key.Kind).ThenBy(g => g.Key.Surface)) claims.Add(new(g.Key, Sum(g.Select(a => a.Shape))));
         // on the carriageway
-        var islands = recipe.Nodes.Where(n => n.Kind == NodeKind.Roundabout && Chains.Any(c => c.From == n || c.To == n)).ToList();
+        var islands = layer.Nodes.Where(n => n.Kind == NodeKind.Roundabout).ToList();
         const double islandKerb = 0.2, islandHeight = 0.15;
         Region Islands(double less) => Shapes.Union(islands.Select(n => Shapes.Disc(n.At, (n.Roundabout ?? new()).IslandRadius - less)));
         if (islands.Count > 0)
@@ -38,35 +70,146 @@ internal sealed class Planner
         Medians(claims, AddKerbLines);
         claims.Add(new(new(Kind.BikeLane, Surface.Asphalt), Shapes.Union(Rim.BikeLanes()), true));
         foreach (var (surface, pieces) in Paint().OrderBy(q => q.Key)) claims.Add(new(new(Kind.Carriageway, surface), Shapes.Union(pieces), true));
-        int roadClaim = claims.Count;
-        claims.Add(new(new(Kind.Carriageway, Surface.Asphalt), road, Undecided: true));
-        // beside it, from the inside out
-        var strips = new[] { (Rim.Layer.Shoulder, Kind.Shoulder), (Rim.Layer.Kerb, Kind.Kerb), (Rim.Layer.Verge, Kind.Verge), (Rim.Layer.Pavement, Kind.Pavement) }
+        var whole = new Claim(new(Kind.Carriageway, Surface.Asphalt), road, Undecided: true);
+        claims.Add(whole);
+
+        // the strips beside it, from the inside out; each is united on its own, several at a time, in a fixed order
+        var strips = new[] { (Rim.Layer.Shoulder, Kind.Shoulder), (Rim.Layer.Kerb, Kind.Kerb), (Rim.Layer.Verge, Kind.Verge), (Rim.Layer.Pavement, Kind.Pavement), (Rim.Layer.Parapet, Kind.Parapet) }
             .SelectMany(l => Rim.Strips(l.Item1).OrderBy(q => q.Key).Select(q => (Kind: l.Item2, Surface: q.Key, Pieces: q.Value))).ToList();
-        // strips do not depend on each other, so they are united side by side; the order of the result is fixed
         var rim = Shapes.Each(strips, q =>
         {
-            var shape = Shapes.Union(q.Pieces);
             // a slit of pavement between two verges is too narrow to be anything; slits further out are closed below
-            if (q.Kind == Kind.Verge) shape = Shapes.Union(shape, Shapes.Pockets(shape, 0.25));
-            return new Claim(new(q.Kind, q.Kind == Kind.Kerb ? Surface.Concrete : q.Surface), shape);
-        });
-        claims.AddRange(rim);
-        var all = Shapes.Union(rim.Select(c => c.Shape).Append(road).ToArray());
-        var rest = Shapes.Pockets(all, 0.3);
-        rest.Rings.AddRange(all.Rings.Where(r => P2.Area(r) is < 0 and > -2).Select(r => Enumerable.Reverse(r).ToList()));
-        claims.Add(new(default, Shapes.Grow(Shapes.Union(rest), 0.005), Undecided: true));
-        claims = claims.Where((c, i) => i == roadClaim || !c.Shape.IsEmpty).ToList();
-        roadClaim = claims.FindIndex(c => c.Shape == road);
+            if (q.Kind == Kind.Verge) q.Pieces.AddRange(Shapes.Pockets(q.Pieces, 0.25, 0));
+            return new Claim(new(q.Kind, q.Kind is Kind.Kerb or Kind.Parapet ? Surface.Concrete : q.Surface), Shapes.Union(q.Pieces));
+        }).ToList();
+        var everything = roadPieces.Concat(strips.SelectMany(q => q.Pieces)).ToList();
 
-        var d = Divider.Divide(claims, roadClaim, options.Deviation, !options.Kerbs, BendsAt, Decide);
-        Plan = Finish(d, kerbLines);
+        // areas give way to the streets. A square takes the place of verges and pavements on it, which would be odd there
+        var squares = new List<Claim>();
+        var last = new List<Claim>();
+        var grown = Shapes.Each(Areas, a => Grown(a.Area, a.Shape, everything));
+        for (int i = 0; i < Areas.Count; i++) Areas[i] = (Areas[i].Area, grown[i]);
+        foreach (var (area, shape) in Areas)
+            if (area.Kind != AreaKind.CarPark) AddKerbLines(shape, area.Height);
+        foreach (var g in Areas.Where(a => !a.Area.OverRoads).GroupBy(a => GroundOf(a.Area)).OrderBy(g => g.Key.Kind).ThenBy(g => g.Key.Surface))
+        {
+            var shape = Sum(g.Select(a => a.Shape));
+            if (g.Key.Kind == Kind.Square) squares.Add(new(g.Key, shape));
+            else if (g.Key.Kind == Kind.Green) last.Add(new(g.Key, shape));
+            else
+            {
+                var edge = Sum(g.Where(a => a.Area.Kerb > 0).Select(a => Shapes.Without(a.Shape, Shapes.Grow(a.Shape, -a.Area.Kerb))));
+                AddKerbLines(shape, _height);
+                // where a road leads in, the car park takes the place of that road's own kerb and pavement
+                var mouths = Sum(g.Select(Mouth));
+                if (!mouths.IsEmpty)
+                {
+                    claims.Add(new(new(Kind.Kerb, Surface.Concrete), Shapes.Common(edge, mouths)));
+                    claims.Add(new(g.Key, mouths));
+                }
+                last.Insert(0, new(new(Kind.Kerb, Surface.Concrete), edge));
+                last.Insert(1, new(g.Key, shape));
+            }
+        }
+        claims.AddRange(rim.Where(c => c.Ground.Kind is Kind.Shoulder or Kind.Kerb));
+        claims.AddRange(squares);
+        claims.AddRange(rim.Where(c => c.Ground.Kind is Kind.Verge or Kind.Pavement or Kind.Parapet));
+        claims.AddRange(last);
+        everything.AddRange(Areas.SelectMany(a => a.Shape.Rings).Where(r => P2.Area(r) > 0).Select(r => r.ToArray()));
+        claims.Add(new(default, Shapes.Grow(Shapes.Union(Shapes.Pockets(everything, 0.3, 2)), 0.005), Undecided: true));
+
+        claims = claims.Where(c => c == whole || !c.Shape.IsEmpty).ToList();
+        var d = Divider.Divide(claims, claims.IndexOf(whole), options.Deviation, !options.Kerbs, BendsAt, Decide, pins, layer.SeamPoints);
+        Plan = Finish(d);
 
         void AddKerbLines(Region r, double height)
         {
             foreach (var ring in r.Rings)
-                for (int i = 0; i < ring.Count; i++) kerbLines.Add((ring[i], ring[(i + 1) % ring.Count], height, height));
+                for (int i = 0; i < ring.Count; i++) _kerbLines.Add(new(ring[i], ring[(i + 1) % ring.Count], height, height, 0, 0));
         }
+    }
+
+    private static Ground GroundOf(Area a) => new(a.Kind switch { AreaKind.Square => Kind.Square, AreaKind.CarPark => Kind.CarPark, _ => Kind.Green }, a.Made);
+
+    /// <summary>The area with the gaps closed that separate it from the streets beside it.</summary>
+    private static Region Grown(Area area, Region shape, List<P2[]> streets)
+    {
+        if (area.Join <= 0 || shape.IsEmpty) return shape;
+        var corners = shape.Rings.SelectMany(r => r).ToList();
+        double x0 = corners.Min(p => p.X) - 8, x1 = corners.Max(p => p.X) + 8, z0 = corners.Min(p => p.Z) - 8, z1 = corners.Max(p => p.Z) + 8;
+        var near = streets.Where(q => q.Max(p => p.X) > x0 && q.Min(p => p.X) < x1 && q.Max(p => p.Z) > z0 && q.Min(p => p.Z) < z1).ToList();
+        if (near.Count == 0) return shape;
+        var own = shape.Rings.Where(r => P2.Area(r) > 0).Select(r => r.ToArray()).ToList();
+        // only gaps that touch the area: the streets' own corners are none of its business
+        bool Touches(P2[] gap) => gap.Any(p => own.Any(r => Enumerable.Range(0, r.Length).Any(i => p.ToSegment(r[i], r[(i + 1) % r.Length], out _) < 0.02)));
+        var mine = Shapes.Pockets([.. near, .. own], area.Join / 2, 0).Where(Touches).ToList();
+        return mine.Count == 0 ? shape : Shapes.Union(shape, Shapes.Union(mine));
+    }
+
+    /// <summary>The part of a car park where roads that end in it come in, as wide as those roads with everything beside them.</summary>
+    private Region Mouth((Area Area, Region Shape) a)
+    {
+        var parts = new List<Region>();
+        foreach (var c in Chains)
+        {
+            if (!Shapes.Holds(a.Shape, c.From.At) && !Shapes.Holds(a.Shape, c.To.At)) continue;
+            var pieces = new List<P2[]>();
+            c.Strip(pieces, 0, c.Length, s => -c.Half(s), c.Half);
+            double reach = c.Sections.Max(s => Math.Max(Edging.Of(s.Side(true)).Outermost, Edging.Of(s.Side(false)).Outermost)) + 0.6;
+            var inside = Shapes.Common(Shapes.Union(pieces), a.Shape);
+            if (!inside.IsEmpty) parts.Add(Shapes.Common(Shapes.Grow(inside, reach), a.Shape));
+        }
+        return Shapes.Union(parts.ToArray());
+    }
+
+    // ---- crossings and lowered kerbs
+
+    private (Chain Chain, double At, double Off)? Nearest(P2 p, double reach)
+    {
+        (Chain, double, double)? best = null;
+        double least = reach;
+        foreach (var c in Chains)
+            for (int i = 0; i + 1 < c.Points.Count; i++)
+            {
+                double d = p.ToSegment(c.Points[i], c.Points[i + 1], out double t);
+                if (d >= least - 1e-9) continue;
+                least = d;
+                best = (c, c.At[i] + t * (c.At[i + 1] - c.At[i]), P2.Cross(c.Points[i + 1] - c.Points[i], p - c.Points[i]));
+            }
+        return best;
+    }
+
+    private List<Drop> Drops()
+    {
+        var drops = new List<Drop>();
+        foreach (var x in _layer.Crossings)
+        {
+            string where = FormattableString.Invariant($"({x.At.X:0.#}, {x.At.Z:0.#})");
+            if (Nearest(x.At, 25) is not { } n) { Remarks.Add($"The crossing at {where} has no road nearby."); continue; }
+            var (c, at, _) = n;
+            // into the nearest stretch free of junctions that has room for it
+            double half = x.Width / 2, need = half + 0.6;
+            var free = Rim.Free(c).Where(f => f.To - f.From > 2 * need).Select(f => Math.Clamp(at, f.From + need, f.To - need)).OrderBy(s => Math.Abs(s - at)).ToList();
+            if (free.Count == 0 || Math.Abs(free[0] - at) > 30) { Remarks.Add($"No room for the crossing at {where}."); continue; }
+            double s = free[0];
+            if (Crossings.Any(o => o.Chain == c && s + half + 1 > o.From && s - half - 1 < o.To)) continue; // mapped twice
+            Crossings.Add(new(c, s - half, s + half, x.Stripes));
+            foreach (bool right in new[] { false, true }) drops.Add(new(c, right, s - half, s + half, 0.02));
+        }
+        foreach (var k in _layer.KerbDrops)
+        {
+            if (Nearest(k.At, 40) is not { } n) { Remarks.Add(FormattableString.Invariant($"The kerb drop at ({k.At.X:0.#}, {k.At.Z:0.#}) has no road nearby.")); continue; }
+            drops.Add(new(n.Chain, n.Off > 0, n.At - k.Width / 2, n.At + k.Width / 2, k.Height));
+        }
+        return drops;
+    }
+
+    /// <summary>Stretches without the crossings on them.</summary>
+    public List<(double From, double To)> Without(Chain c, List<(double From, double To)> free, double room)
+    {
+        foreach (var x in Crossings.Where(x => x.Chain == c))
+            free = free.SelectMany(f => f.To < x.From - room || f.From > x.To + room ? new[] { f } : [(f.From, x.From - room), (x.To + room, f.To)]).Where(f => f.To - f.From > 0.05).ToList();
+        return free;
     }
 
     /// <summary>Medians: between the junctions, with round noses (D8).</summary>
@@ -77,7 +220,7 @@ internal sealed class Planner
         foreach (var c in Chains)
         {
             if (c.Sections.All(s => s.Type.Median == 0)) continue;
-            foreach (var (from, to) in Rim.Free(c))
+            foreach (var (from, to) in Without(c, Rim.Free(c), 0.5))
             {
                 // stretches of neighbouring sections that all have one
                 for (int i = 0; i < c.Sections.Count; i++)
@@ -140,10 +283,9 @@ internal sealed class Planner
         if (claim.Kind == Kind.Carriageway)
         {
             foreach (var s in Rank) if (near.Contains(new(Kind.Carriageway, s))) return new(Kind.Carriageway, s);
-            var c = Chains.OrderBy(c => Enumerable.Range(0, c.Points.Count - 1).Min(i => at.ToSegment(c.Points[i], c.Points[i + 1], out _))).ThenBy(c => c.Index).First();
-            return new(Kind.Carriageway, c.Sections[0].Type.Surface);
+            return new(Kind.Carriageway, Nearest(at, 1e9) is { } n ? n.Chain.SectionAt(n.At).Type.Surface : Surface.Asphalt);
         }
-        foreach (var g in near) if (g.Kind is Kind.Pavement or Kind.Verge or Kind.Shoulder) return g;
+        foreach (var g in near) if (g.Kind is Kind.Pavement or Kind.Square or Kind.Verge or Kind.Green or Kind.Shoulder or Kind.CarPark) return g;
         foreach (var g in near) if (g.Kind != Kind.Outside) return g;
         return new(Kind.Carriageway, Surface.Asphalt);
     }
@@ -153,24 +295,24 @@ internal sealed class Planner
     /// <summary>Where between two spots the ground strays furthest from a straight line, if that is more than allowed.</summary>
     private double BendsAt(P2 a, P2 b)
     {
-        if (_options.FlatGround) return -1;
+        if (_layer.Flat) return -1;
         double l = P2.Distance(a, b), worst = _options.HeightDeviation, at = -1;
-        double ha = _ground(a.X, a.Z), hb = _ground(b.X, b.Z);
+        double ha = _layer.Height(a.X, a.Z), hb = _layer.Height(b.X, b.Z);
         int n = Math.Clamp((int)Math.Ceiling(l / 2), 2, 200);
         for (int i = 1; i < n; i++)
         {
             double t = (double)i / n;
             var p = P2.Lerp(a, b, t);
-            double off = Math.Abs(_ground(p.X, p.Z) - (ha + (hb - ha) * t));
+            double off = Math.Abs(_layer.Height(p.X, p.Z) - (ha + (hb - ha) * t));
             if (off > worst) { worst = off; at = t; }
         }
         return at < 0 ? -1 : Math.Clamp(at, 0.15, 0.85);
     }
 
-    private Plan Finish(Divider.Result d, List<(P2 A, P2 B, double HA, double HB)> kerbLines)
+    private Plan Finish(Divider.Result d)
     {
-        var grid = new Grid<(P2 A, P2 B, double HA, double HB)>(8);
-        foreach (var k in kerbLines) grid.Add(new P2(Math.Min(k.A.X, k.B.X), Math.Min(k.A.Z, k.B.Z)), new P2(Math.Max(k.A.X, k.B.X), Math.Max(k.A.Z, k.B.Z)), k);
+        var grid = new Grid<KerbLine>(8);
+        foreach (var k in _kerbLines) grid.Add(new P2(Math.Min(k.A.X, k.B.X), Math.Min(k.A.Z, k.B.Z)), new P2(Math.Max(k.A.X, k.B.X), Math.Max(k.A.Z, k.B.Z)), k);
         var raised = new bool[d.Vertices.Count];
         for (int t = 0; t < d.Triangles.Count; t++)
             if (d.Owner[t].Raised) { var (a, b, c) = d.Triangles[t]; raised[a] = raised[b] = raised[c] = true; }
@@ -179,19 +321,22 @@ internal sealed class Planner
         for (int v = 0; v < d.Vertices.Count; v++)
         {
             P2 p = d.Vertices[v].ToP2();
-            height[v] = _ground(p.X, p.Z);
-            if (!raised[v] || kerbLines.Count == 0) continue;
-            // the height of the nearest kerb
-            double best = double.MaxValue;
-            for (double r = 1; r < 130 && best > r; r *= 4)
+            height[v] = _layer.Height(p.X, p.Z);
+            if (!raised[v]) continue;
+            lift[v] = _height;
+            // the height of the nearest kerb; where that is lowered, so are the first metres of pavement behind it
+            double best = double.MaxValue, lower = 0;
+            for (double r = 5; r < 100 && best > r; r *= 4)
                 foreach (var k in grid.In(p - new P2(r, r), p + new P2(r, r)))
                 {
                     double dist = p.ToSegment(k.A, k.B, out double t);
                     if (dist >= best - 1e-6) continue;
                     best = dist;
                     lift[v] = k.HA + (k.HB - k.HA) * t;
+                    lower = (k.LowerA + (k.LowerB - k.LowerA) * t) * Math.Clamp(2 - dist / 2.5, 0, 1);
                 }
+            lift[v] = Math.Max(0, lift[v] - lower);
         }
-        return new Plan { Vertices = d.Vertices, Triangles = d.Triangles.Select(t => (t.Item1, t.Item2, t.Item3)).ToList(), Owner = d.Owner, Across = d.Across, Height = height, Lift = lift };
+        return new Plan { Vertices = d.Vertices, Triangles = d.Triangles.Select(t => (t.Item1, t.Item2, t.Item3)).ToList(), Owner = d.Owner, Across = d.Across, Height = height.ToList(), Lift = lift.ToList() };
     }
 }

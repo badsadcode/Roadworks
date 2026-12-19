@@ -5,22 +5,25 @@ namespace Roadworks.Planning;
 
 public enum Kind
 {
-    Outside, Carriageway, BikeLane, Shoulder, Kerb, Verge, Pavement, Median, Island,
-    // step 3 adds squares, car parks, crossings and grass here (docs/ROADMAP.md)
+    Outside, Carriageway, BikeLane, Shoulder, Kerb, Verge, Pavement, Median, Island, Square, CarPark, Green,
+    /// <summary>The low wall along the edge of a bridge.</summary>
+    Parapet,
 }
 
 /// <summary>What a spot on the ground is. Every triangle of a plan has exactly one.</summary>
 public readonly record struct Ground(Kind Kind, Surface Surface)
 {
     /// <summary>Whether it stands a kerb's height above the road.</summary>
-    public bool Raised => Kind is Kind.Kerb or Kind.Verge or Kind.Pavement or Kind.Median or Kind.Island;
+    public bool Raised => Kind is Kind.Kerb or Kind.Verge or Kind.Pavement or Kind.Median or Kind.Island or Kind.Square or Kind.Green;
     /// <summary>Whether vehicles drive on it.</summary>
-    public bool Driven => Kind is Kind.Carriageway or Kind.BikeLane;
+    public bool Driven => Kind is Kind.Carriageway or Kind.BikeLane or Kind.CarPark;
     /// <summary>The material's name: the kind and what it is made of, e.g. "carriageway_asphalt".</summary>
     public string Name => Kind switch
     {
         Kind.Outside => "outside",
         Kind.Kerb => "kerb",
+        Kind.Parapet => "parapet",
+        Kind.CarPark => "car_park_" + Surface.ToString().ToLowerInvariant(),
         Kind.BikeLane => "bike_lane_" + Surface.ToString().ToLowerInvariant(),
         _ => Kind.ToString().ToLowerInvariant() + "_" + Surface.ToString().ToLowerInvariant(),
     };

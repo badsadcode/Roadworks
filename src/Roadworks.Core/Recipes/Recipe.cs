@@ -23,7 +23,65 @@ public sealed class Recipe
     public List<RoadType> Types { get; set; } = [];
     public List<Node> Nodes { get; set; } = [];
     public List<Road> Roads { get; set; } = [];
+    /// <summary>Squares, car parks and lawns.</summary>
+    public List<Area> Areas { get; set; } = [];
+    public List<Crossing> Crossings { get; set; } = [];
+    public List<KerbDrop> KerbDrops { get; set; } = [];
 }
+
+public enum AreaKind
+{
+    /// <summary>Paved and level with the pavements around it.</summary>
+    Square,
+    /// <summary>Level with the road. Roads that end in it open into it.</summary>
+    CarPark,
+    /// <summary>Grass at pavement height.</summary>
+    Green,
+}
+
+/// <summary>A piece of ground with a drawn outline. Roads and pavements win from it unless it says otherwise (D13).</summary>
+public sealed class Area
+{
+    public string Id { get; set; } = "";
+    public AreaKind Kind { get; set; }
+    /// <summary>The corners, [x, z], in either direction.</summary>
+    public List<P2> Outline { get; set; } = [];
+    /// <summary>Left out: paving for squares, asphalt for car parks, grass for lawns.</summary>
+    public Surface? Surface { get; set; }
+    /// <summary>Height above the road, where no kerb nearby decides it.</summary>
+    public double Height { get; set; } = 0.15;
+    /// <summary>Width of the kerb round a car park; 0 for none.</summary>
+    public double Kerb { get; set; } = 0.15;
+    /// <summary>Gaps up to this wide between the area and the streets beside it are closed, metres.</summary>
+    public double Join { get; set; } = 1.5;
+    /// <summary>The area covers roads that run across it, as paving does in a pedestrian zone.</summary>
+    public bool OverRoads { get; set; }
+    /// <summary>Paints parking bays in a car park.</summary>
+    public bool Bays { get; set; }
+
+    internal Surface Made => Surface ?? Kind switch { AreaKind.Square => Recipes.Surface.Paving, AreaKind.CarPark => Recipes.Surface.Asphalt, _ => Recipes.Surface.Grass };
+}
+
+/// <summary>A zebra crossing: stripes, lowered kerbs on both sides and an opening in the median.</summary>
+public sealed class Crossing
+{
+    /// <summary>On or near the road, [x, z]. It is moved out of a junction, and two on one spot become one.</summary>
+    public P2 At { get; set; }
+    public double Width { get; set; } = 4;
+    public bool Stripes { get; set; } = true;
+}
+
+/// <summary>A lowered kerb, for a gateway or a wheelchair.</summary>
+public sealed class KerbDrop
+{
+    /// <summary>Near the kerb that is meant, [x, z].</summary>
+    public P2 At { get; set; }
+    public double Width { get; set; } = 4;
+    /// <summary>What is left of the kerb's height, metres.</summary>
+    public double Height { get; set; } = 0.02;
+}
+
+public enum Structure { Ground, Bridge, Tunnel }
 
 public enum NodeKind
 {
@@ -74,6 +132,10 @@ public sealed class Road
     public CurveKind Curve { get; set; }
     /// <summary>Radius of the bends of a straight-line road, in metres at the middle of the road; made smaller where there is no room.</summary>
     public double BendRadius { get; set; } = 15;
+    /// <summary>On the ground, on a bridge or in a tunnel. Bridge roads that follow each other are one bridge.</summary>
+    public Structure Structure { get; set; }
+    /// <summary>How far a bridge rises above (or a tunnel goes below) the straight line between its ends, metres. Left out: 6.5.</summary>
+    public double? Rise { get; set; }
 }
 
 /// <summary>A made-up ground: a height, a slope and waves.</summary>

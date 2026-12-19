@@ -1,5 +1,6 @@
 using System.Numerics;
 using Roadworks.Meshing;
+using Roadworks.Planning;
 
 namespace Roadworks.Export;
 
@@ -16,9 +17,10 @@ public static class TopView
 
     public static (double X, double Z, double Width, double Height) Frame(RoadworksResult r, double margin = 4)
     {
-        if (r.Plan.Vertices.Count == 0) return (0, 0, 10, 10);
-        double x0 = r.Plan.Vertices.Min(p => p.X) / 1000.0 - margin, x1 = r.Plan.Vertices.Max(p => p.X) / 1000.0 + margin;
-        double z0 = r.Plan.Vertices.Min(p => p.Z) / 1000.0 - margin, z1 = r.Plan.Vertices.Max(p => p.Z) / 1000.0 + margin;
+        var all = r.Meshes.SelectMany(m => m.Positions).ToList();
+        if (all.Count == 0) return (0, 0, 10, 10);
+        double x0 = all.Min(p => p.X) - margin, x1 = all.Max(p => p.X) + margin;
+        double z0 = all.Min(p => p.Z) - margin, z1 = all.Max(p => p.Z) + margin;
         return (x0, z0, x1 - x0, z1 - z0);
     }
 
@@ -33,8 +35,13 @@ public static class TopView
         var top = new short[W * H];
         for (int i = 0; i < W * H; i++) { col[i * 3] = 46; col[i * 3 + 1] = 62; col[i * 3 + 2] = 48; }
         long twice = 0;
-        foreach (var m in r.Meshes.OrderBy(m => m.Material.StartsWith("marking")))
+        // from the lowest layer up: tunnels, cuttings, the ground, bridges. Only within one layer is covering twice a fault
+        static int Order(BuiltLayer l) => l.Kind switch { LayerKind.Tunnel => 0, LayerKind.Trench => 1, LayerKind.Ground => 2, _ => 3 };
+        string layer = "";
+        foreach (var m in r.Layers.OrderBy(Order).SelectMany(l => l.Meshes.OrderBy(m => m.Material.StartsWith("marking"))))
         {
+            if (m.Layer != layer) { layer = m.Layer; for (int i = 0; i < top.Length; i++) if (top[i] == 1) top[i] = 0; }
+            if (m.Material is "bridge_concrete" or "tunnel_concrete") continue; // undersides, walls and piers: hidden from above
             bool paint = m.Material.StartsWith("marking");
             var c = Palette.Of(m.Material);
             for (int i = 0; i < m.Indices.Count; i += 3)

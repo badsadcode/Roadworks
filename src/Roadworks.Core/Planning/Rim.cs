@@ -32,12 +32,47 @@ internal sealed class Rim
     /// <summary>For each chain, the stretches where its left (0) or right (1) edge really is the edge of the carriageway.</summary>
     public Dictionary<(int Chain, bool Right), List<(double From, double To)>> Exposed { get; } = [];
 
-    /// <summary>Kerb lines with their height at both ends, to give every raised vertex its height.</summary>
-    public List<(P2 A, P2 B, double HA, double HB)> KerbLines { get; } = [];
+    /// <summary>
+    /// Kerb lines with their height at both ends, to give every raised vertex its height. Where a kerb is lowered, the
+    /// lines are cut there, and <paramref name="pins"/> gets short lines across kerb and pavement: the plan must have
+    /// vertices on them, or a straight kerb would run on without noticing.
+    /// </summary>
+    public List<KerbLine> KerbLines(IReadOnlyList<Drop> drops, List<(P2, P2)> pins)
+    {
+        var lines = new List<KerbLine>();
+        var of = drops.ToLookup(d => (d.Chain.Index, d.Right));
+        foreach (var p in _rings.SelectMany(r => r))
+        {
+            if (!(p.EA.Height > 0 || p.EB.Height > 0 || p.EA.Pavement > 0 || p.EA.Verge > 0)) continue;
+            var mine = p.Chain == null ? [] : of[(p.Chain.Index, p.Right)].Where(d => Math.Max(p.SA, p.SB) > d.From - Slope && Math.Min(p.SA, p.SB) < d.To + Slope).ToList();
+            if (mine.Count == 0) { lines.Add(new(p.A, p.B, p.EA.Height, p.EB.Height, 0, 0)); continue; }
+            double lo = Math.Min(p.SA, p.SB), hi = Math.Max(p.SA, p.SB);
+            var at = mine.SelectMany(d => new[] { d.From - Slope, d.From, d.To, d.To + Slope }).Where(s => s > lo + 0.02 && s < hi - 0.02)
+                .Select(s => (s - p.SA) / (p.SB - p.SA)).Append(0).Append(1).Distinct().Order().ToList();
+            double Lower(double t)
+            {
+                double s = p.SA + (p.SB - p.SA) * t, h = p.EA.Height + (p.EB.Height - p.EA.Height) * t;
+                return mine.Max(d => Math.Max(0, h - d.Height) * Math.Clamp(1 - Math.Max(d.From - s, s - d.To) / Slope, 0, 1));
+            }
+            for (int i = 0; i + 1 < at.Count; i++)
+            {
+                double H(double t) => p.EA.Height + (p.EB.Height - p.EA.Height) * t;
+                lines.Add(new(P2.Lerp(p.A, p.B, at[i]), P2.Lerp(p.A, p.B, at[i + 1]), H(at[i]), H(at[i + 1]), Lower(at[i]), Lower(at[i + 1])));
+                if (i > 0) { var q = P2.Lerp(p.A, p.B, at[i]); pins.Add((q - p.Out * 0.05, q + p.Out * (Math.Max(p.EA.Outermost, p.EB.Outermost) + 0.05))); }
+            }
+        }
+        return lines;
+    }
 
-    public Rim(Region road, List<Chain> chains)
+    /// <summary>A kerb comes back to its height over this distance.</summary>
+    private const double Slope = 1;
+
+    private readonly bool _parapets;
+
+    public Rim(Region road, List<Chain> chains, bool parapets)
     {
         _chains = chains;
+        _parapets = parapets;
         var keys = new Grid<P2>(8);
         var lines = new Grid<(Chain Chain, int Segment)>(8);
         foreach (var c in chains)
@@ -71,7 +106,6 @@ internal sealed class Rim
                 if (!Exposed.TryGetValue(key, out var l)) Exposed[key] = l = [];
                 l.Add((Math.Min(p.SA, p.SB), Math.Max(p.SA, p.SB)));
             }
-            if (p.EA.Height > 0 || p.EB.Height > 0 || p.EA.Pavement > 0 || p.EA.Verge > 0) KerbLines.Add((p.A, p.B, p.EA.Height, p.EB.Height));
         }
         foreach (var l in Exposed.Values) Join(l);
     }
@@ -129,9 +163,13 @@ internal sealed class Rim
         {
             P2 a = c.Points[i], b = c.Points[i + 1], d = (b - a).Unit();
             double s = P2.Dot(mid - a, d), l = c.At[i + 1] - c.At[i], side = P2.Cross(d, mid - a);
-            // the straight end of a road
-            bool first = i == 0 && c.CutStart && Math.Abs(s) < 0.01, last = i == c.Points.Count - 2 && c.CutEnd && Math.Abs(s - l) < 0.01;
-            if ((first || last) && Math.Abs(side) < c.Half(first ? 0 : c.Length) && Math.Abs(P2.Dot(p.Along, d)) < 0.1) { p.Chain = null; p.Cut = true; return; }
+            // the straight end of a road that goes on in another piece
+            foreach (bool first in new[] { true, false })
+            {
+                if (first ? i != 0 || !c.CutStart : i != c.Points.Count - 2 || !c.CutEnd) continue;
+                double end = first ? 0 : c.Length, h = c.Half(end);
+                if (mid.ToSegment(c.Beside(end, -h), c.Beside(end, h), out double t) < 0.01 && t is > 0.001 and < 0.999 && Math.Abs(P2.Dot(p.Along, d)) < 0.5) { p.Chain = null; p.Cut = true; return; }
+            }
             // the road lies to the right of the edge, so the edge runs against the chain on its right-hand side
             bool right = side > 0;
             if (Math.Abs(P2.Dot(p.Along, d)) < 0.9 || P2.Dot(p.Along, d) > 0 == right) continue;
@@ -225,14 +263,15 @@ internal sealed class Rim
         }
     }
 
-    public enum Layer { Shoulder, Kerb, Verge, Pavement }
+    public enum Layer { Shoulder, Kerb, Verge, Pavement, Parapet }
 
-    private static double Get(Edging e, Layer l) => l switch { Layer.Shoulder => e.Shoulder, Layer.Kerb => e.Kerb, Layer.Verge => e.Verge, _ => e.Pavement };
+    private static double Get(Edging e, Layer l) => l switch { Layer.Shoulder => e.Shoulder, Layer.Kerb => e.Kerb, Layer.Verge => e.Verge, Layer.Pavement => e.Pavement, _ => e.Outermost + 0.3 };
 
     /// <summary>The ground each surface of a strip claims, counted from the carriageway's edge (the strips further in are claimed on top of it).</summary>
     public Dictionary<Surface, List<P2[]>> Strips(Layer layer)
     {
         var result = new Dictionary<Surface, List<P2[]>>();
+        if (layer == Layer.Parapet && !_parapets) return result;
         foreach (var ring in _rings)
         {
             var at = new double[ring.Count + 1];
@@ -251,7 +290,7 @@ internal sealed class Rim
         int n = ring.Count;
         double total = at[n];
         Surface SurfaceOf(Piece p) => layer == Layer.Shoulder ? p.Shoulder : layer == Layer.Pavement ? p.Pavement : Surface.Grass;
-        bool Has(int i) => Get(ring[i % n].EA, layer) > 0 && Get(ring[i % n].EB, layer) > 0;
+        bool Has(int i) => !ring[i % n].Cut && Get(ring[i % n].EA, layer) > 0 && Get(ring[i % n].EB, layer) > 0;
         bool Joined(int i) => Has(i) && Has(i + 1) && SurfaceOf(ring[i % n]) == SurfaceOf(ring[(i + 1) % n]); // piece i goes on into i+1
         var runs = new List<Run>();
         int start = Enumerable.Range(0, n).Where(i => Has(i) && !Joined(i + n - 1)).DefaultIfEmpty(-1).First();
@@ -280,7 +319,7 @@ internal sealed class Rim
             k++;
             Smooth(run);
             // how it ends: flush against a strip about as wide that follows, round otherwise
-            if (layer != Layer.Kerb)
+            if (layer is not (Layer.Kerb or Layer.Parapet))
             {
                 var before = ring[(first + n - 1) % n]; var after = ring[k % n];
                 End(run, before.Cut, before.EB.Outermost, true);
@@ -360,6 +399,9 @@ internal sealed class Rim
                 if (Math.Abs(turn) < gentle) mb = Slant(p, next);
                 else if (turn * side > 0) Shapes.AddFan(to, b, m, turn, run.At(spots[k + 1].U)); // the ring bends away from the strip
             }
+            // at a cut the strip ends on the cut's own line
+            if (k == 0 && !run.Closed && ring[(spots[0].Piece + n - 1) % n] is { Cut: true } c0 && P2.Distance(a, p.A) < 0.01) ma = Flush(c0.Along, m);
+            if (k + 2 == spots.Count && !run.Closed && ring[(spots[k].Piece + 1) % n] is { Cut: true } c1 && P2.Distance(b, p.B) < 0.01) mb = Flush(c1.Along, m);
             // pieces reach a little over the edge, under the claim on the other side of it
             ribbon.Add(a - ma * 0.05, a + ma * run.At(spots[k].U), b - mb * 0.05, b + mb * run.At(spots[k + 1].U));
         }
@@ -367,6 +409,11 @@ internal sealed class Rim
         if (run.RoundStart) Round(spots[0].P, spots[0].Piece, run.Width[0].R, true);
         if (run.RoundEnd) Round(spots[^1].P, spots[^1].Piece, run.Width[^1].R, false);
 
+        static P2 Flush(P2 cut, P2 m)
+        {
+            double dot = P2.Dot(cut, m);
+            return cut * (1 / (Math.Abs(dot) < 0.5 ? Math.CopySign(0.5, dot) : dot));
+        }
         P2 Slant(Piece a, Piece b)
         {
             P2 s = -Chain.Mitre(a.Along, b.Along);
@@ -391,6 +438,25 @@ internal sealed class Rim
     /// <summary>The turn from one direction to another, positive to the right.</summary>
     private static double Angle(P2 a, P2 b) => Math.Atan2(P2.Cross(a, b), P2.Dot(a, b));
 
+    /// <summary>For each chain and side, where the bike lane has its full width. Known after <see cref="BikeLanes"/>.</summary>
+    public Dictionary<(int Chain, bool Right), List<(double From, double To)>> FullBikeLanes { get; } = [];
+
+    private void Note(List<Piece> ring, double[] at, double from, double to)
+    {
+        int n = ring.Count;
+        for (int turn = 0; turn < 2; turn++)
+            for (int i = 0; i < n; i++)
+            {
+                double a = at[i] + turn * at[n], b = at[i + 1] + turn * at[n], u = Math.Max(a, from), v = Math.Min(b, to);
+                var p = ring[i];
+                if (v - u < 1e-6 || p.Chain == null) continue;
+                double s = p.SA + (p.SB - p.SA) * (u - a) / (b - a), t = p.SA + (p.SB - p.SA) * (v - a) / (b - a);
+                var key = (p.Chain.Index, p.Right);
+                if (!FullBikeLanes.TryGetValue(key, out var l)) FullBikeLanes[key] = l = [];
+                l.Add((Math.Min(s, t), Math.Max(s, t)));
+            }
+    }
+
     /// <summary>Bike lanes: strips inside the edge that narrow to a point where they end (D8).</summary>
     public List<P2[]> BikeLanes()
     {
@@ -409,6 +475,7 @@ internal sealed class Rim
                 for (int i = 0; i < n; i++) { all.Width.Add((at[i], ring[i].BikeA)); all.Width.Add((at[i + 1], ring[i].BikeB)); }
                 Smooth(all);
                 Lay(ring, at, all, to, -1);
+                Note(ring, at, 0, at[n]);
                 continue;
             }
             for (int k = start; k < start + n;)
@@ -429,8 +496,10 @@ internal sealed class Rim
                 if (!cutBefore) Taper(run, a, true);
                 if (!cutAfter) Taper(run, b, false);
                 Lay(ring, at, run, to, -1);
+                Note(ring, at, run.From + (cutBefore ? 0 : a), run.To - (cutAfter ? 0 : b));
             }
         }
+        foreach (var l in FullBikeLanes.Values) Join(l);
         return to;
 
         static void Taper(Run run, double length, bool atStart)
@@ -449,13 +518,17 @@ internal sealed class Rim
     }
 }
 
+/// <summary>A piece of kerb: its height at both ends, and how much lower it is there.</summary>
+internal readonly record struct KerbLine(P2 A, P2 B, double HA, double HB, double LowerA, double LowerB);
+
+/// <summary>A stretch of kerb that is lowered to a height.</summary>
+internal sealed record Drop(Chain Chain, bool Right, double From, double To, double Height);
+
 /// <summary>Things with a box, found by place.</summary>
 internal sealed class Grid<T>(double cell)
 {
     private readonly Dictionary<(int, int), List<int>> _cells = [];
     private readonly List<(T Item, P2 Min, P2 Max)> _items = [];
-    private int[] _seen = new int[16];
-    private int _query;
 
     private int Of(double v) => (int)Math.Floor(v / cell);
 
@@ -468,19 +541,18 @@ internal sealed class Grid<T>(double cell)
                 if (_cells.TryGetValue((x, z), out var l)) l.Add(i); else _cells[(x, z)] = [i];
     }
 
-    /// <summary>Everything whose box touches this one, each thing once, in a fixed order.</summary>
+    /// <summary>Everything whose box touches this one, each thing once, in a fixed order. Several threads may ask at once.</summary>
     public List<T> In(P2 min, P2 max)
     {
-        if (_seen.Length < _items.Count) Array.Resize(ref _seen, _items.Count * 2);
-        _query++;
         var result = new List<T>();
-        for (int x = Of(min.X); x <= Of(max.X); x++)
-            for (int z = Of(min.Z); z <= Of(max.Z); z++)
+        int x0 = Of(min.X), x1 = Of(max.X), z0 = Of(min.Z), z1 = Of(max.Z);
+        var seen = x0 == x1 && z0 == z1 ? null : new HashSet<int>();
+        for (int x = x0; x <= x1; x++)
+            for (int z = z0; z <= z1; z++)
                 if (_cells.TryGetValue((x, z), out var l))
                     foreach (int i in l)
                     {
-                        if (_seen[i] == _query) continue;
-                        _seen[i] = _query;
+                        if (seen != null && !seen.Add(i)) continue;
                         var (item, a, b) = _items[i];
                         if (a.X <= max.X && b.X >= min.X && a.Z <= max.Z && b.Z >= min.Z) result.Add(item);
                     }

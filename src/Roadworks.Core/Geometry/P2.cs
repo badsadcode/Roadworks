@@ -20,6 +20,9 @@ public readonly record struct P2(double X, double Z)
         return l < 1e-12 ? default : new P2(X / l, Z / l);
     }
 
+    /// <summary>Written out by hand: a record would print <see cref="Right"/>, which prints its own, and so on for ever.</summary>
+    public override string ToString() => FormattableString.Invariant($"({X:0.###}, {Z:0.###})");
+
     /// <summary>A quarter turn to the right, seen from above.</summary>
     public P2 Right => new(-Z, X);
 

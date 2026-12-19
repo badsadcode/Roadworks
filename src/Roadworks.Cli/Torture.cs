@@ -9,29 +9,32 @@ public static class Torture
     public sealed record Failure(ulong Seed, string What);
 
     /// <summary>What is wrong with one seed's network, or null.</summary>
-    public static string? Try(ulong seed, bool twice = true)
+    public static string? Try(ulong seed, bool extras = true)
     {
-        var recipe = RandomNetworks.Make(seed);
+        var recipe = RandomNetworks.Make(seed, extras);
         if (recipe.Roads.Count == 0) return null;
         try
         {
             var result = Roadbuilder.Build(recipe);
             var bad = ResultCheck.Check(result);
-            if (result.Plan.Triangles.Count == 0) bad.Add("Nothing was built.");
+            if (result.Triangles == 0) bad.Add("Nothing was built.");
             bad.AddRange(SenseCheck.Check(recipe, result));
-            if (twice && ResultCheck.Fingerprint(result) != ResultCheck.Fingerprint(Roadbuilder.Build(RecipeFile.Parse(RecipeFile.Write(recipe))))) bad.Add("The same recipe gave two different results.");
+            if (ResultCheck.Fingerprint(result) != ResultCheck.Fingerprint(Roadbuilder.Build(RecipeFile.Parse(RecipeFile.Write(recipe))))) bad.Add("The same recipe gave two different results.");
             bad.AddRange(ResultCheck.Check(Roadbuilder.Build(recipe, BuildOptions.Distant)).Select(b => "Distant version: " + b));
             return bad.Count == 0 ? null : string.Join("; ", bad.Take(4)) + (bad.Count > 4 ? $" and {bad.Count - 4} more" : "");
         }
         catch (Exception e) { return $"{e.GetType().Name}: {e.Message} {e.StackTrace?.Split('\n')[0].Trim()}"; }
     }
 
-    public static List<Failure> Run(ulong from, int count, int threads, string? pictures)
+    public static List<Failure> Run(ulong from, int count, int threads, string? pictures) =>
+        Run(Enumerable.Range(0, count).Select(i => from + (ulong)i).ToList(), threads, pictures);
+
+    public static List<Failure> Run(IReadOnlyList<ulong> seeds, int threads, string? pictures)
     {
         var failures = new List<Failure>();
-        Parallel.For(0, count, new ParallelOptions { MaxDegreeOfParallelism = threads }, i =>
+        Parallel.For(0, seeds.Count, new ParallelOptions { MaxDegreeOfParallelism = threads }, i =>
         {
-            ulong seed = from + (ulong)i;
+            ulong seed = seeds[i];
             if (Try(seed) is not { } what) return;
             lock (failures)
             {

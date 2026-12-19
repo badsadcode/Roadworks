@@ -17,8 +17,14 @@ public static class ResultCheck
     public static List<string> Check(RoadworksResult result)
     {
         var bad = new List<string>();
-        CheckPlan(result.Plan, bad);
-        CheckMeshes(result, bad);
+        foreach (var layer in result.Layers)
+        {
+            var found = new List<string>();
+            CheckPlan(layer.Plan, found);
+            CheckMeshes(layer, found);
+            bad.AddRange(layer.Name == "ground" ? found : found.Select(f => layer.Name + ": " + f));
+        }
+        CheckSeams(result, bad);
         return bad;
     }
 
@@ -81,12 +87,14 @@ public static class ResultCheck
         double Dist(int a, int b) => P2.Distance(v[a].ToP2(), v[b].ToP2());
     }
 
-    private static void CheckMeshes(RoadworksResult result, List<string> bad)
+    private static void CheckMeshes(BuiltLayer result, List<string> bad)
     {
-        // all surfaces together form one closed sheet: an edge in space has exactly two faces, except the lower rim of the skirt
+        // all surfaces of a layer together form one closed sheet: an edge in space has exactly two faces, except the lower rim
+        // of the skirt, the upper rim of a cutting and the seams to other layers
         var edges = new Dictionary<(Vector3, Vector3), int>();
         var lower = new HashSet<Vector3>();
         var down = new Dictionary<(float, float), float>();
+        bool trench = result.Kind == LayerKind.Trench;
         foreach (var m in result.Meshes)
         {
             foreach (var p in m.Positions) if (!float.IsFinite(p.X + p.Y + p.Z)) { bad.Add("Broken position in " + m.Material); return; }
@@ -107,19 +115,57 @@ public static class ResultCheck
             int back = edges.GetValueOrDefault((b, a));
             if (n == back) continue;
             // open: allowed only as the lowest edge there
-            if (n == 1 && back == 0 && IsLowest(a) && IsLowest(b)) continue;
+            if (n == 1 && back == 0 && result.Kind is LayerKind.Ground or LayerKind.Trench && IsLast(a) && IsLast(b)) continue;
+            if (n == 1 && back == 0 && result.Kind is LayerKind.Trench or LayerKind.Tunnel && result.Seams.Any(s => On(s, a) && On(s, b))) continue;
             open++;
             where = a;
         }
         if (open > 0) bad.Add(FormattableString.Invariant($"{open} open edges in the surface, one at {where}."));
 
-        bool IsLowest(Vector3 p)
+        static bool On((P2 A, P2 B) seam, Vector3 p) => new P2(p.X, p.Z).ToSegment(seam.A, seam.B, out _) < 0.04;
+        bool IsLast(Vector3 p)
         {
             if (down.Count == 0)
                 foreach (var ((a, b), _) in edges)
                     foreach (var q in new[] { a, b })
-                        if (!down.TryGetValue((q.X, q.Z), out float y) || q.Y < y) down[(q.X, q.Z)] = q.Y;
+                        if (!down.TryGetValue((q.X, q.Z), out float y) || (trench ? q.Y > y : q.Y < y)) down[(q.X, q.Z)] = q.Y;
             return down[(p.X, p.Z)] == p.Y;
+        }
+    }
+
+    /// <summary>
+    /// Where a road goes from one layer onto another, no point of one side may lie on an edge of the other without being a
+    /// corner there: that is where light shines through. (A bridge that begins on top of another road is fine: the
+    /// ground goes on under it.)
+    /// </summary>
+    private static void CheckSeams(RoadworksResult result, List<string> bad)
+    {
+        foreach (var seam in result.Layers.SelectMany(l => l.Seams).Distinct())
+        {
+            var ends = new List<(string Layer, List<(Mm U, Mm V)> Edges)>();
+            foreach (var l in result.Layers)
+            {
+                var edges = new List<(Mm, Mm)>();
+                var p = l.Plan;
+                bool On(int v) => p.Vertices[v].ToP2().ToSegment(seam.A, seam.B, out _) < 0.03;
+                for (int t = 0; t < p.Triangles.Count; t++)
+                    for (int i = 0; i < 3; i++)
+                    {
+                        if (p.Across[3 * t + i] >= 0) continue;
+                        var (a, b, c) = p.Triangles[t];
+                        var (u, v) = i == 0 ? (b, c) : i == 1 ? (c, a) : (a, b);
+                        if (On(u) && On(v)) edges.Add((p.Vertices[u], p.Vertices[v]));
+                    }
+                if (edges.Count > 0) ends.Add((l.Name, edges));
+            }
+            foreach (var (layer, edges) in ends)
+                foreach (var (other, points) in ends)
+                {
+                    if (layer == other) continue;
+                    int cracks = points.SelectMany(e => new[] { e.U, e.V }).Distinct().Count(q =>
+                        !edges.Any(e => e.U == q || e.V == q) && edges.Any(e => q.ToP2().ToSegment(e.U.ToP2(), e.V.ToP2(), out double t) < 0.03 && t is > 0 and < 1));
+                    if (cracks > 0) bad.Add(FormattableString.Invariant($"{layer} and {other} do not end on the same points at ({seam.A.X:0.0}, {seam.A.Z:0.0}): {cracks} differ."));
+                }
         }
     }
 

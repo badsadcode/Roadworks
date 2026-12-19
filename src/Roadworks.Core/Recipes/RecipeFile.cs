@@ -23,9 +23,6 @@ public static class RecipeFile
         Converters = { new PointConverter(), new JsonStringEnumConverter(JsonNamingPolicy.SnakeCaseLower, allowIntegerValues: false) },
     };
 
-    /// <summary>Names kept free for what comes next (docs/ROADMAP.md).</summary>
-    private static readonly string[] Planned = ["areas", "crossings", "kerb_drops", "bridges", "tunnels"];
-
     public static Recipe Parse(string json)
     {
         JsonObject root;
@@ -38,8 +35,6 @@ public static class RecipeFile
         if ((string?)root["format"]?.ToString() != Recipe.FormatName) throw new RecipeException($"This is not a recipe: \"format\" must be \"{Recipe.FormatName}\".");
         if (!int.TryParse(root["version"]?.ToString(), out int version) || version < 1) throw new RecipeException("\"version\" is missing.");
         if (version > Recipe.CurrentVersion) throw new RecipeException($"The recipe has version {version}; this Roadworks knows versions up to {Recipe.CurrentVersion}.");
-        foreach (var name in Planned)
-            if (root.ContainsKey(name)) throw new RecipeException($"\"{name}\" is planned but not built yet.");
         try { return JsonSerializer.Deserialize<Recipe>(json, Json)!; }
         catch (JsonException e) { throw new RecipeException(e.Message); }
     }
@@ -109,6 +104,8 @@ public static class RecipeCheck
             var last = a.At;
             foreach (var p in road.Via.Append(b.At)) { length += P2.Distance(last, p); last = p; }
             if (length < 0.5) throw Bad($"Road \"{road.Id}\" is shorter than half a metre.");
+            if (road.Rise is { } rise && !Between(rise, 0, 200)) throw Bad($"Road \"{road.Id}\": rise must be 0 to 200 m (for a tunnel it counts downwards).");
+            if (road.Rise != null && road.Structure == Structure.Ground) remarks.Add($"Road \"{road.Id}\" has a rise but is neither bridge nor tunnel.");
         }
         foreach (var n in r.Nodes)
         {
@@ -116,6 +113,17 @@ public static class RecipeCheck
             if (uses == 0) remarks.Add($"No road uses node \"{n.Id}\".");
             if (uses > 1 && n.Kind == NodeKind.OpenEnd) remarks.Add($"Node \"{n.Id}\" is an open end but {uses} roads meet there; it is treated as a junction.");
         }
+        ids.Clear();
+        foreach (var a in r.Areas)
+        {
+            if (a.Id.Length == 0 || !ids.Add(a.Id)) throw Bad($"Area id \"{a.Id}\" is empty or used twice.");
+            if (a.Outline.Count < 3 || a.Outline.Any(p => !Near(p))) throw Bad($"Area \"{a.Id}\" needs at least three corners within 100 km.");
+            if (Math.Abs(P2.Area(a.Outline)) < 1) throw Bad($"Area \"{a.Id}\" is smaller than a square metre.");
+            if (!Between(a.Height, 0, 1) || !Between(a.Join, 0, 10)) throw Bad($"Area \"{a.Id}\": height 0 to 1, join 0 to 10 m.");
+            if (a.Kerb != 0 && !Between(a.Kerb, 0.08, 1)) throw Bad($"Area \"{a.Id}\": kerb must be 0, or 0.08 to 1 m.");
+        }
+        foreach (var c in r.Crossings) if (!Near(c.At) || !Between(c.Width, 1, 20)) throw Bad("A crossing needs a place within 100 km and a width of 1 to 20 m.");
+        foreach (var d in r.KerbDrops) if (!Near(d.At) || !Between(d.Width, 0.5, 50) || !Between(d.Height, 0, 1)) throw Bad("A kerb drop needs a place within 100 km, a width of 0.5 to 50 m and a height of 0 to 1 m.");
         return remarks;
 
         static bool Near(P2 p) => Between(p.X, -99_000, 99_000) && Between(p.Z, -99_000, 99_000);

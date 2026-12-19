@@ -29,18 +29,19 @@ internal static class Carriageway
         }
     }
 
-    public static Region Build(Recipe recipe, List<Chain> chains)
+    /// <summary>The shape, and the overlapping pieces it was made of.</summary>
+    public static (Region Shape, List<P2[]> Pieces) Build(IReadOnlyList<Node> nodes, List<Chain> chains)
     {
         var pieces = new List<P2[]>();
         foreach (var c in chains) c.Strip(pieces, 0, c.Length, s => -c.Half(s), c.Half);
         // junctions do not know of each other: each makes its corners, then everything becomes one shape
-        var corners = Shapes.Each(recipe.Nodes, node => Corners(node, chains));
+        var corners = Shapes.Each(nodes, node => Corners(node, chains));
         foreach (var c in corners) pieces.AddRange(c.Pieces);
-        var parts = corners.SelectMany(c => c.Parts).Prepend(Shapes.Union(pieces)).ToArray();
-        var road = Shapes.Union(parts);
-        road = Shapes.Union(road, Shapes.Pockets(road, SmallestPocket));
+        foreach (var ring in corners.SelectMany(c => c.Parts).SelectMany(r => r.Rings)) if (P2.Area(ring) > 0) pieces.Add(ring.ToArray());
+        pieces.AddRange(Shapes.Pockets(pieces, SmallestPocket, SmallestHole));
+        var road = Shapes.Union(pieces);
         road.Rings.RemoveAll(r => Math.Abs(P2.Area(r)) < SmallestHole);
-        return road;
+        return (road, pieces);
     }
 
     private static (List<P2[]> Pieces, List<Region> Parts) Corners(Node node, List<Chain> chains)

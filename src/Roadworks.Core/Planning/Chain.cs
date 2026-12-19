@@ -58,11 +58,31 @@ internal sealed class Chain
         return P2.Lerp(Points[i], Points[i + 1], (s - At[i]) / (At[i + 1] - At[i]));
     }
 
+    /// <summary>At a cut the sideways direction of the whole road counts, so that both sides of the cut end on the same line.</summary>
+    private P2? _acrossStart, _acrossEnd;
+
+    /// <summary>The part between two distances, as a chain of its own that still knows the road it came from.</summary>
+    public Chain Slice(int index, double from, double to, Node start, Node end)
+    {
+        var at = Stations(from, to);
+        bool first = from < 1e-6, last = to > Length - 1e-6;
+        return new Chain
+        {
+            Index = index, From = first ? From : start, To = last ? To : end,
+            Sections = Sections.Select(s => s with { Start = s.Start - from, End = s.End - from }).ToList(),
+            Points = at.Select(PointAt).ToList(), At = at.Select(s => s - from).ToList(),
+            DeadStart = first && DeadStart, DeadEnd = last && DeadEnd, CutStart = !first || CutStart, CutEnd = !last || CutEnd,
+            _acrossStart = first ? _acrossStart : Across(from), _acrossEnd = last ? _acrossEnd : Across(to),
+        };
+    }
+
     private P2 Direction(int i) => (Points[i + 1] - Points[i]).Unit();
 
     /// <summary>The direction to the right of the line at s, lengthened at a bend so that strips keep their width.</summary>
     public P2 Across(double s)
     {
+        if (s <= 1e-6 && _acrossStart is { } a) return a;
+        if (s >= Length - 1e-6 && _acrossEnd is { } b) return b;
         int i = Segment(s);
         if (s <= At[i] + 1e-6 && i > 0) return Mitre(Direction(i - 1), Direction(i));
         if (s >= At[i + 1] - 1e-6 && i + 2 < Points.Count) return Mitre(Direction(i), Direction(i + 1));
@@ -136,7 +156,9 @@ internal sealed class Chain
         Along(s, q => Edging.Of(q.Side(right)).Height, 20, true));
 
     /// <summary>The distances where something begins to change, besides the two ends.</summary>
-    public IEnumerable<double> Changes()
+    public IEnumerable<double> Changes() => AllChanges().Where(s => s > 0 && s < Length);
+
+    private IEnumerable<double> AllChanges()
     {
         for (int j = 0; j + 1 < Sections.Count; j++)
         {
