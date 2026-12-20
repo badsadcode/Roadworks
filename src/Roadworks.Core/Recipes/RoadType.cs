@@ -26,6 +26,8 @@ public sealed class RoadType
     /// <summary>Dashed lines between lanes that go the same way.</summary>
     public bool LaneLines { get; set; } = true;
 
+    /// <summary>Distance between the kerbs, or between the edges of a road without them.</summary>
+    [System.Text.Json.Serialization.JsonIgnore] public double Width => Half * 2;
     /// <summary>Half the distance between the kerbs.</summary>
     internal double Half => (Median + Inside(Right) + Inside(Left ?? Right)) / 2;
     private double Inside(RoadSide s) => s.Lanes * LaneWidth + s.BikeLane;

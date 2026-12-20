@@ -8,20 +8,23 @@ internal static class ChainBuilder
 {
     private readonly record struct Arm(Road Road, bool AtStart);
 
-    public static List<Chain> Build(Recipe recipe)
+    /// <param name="recipe">The network.</param>
+    /// <param name="driveways">Only the driveways, or everything but them: the two do not make junctions with each other.</param>
+    public static List<Chain> Build(Recipe recipe, bool driveways = false)
     {
+        var roads = recipe.Roads.Where(r => r.Driveway == driveways).ToList();
         var types = new Dictionary<string, RoadType>();
         foreach (var t in recipe.Types.Concat(RoadTypes.All)) types.TryAdd(t.Id, t);
         var nodes = recipe.Nodes.ToDictionary(n => n.Id);
         var arms = recipe.Nodes.ToDictionary(n => n.Id, _ => new List<Arm>());
-        foreach (var r in recipe.Roads) { arms[r.From].Add(new(r, true)); arms[r.To].Add(new(r, false)); }
+        foreach (var r in roads) { arms[r.From].Add(new(r, true)); arms[r.To].Add(new(r, false)); }
         bool Through(string id) => nodes[id].Kind != NodeKind.Roundabout && arms[id].Count == 2 && arms[id][0].Road != arms[id][1].Road;
 
         var used = new HashSet<Road>();
         var chains = new List<Chain>();
         // first from every node that is not just passed through, then what is left: closed loops, cut at their first road
         foreach (bool loops in new[] { false, true })
-            foreach (var road in recipe.Roads)
+            foreach (var road in roads)
                 foreach (bool atStart in new[] { true, false })
                 {
                     if (used.Contains(road) || (!loops && Through(atStart ? road.From : road.To))) continue;

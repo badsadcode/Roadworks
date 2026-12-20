@@ -13,7 +13,7 @@ public static class SenseCheck
         // one road alone between two nodes, long enough: what lies across its middle must be its own cross-section
         foreach (var road in recipe.Roads)
         {
-            if (road.Via.Count > 0 || road.Structure != Structure.Ground) continue;
+            if (road.Via.Count > 0 || road.Structure != Structure.Ground || road.Driveway) continue;
             P2 a = recipe.Nodes.First(n => n.Id == road.From).At, b = recipe.Nodes.First(n => n.Id == road.To).At, mid = (a + b) * 0.5;
             var type = recipe.Types.Concat(RoadTypes.All).First(t => t.Id == road.Type);
             double reach = 14 + type.Half;

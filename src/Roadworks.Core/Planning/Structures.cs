@@ -35,7 +35,7 @@ internal static class Structures
             {
                 Name = "ground", Kind = LayerKind.Ground, Height = ground, Flat = flat,
                 Chains = parts.Where(p => p.Kind == Structure.Ground).Select(p => p.Chain).ToList(),
-                Areas = recipe.Areas, Crossings = recipe.Crossings, KerbDrops = recipe.KerbDrops,
+                Areas = recipe.Areas, Crossings = recipe.Crossings, KerbDrops = recipe.KerbDrops, Driveways = ChainBuilder.Build(recipe, true),
             },
         };
         int n = 0;

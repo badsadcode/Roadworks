@@ -17,6 +17,8 @@ public sealed class Recipe
     public string? License { get; set; }
     /// <summary>The credit line that licence asks for, word for word.</summary>
     public string? Attribution { get; set; }
+    /// <summary>Where on Earth the recipe lies, for recipes made from a map.</summary>
+    public Place? Place { get; set; }
     /// <summary>A simple ground for tools and tests. Games pass their own height function instead.</summary>
     public GroundShape? Ground { get; set; }
     /// <summary>Road types of this recipe; they are found before the built-in ones with the same id.</summary>
@@ -56,6 +58,8 @@ public sealed class Area
     public double Join { get; set; } = 1.5;
     /// <summary>The area covers roads that run across it, as paving does in a pedestrian zone.</summary>
     public bool OverRoads { get; set; }
+    /// <summary>For parking beside a street: no kerb between it and the carriageway; kerb and pavement run round behind it.</summary>
+    public bool OpenToRoad { get; set; }
     /// <summary>Paints parking bays in a car park.</summary>
     public bool Bays { get; set; }
 
@@ -82,6 +86,15 @@ public sealed class KerbDrop
 }
 
 public enum Structure { Ground, Bridge, Tunnel }
+
+/// <summary>The recipe's [0, 0] in a map projection: east = East + x, north = North - z.</summary>
+public sealed class Place
+{
+    /// <summary>The projection as a PROJ string.</summary>
+    public string Projection { get; set; } = "";
+    public double East { get; set; }
+    public double North { get; set; }
+}
 
 public enum NodeKind
 {
@@ -134,6 +147,11 @@ public sealed class Road
     public double BendRadius { get; set; } = 15;
     /// <summary>On the ground, on a bridge or in a tunnel. Bridge roads that follow each other are one bridge.</summary>
     public Structure Structure { get; set; }
+    /// <summary>
+    /// A driveway: where it meets a street it makes no junction. The street's pavement runs on across it, with the kerb
+    /// lowered. Only the type's width and surface count; it has no kerbs of its own.
+    /// </summary>
+    public bool Driveway { get; set; }
     /// <summary>How far a bridge rises above (or a tunnel goes below) the straight line between its ends, metres. Left out: 6.5.</summary>
     public double? Rise { get; set; }
 }

@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The editor's brain: a recipe with undo, and everything that can be done to it. No windows (D17). -->
+  <PropertyGroup>
+    <RootNamespace>Roadworks.Editing</RootNamespace>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <NoWarn>CS1591</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Roadworks.Core\Roadworks.Core.csproj" />
+  </ItemGroup>
+</Project>

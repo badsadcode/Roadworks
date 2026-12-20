@@ -1,6 +1,8 @@
 <Solution>
   <Folder Name="/src/">
     <Project Path="src/Roadworks.Core/Roadworks.Core.csproj" />
+    <Project Path="src/Roadworks.Editing/Roadworks.Editing.csproj" />
+    <Project Path="src/Roadworks.App/Roadworks.App.csproj" />
     <Project Path="src/Roadworks.Cli/Roadworks.Cli.csproj" />
   </Folder>
   <Folder Name="/tests/">

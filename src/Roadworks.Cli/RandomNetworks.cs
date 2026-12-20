@@ -60,6 +60,8 @@ public static class RandomNetworks
                 if (Math.Abs(P2.Area(a.Outline)) > 2) r.Areas.Add(a);
             }
         if (d.Chance(0.6)) for (int i = d.Of(6); i >= 0; i--) r.Crossings.Add(new() { At = Near(), Width = d.Chance(0.7) ? 4 : Round(d.To(2, 10)), Stripes = d.Chance(0.9) });
+        foreach (var a in r.Areas) a.OpenToRoad = a.Kind == AreaKind.CarPark && d.Chance(0.4);
+        if (d.Chance(0.4)) foreach (var road in r.Roads) road.Driveway = d.Chance(0.25);
         if (d.Chance(0.4)) for (int i = d.Of(5); i >= 0; i--) r.KerbDrops.Add(new() { At = Near(), Width = Round(d.To(1, 12)), Height = Round(d.To(0, 0.1)) });
         if (d.Chance(0.4))
             foreach (var road in r.Roads)

@@ -149,6 +149,14 @@ public static class Samples
         t.Areas.Add(new() { Id = "parking", Kind = AreaKind.CarPark, Bays = true, Outline = { new(-34, 14), new(38, 14), new(38, 47), new(-34, 47) } });
         list.Add(new("car_park", "Car park", t, (-45, -14, 94, 66)));
 
+        t = New("driveways");
+        N(t, "w", -50, 0); N(t, "a", -18, 0, NodeKind.Auto); N(t, "b", 14, 0, NodeKind.Auto); N(t, "e", 50, 0); N(t, "c", -18, 24, NodeKind.Auto); N(t, "d", 14, 26, NodeKind.Auto); N(t, "f", 14, -24, NodeKind.Auto);
+        R(t, "w", "a", "green_street"); R(t, "a", "b", "green_street"); R(t, "b", "e", "green_street");
+        foreach (var r in new[] { R(t, "a", "c", "forest_track"), R(t, "b", "d", "forest_track"), R(t, "c", "d", "forest_track"), R(t, "f", "b", "cobbled_street") }) r.Driveway = true;
+        t.Areas.Add(new() { Id = "bays", Kind = AreaKind.CarPark, OpenToRoad = true, Outline = { new(-12, 3), new(7, 3), new(7, 8), new(-12, 8) } });
+        t.Areas.Add(new() { Id = "along", Kind = AreaKind.CarPark, OpenToRoad = true, Outline = { new(-40, -3), new(-5, -3), new(-5, -5.6), new(-40, -5.6) } });
+        list.Add(new("driveways", "Driveways and roadside parking", t, (-44, -28, 88, 60)));
+
         t = New("bridge");
         N(t, "w", -110, 0); N(t, "a", -60, 0, NodeKind.Auto); N(t, "b", 60, 6, NodeKind.Auto); N(t, "e", 110, 10); N(t, "n", 4, -60); N(t, "s", -4, 60);
         R(t, "w", "a", "urban_street"); R(t, "a", "b", "urban_street").Structure = Structure.Bridge; R(t, "b", "e", "urban_street"); R(t, "n", "s", "boulevard");

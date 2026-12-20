@@ -15,6 +15,8 @@ public static class Program
               draws it from above; what is covered twice would show red
           roadworks check <recipe.json>
               builds it and says what is wrong with the result, if anything
+          roadworks osm <data.osm.json> <recipe.json> [--baltic] [--centre lat,lon]
+              makes a recipe from OpenStreetMap data (from Overpass, or cut out with tools/cut_map.py)
           roadworks types
               lists the built-in road types
           roadworks samples <folder>
@@ -38,8 +40,8 @@ public static class Program
         for (int i = 0; i < args.Length; i++)
         {
             if (!args[i].StartsWith("--")) { words.Add(args[i]); continue; }
-            if (args[i] is "--wires" or "--help") options[args[i]] = "";
-            else if (args[i] is "--out" or "--frame" or "--pixel" or "--threads" && i + 1 < args.Length) options[args[i]] = args[++i];
+            if (args[i] is "--wires" or "--help" or "--baltic") options[args[i]] = "";
+            else if (args[i] is "--out" or "--frame" or "--pixel" or "--centre" or "--threads" && i + 1 < args.Length) options[args[i]] = args[++i];
             else return Wrong($"Unknown option or missing value: {args[i]}");
         }
         try
@@ -49,6 +51,14 @@ public static class Program
                 case ("build", 1): return Build(words[1], options.GetValueOrDefault("--out", "out"));
                 case ("picture", 2): return Picture(words[1], words[2], options);
                 case ("check", 1): return Check(words[1]);
+                case ("osm", 2):
+                {
+                    (double, double)? centre = options.TryGetValue("--centre", out string? c) && c.Split(',') is [var lat, var lon] ? (double.Parse(lat), double.Parse(lon)) : null;
+                    var recipe = Osm.OsmImport.Read(File.ReadAllText(words[1]), Path.GetFileName(words[2]).Replace(".recipe.json", ""), options.ContainsKey("--baltic") ? Osm.Projection.Baltic : null, centre);
+                    File.WriteAllText(words[2], RecipeFile.Write(recipe));
+                    Console.WriteLine($"{recipe.Roads.Count} roads of {recipe.Types.Count} kinds, {recipe.Nodes.Count(n => n.Kind == NodeKind.Roundabout)} roundabouts, {recipe.Areas.Count} areas, {recipe.Crossings.Count} crossings");
+                    return 0;
+                }
                 case ("types", 0):
                     foreach (var t in RoadTypes.All) Console.WriteLine($"{t.Id,-20} {t.Name}, {t.Half * 2:0.0} m between the edges, {t.Surface.ToString().ToLowerInvariant()}");
                     return 0;

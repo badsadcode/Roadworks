@@ -16,6 +16,7 @@ internal sealed class Layer
     public List<Area> Areas { get; init; } = [];
     public List<Crossing> Crossings { get; init; } = [];
     public List<KerbDrop> KerbDrops { get; init; } = [];
+    public List<Chain> Driveways { get; init; } = [];
     /// <summary>The points of every seam in the network; each layer uses those it comes by.</summary>
     public List<P2> SeamPoints { get; set; } = [];
     public List<Node> Nodes => Chains.SelectMany(c => new[] { c.From, c.To }).Distinct().ToList();
@@ -37,6 +38,7 @@ internal sealed class Planner
     private readonly BuildOptions _options;
     private readonly List<KerbLine> _kerbLines;
     private readonly double _height;
+    private readonly Grid<(Chain Chain, int Segment)> _near = new(16);
 
     /// <summary>Which surface runs on through a junction of unlike roads: the first of these.</summary>
     private static readonly Surface[] Rank = [Surface.Asphalt, Surface.Concrete, Surface.Cobble, Surface.Paving, Surface.Gravel, Surface.Dirt, Surface.Grass];
@@ -49,6 +51,12 @@ internal sealed class Planner
         _height = layer.Areas.Count > 0 ? layer.Areas[0].Height : 0.15;
         var (road, roadPieces) = Carriageway.Build(layer.Nodes, Chains);
         Rim = new Rim(road, Chains, layer.Kind == LayerKind.Bridge);
+        foreach (var c in Chains)
+            for (int i = 0; i + 1 < c.Points.Count; i++)
+            {
+                P2 a = c.Points[i], b = c.Points[i + 1];
+                _near.Add(new P2(Math.Min(a.X, b.X), Math.Min(a.Z, b.Z)), new P2(Math.Max(a.X, b.X), Math.Max(a.Z, b.Z)), (c, i));
+            }
         var pins = new List<(P2, P2)>();
         _kerbLines = Rim.KerbLines(Drops(), pins);
 
@@ -84,6 +92,38 @@ internal sealed class Planner
         }).ToList();
         var everything = roadPieces.Concat(strips.SelectMany(q => q.Pieces)).ToList();
 
+        // driveways: under the streets and their pavements, over everything else
+        var ways = new SortedDictionary<Surface, List<P2[]>>();
+        foreach (var c in layer.Driveways)
+            foreach (var q in c.Sections)
+            {
+                if (!ways.TryGetValue(q.Type.Surface, out var l)) ways[q.Type.Surface] = l = [];
+                c.Strip(l, q.Start, q.End, c.Half, t => -c.Half(t));
+            }
+        var drives = ways.Select(w =>
+        {
+            w.Value.AddRange(Shapes.Pockets([.. w.Value], 1.5, 1));
+            everything.AddRange(w.Value);
+            return new Claim(new(Kind.Carriageway, w.Key), Shapes.Union(w.Value));
+        }).ToList();
+
+        // parking beside a street: no kerb in front of it, kerb and pavement behind it
+        var beside = new List<Claim>();
+        var behind = new List<Claim>();
+        foreach (var g in Areas.Where(a => a.Area is { Kind: AreaKind.CarPark, OpenToRoad: true }).GroupBy(a => GroundOf(a.Area)).OrderBy(g => g.Key.Surface))
+        {
+            var shape = Shapes.Union(Shapes.Each(g.ToList(), a => Grown(a.Area, a.Shape, roadPieces)));
+            beside.Add(new(g.Key, shape));
+            double kerb = g.Max(a => a.Area.Kerb);
+            if (kerb == 0) continue;
+            var rim1 = Shapes.Grow(shape, kerb);
+            AddKerbLines(shape, _height);
+            beside.Add(new(new(Kind.Kerb, Surface.Concrete), rim1));
+            behind.Add(new(new(Kind.Pavement, Surface.Paving), Shapes.Grow(shape, kerb + 1.8)));
+            everything.AddRange(behind[^1].Shape.Rings.Where(r => P2.Area(r) > 0).Select(r => r.ToArray()));
+        }
+        Areas.RemoveAll(a => a.Area is { Kind: AreaKind.CarPark, OpenToRoad: true });
+
         // areas give way to the streets. A square takes the place of verges and pavements on it, which would be odd there
         var squares = new List<Claim>();
         var last = new List<Claim>();
@@ -111,9 +151,12 @@ internal sealed class Planner
                 last.Insert(1, new(g.Key, shape));
             }
         }
+        claims.AddRange(beside);
         claims.AddRange(rim.Where(c => c.Ground.Kind is Kind.Shoulder or Kind.Kerb));
         claims.AddRange(squares);
         claims.AddRange(rim.Where(c => c.Ground.Kind is Kind.Verge or Kind.Pavement or Kind.Parapet));
+        claims.AddRange(drives);
+        claims.AddRange(behind);
         claims.AddRange(last);
         everything.AddRange(Areas.SelectMany(a => a.Shape.Rings).Where(r => P2.Area(r) > 0).Select(r => r.ToArray()));
         claims.Add(new(default, Shapes.Grow(Shapes.Union(Shapes.Pockets(everything, 0.3, 2)), 0.005), Undecided: true));
@@ -168,15 +211,17 @@ internal sealed class Planner
     {
         (Chain, double, double)? best = null;
         double least = reach;
-        foreach (var c in Chains)
-            for (int i = 0; i + 1 < c.Points.Count; i++)
+        for (double r = Math.Min(reach, 12); ; r = Math.Min(reach, r * 5))
+        {
+            foreach (var (c, i) in _near.In(p - new P2(r, r), p + new P2(r, r)))
             {
                 double d = p.ToSegment(c.Points[i], c.Points[i + 1], out double t);
                 if (d >= least - 1e-9) continue;
                 least = d;
                 best = (c, c.At[i] + t * (c.At[i + 1] - c.At[i]), P2.Cross(c.Points[i + 1] - c.Points[i], p - c.Points[i]));
             }
-        return best;
+            if (least <= r || r >= reach) return best;
+        }
     }
 
     private List<Drop> Drops()
@@ -200,6 +245,26 @@ internal sealed class Planner
         {
             if (Nearest(k.At, 40) is not { } n) { Remarks.Add(FormattableString.Invariant($"The kerb drop at ({k.At.X:0.#}, {k.At.Z:0.#}) has no road nearby.")); continue; }
             drops.Add(new(n.Chain, n.Off > 0, n.At - k.Width / 2, n.At + k.Width / 2, k.Height));
+        }
+        // a driveway lowers the kerb wherever it crosses one
+        foreach (var c in _layer.Driveways)
+        {
+            (Chain Chain, double At, double Off)? last = null;
+            for (double s = 0; s <= c.Length; s += 0.5)
+            {
+                var n = Nearest(c.PointAt(s), 40);
+                bool On((Chain Chain, double At, double Off)? x, P2 p) => x is { } q && P2.Distance(q.Chain.PointAt(q.At), p) < q.Chain.Half(q.At);
+                bool was = last != null, now = On(n, c.PointAt(s));
+                if (was != now && s > 0)
+                {
+                    var (chain, at, _) = now ? n!.Value : last!.Value;
+                    var outside = c.PointAt(now ? s - 0.5 : s);
+                    int i = Math.Clamp(chain.At.FindLastIndex(q => q <= at), 0, chain.Points.Count - 2);
+                    double half = c.Half(s) + 0.4;
+                    drops.Add(new(chain, P2.Cross(chain.Points[i + 1] - chain.Points[i], outside - chain.Points[i]) > 0, at - half, at + half, 0.03));
+                }
+                last = now ? n : null;
+            }
         }
         return drops;
     }
@@ -283,7 +348,7 @@ internal sealed class Planner
         if (claim.Kind == Kind.Carriageway)
         {
             foreach (var s in Rank) if (near.Contains(new(Kind.Carriageway, s))) return new(Kind.Carriageway, s);
-            return new(Kind.Carriageway, Nearest(at, 1e9) is { } n ? n.Chain.SectionAt(n.At).Type.Surface : Surface.Asphalt);
+            return new(Kind.Carriageway, Nearest(at, 5000) is { } n ? n.Chain.SectionAt(n.At).Type.Surface : Surface.Asphalt);
         }
         foreach (var g in near) if (g.Kind is Kind.Pavement or Kind.Square or Kind.Verge or Kind.Green or Kind.Shoulder or Kind.CarPark) return g;
         foreach (var g in near) if (g.Kind != Kind.Outside) return g;
