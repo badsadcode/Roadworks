@@ -46,14 +46,14 @@ public sealed record RoadworksResult(IReadOnlyList<BuiltLayer> Layers, IReadOnly
 public static class Roadbuilder
 {
     /// <summary>Goes into manifests; kept equal to the project's version.</summary>
-    public const string Version = "0.3.0";
+    public const string Version = "0.3.1";
 
     /// <param name="recipe">What to build.</param>
     /// <param name="options">How fine; null for close-up quality.</param>
     /// <param name="ground">Height of the ground at (x, z) in metres. Null: the recipe's own simple ground, or flat.</param>
     /// <param name="deck">
     /// Height of a bridge's surface near (x, z), asked along the middle of its roads and tracks; null where it is not known. Then
-    /// no <see cref="Road.Rise"/> is added, and the ends blend into the ground. Without it, or where it knows nothing of a
+    /// no <see cref="Road.Rise"/> is added, and the roads on the ground come to the deck's height where they meet it. Without it, or where it knows nothing of a
     /// bridge, the height is worked out from the ends and the rise.
     /// </param>
     public static RoadworksResult Build(Recipe recipe, BuildOptions? options = null, Func<double, double, double>? ground = null, Func<double, double, double?>? deck = null)

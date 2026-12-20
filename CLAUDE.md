@@ -13,7 +13,7 @@ together, stop: that is the mistake this project exists to undo.
 |---|---|
 | `src/Roadworks.Core/Recipes` | the recipe, road types, reading, checking |
 | `.../Geometry` | points, exact arithmetic, the triangulation; `Shapes.cs` is the only file that knows NetTopologySuite |
-| `.../Planning` | `ChainBuilder` (roads joined, curves) → `Structures` (bridges and tunnels onto sheets of their own; seams) → `Carriageway` (one shape) → `Rim` (what lies beside the edge) → `Tracks` (tram beds) → `Planner` (claims, heights) → `Divider` + `Arrangement` + `Outlines` (one drawing, one owner per triangle) |
+| `.../Planning` | `ChainBuilder` (roads joined, curves) → `Structures` (bridges and tunnels onto sheets of their own; seams) → `Approach` (the ground's roads come to a known deck) → `Carriageway` (one shape) → `Rim` (what lies beside the edge) → `Tracks` (tram beds) → `Planner` (claims, heights) → `Divider` + `Arrangement` + `Outlines` (one drawing, one owner per triangle) |
 | `.../Meshing` | 3D surface, kerb faces, painted lines, rails |
 | `.../Export` | GLB, manifest, pictures |
 | `ResultCheck.cs` | finds faults in a finished network, without trusting how it was made |

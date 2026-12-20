@@ -150,14 +150,22 @@ internal static class Shapes
     {
         if (a.IsEmpty || b.IsEmpty) return a;
         var (p, q) = (To(a), To(b));
-        return From(Patiently(round => round == null
-            ? OverlayNGRobust.Overlay(p, q, SpatialFunction.Difference)
-            : OverlayNG.Overlay(p, q, SpatialFunction.Difference, round)));
+        try
+        {
+            return From(Patiently(round => round == null
+                ? OverlayNGRobust.Overlay(p, q, SpatialFunction.Difference)
+                : OverlayNG.Overlay(p, q, SpatialFunction.Difference, round)));
+        }
+        catch (TopologyException)
+        {
+            // one of the two is untidy itself, with a hole that touches its own edge: made anew, it is not
+            return From(Patiently(round => OverlayNG.Overlay(p.Buffer(0), q.Buffer(0), SpatialFunction.Difference, round ?? new PrecisionModel(1e6))));
+        }
     }
 
     /// <summary>
     /// The library works with exact numbers first, and once in many thousands of networks that leads it into a corner.
-    /// On rounded ones (0.01 mm, then 0.1 mm) it uses another method that does not have that corner.
+    /// On rounded ones (0.01 mm, then 0.1 mm) it uses another method that does not have that corner, or the corner is gone.
     /// </summary>
     private static NetTopologySuite.Geometries.Geometry Patiently(Func<PrecisionModel?, NetTopologySuite.Geometries.Geometry> work)
     {
@@ -172,7 +180,9 @@ internal static class Shapes
         if (a.IsEmpty) return a;
         int quarter = Math.Max(2, (int)Math.Ceiling(Math.PI / 2 / Step(Math.Abs(by))));
         // by default the library first simplifies the shape by a hundredth of the distance, which is far too much for a corner
-        return From(BufferOp.Buffer(To(a), by, new BufferParameters(quarter) { SimplifyFactor = Math.Min(0.01, 0.002 / Math.Abs(by)) }));
+        var shape = To(a);
+        return From(Patiently(round => BufferOp.Buffer(round == null ? shape : NetTopologySuite.Precision.GeometryPrecisionReducer.Reduce(shape, round), by,
+            new BufferParameters(quarter) { SimplifyFactor = Math.Min(0.01, 0.002 / Math.Abs(by)) })));
     }
 
     /// <summary>

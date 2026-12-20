@@ -11,7 +11,7 @@ public static class Program
 
           roadworks build <recipe.json> [--out <folder>]
               writes <name>.glb, <name>.lod1.glb, the recipe, the markings as data, a picture and <name>.noor.json
-          roadworks picture <recipe.json> <picture.png> [--frame x,z,width,height] [--pixel metres] [--wires]
+          roadworks picture <recipe.json> <picture.png> [--frame x,z,width,height] [--pixel metres] [--wires] [--heights game.heights]
               draws it from above; what is covered twice would show red
           roadworks check <recipe.json>
               builds it and says what is wrong with the result, if anything
@@ -26,6 +26,8 @@ public static class Program
           roadworks torture <seed,seed,...>
           roadworks torture <first seed> <count> [--threads n]
               builds and checks random networks; failing seeds are printed and drawn in out/torture
+          roadworks seams <recipe.json> <game.heights>
+              builds with a game's own heights and says where a road onto a bridge is too steep or has a step
           roadworks bench [recipe.json]
               triangles and times; only meaningful with nothing else running
 
@@ -41,7 +43,7 @@ public static class Program
         {
             if (!args[i].StartsWith("--")) { words.Add(args[i]); continue; }
             if (args[i] is "--wires" or "--help" or "--baltic") options[args[i]] = "";
-            else if (args[i] is "--out" or "--frame" or "--pixel" or "--centre" or "--threads" && i + 1 < args.Length) options[args[i]] = args[++i];
+            else if (args[i] is "--out" or "--frame" or "--pixel" or "--centre" or "--threads" or "--heights" && i + 1 < args.Length) options[args[i]] = args[++i];
             else return Wrong($"Unknown option or missing value: {args[i]}");
         }
         try
@@ -74,6 +76,7 @@ public static class Program
                     return bad.Count == 0 ? 0 : 1;
                 }
                 case ("torture", 2): return Torment(ulong.Parse(words[1]), int.Parse(words[2]), int.Parse(options.GetValueOrDefault("--threads", "8")));
+                case ("seams", 2): SeamCheck.Print(RecipeFile.Load(words[1]), new HeightFile(words[2]), 0.12); return 0;
                 case ("bench", 0): return Bench.Run();
                 case ("bench", 1): return Bench.RunFile(words[1]);
                 case ("help", _): Console.WriteLine(Help); return words.Count > 0 || options.Count > 0 ? 0 : 2;
@@ -99,7 +102,8 @@ public static class Program
 
     private static int Picture(string path, string picture, Dictionary<string, string> options)
     {
-        var r = Roadbuilder.Build(RecipeFile.Load(path));
+        var heights = options.TryGetValue("--heights", out string? file) ? new HeightFile(file) : null;
+        var r = Roadbuilder.Build(RecipeFile.Load(path), null, heights == null ? null : heights.Ground, heights == null ? null : heights.Deck);
         var f = TopView.Frame(r);
         if (options.TryGetValue("--frame", out string? text))
         {

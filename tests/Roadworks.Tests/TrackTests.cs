@@ -166,6 +166,28 @@ public class TrackTests
     }
 
     [Fact]
+    public void Where_the_ground_drops_away_at_a_bridge_the_known_deck_decides()
+    {
+        // as at most Poniatowskiego: the map begins the tracks' bridge 4 m after the roads', the ground falls 7 m to the road
+        // below within a metre, along a line that is not square to the bridge, and the deck is known 10 m back onto the land
+        var recipe = Poniatowski(64);
+        recipe.Nodes.Add(new() { Id = "u", At = new(68, -60), Kind = NodeKind.OpenEnd });
+        recipe.Nodes.Add(new() { Id = "v", At = new(68, 60), Kind = NodeKind.OpenEnd });
+        recipe.Roads.Add(new() { Id = "under", From = "u", To = "v", Type = "footpath" });
+        static double Ground(double x, double z) => 90 + 0.01 * x - 7 * Math.Clamp(Math.Min(x - 59.5 - z * 0.1, 262 - x), 0, 1);
+        static double? Deck(double x, double z) => x is > 50 and < 273 ? 90 + 0.01 * x + 0.1 : null;
+        var lines = SeamCheck.Measure(recipe, Ground, Deck);
+        Assert.Equal(8 * 3, lines.Count); // four roads and tracks, both ends, middle and edges
+        Assert.All(lines, l => { Assert.InRange(l.Excess, 0, 0.06); Assert.InRange(l.Step, 0, 0.01); });
+        var r = Roadbuilder.Build(recipe, null, Ground, Deck);
+        Assert.Empty(ResultCheck.Check(r));
+        // the road underneath, 8 m from the seam, stays down there
+        foreach (double z in new[] { -55, -20, -7, 0, 7, 30 }) Assert.Equal(Ground(68, z), HeightAt(r, "ground", 68, z), 0.03);
+        // far from the bridge nothing has moved
+        Assert.Equal(Ground(30, 0), HeightAt(r, "ground", 30, 0), 0.03);
+    }
+
+    [Fact]
     public void Piers_keep_off_tracks_below()
     {
         var recipe = Samples.Straight("residential_street"); // 100 m along x

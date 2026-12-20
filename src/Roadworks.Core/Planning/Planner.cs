@@ -11,8 +11,8 @@ internal sealed class Layer
     public required string Name { get; init; }
     public required LayerKind Kind { get; init; }
     public required List<Chain> Chains { get; init; }
-    public required Func<double, double, double> Height { get; init; }
-    public bool Flat { get; init; }
+    public required Func<double, double, double> Height { get; set; }
+    public bool Flat { get; set; }
     public Tracks Tracks { get; init; } = new([]);
     /// <summary>Roads and tracks that run side by side on one deck.</summary>
     public List<(Chain A, Chain B)> Pairs { get; init; } = [];

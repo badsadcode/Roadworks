@@ -32,8 +32,8 @@ public class RandomTests(ITestOutputHelper output)
 
     [Fact]
     public void Networks_with_tracks_that_once_failed_stay_fixed() =>
-        // a floating bridge without a height on a shared deck; a splinter at a seam; a bed's point merged into a raised one
-        Assert.All(new ulong[] { 10000206, 10000465, 10001899 }, seed => Assert.Null(Torture.Try(seed)));
+        // a floating bridge without a height on a shared deck; a splinter at a seam; a bed's point merged into a raised one; 13000542: the polygon library gave up three times
+        Assert.All(new ulong[] { 10000206, 10000465, 10001899, 13000542 }, seed => Assert.Null(Torture.Try(seed)));
 
     [Fact]
     public void Neighbouring_seeds_give_different_networks()

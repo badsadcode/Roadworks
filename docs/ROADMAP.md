@@ -15,7 +15,8 @@ The order was agreed with Tom (December 2026). Steps 1 to 6 are built in this re
 ## Putting it into the games
 Their own sessions do this; nothing here touches them.
 - Give Roadworks the **uncut** lines from the `.osm.pbf`, not the map file's pieces (`tools/cut_map.py`, `roadworks osm --baltic`).
-- Pass the heights of the game's bridges as `deck`, if it knows them (D21).
+- Pass the heights of the game's bridges as `deck`, if it knows them, also for the last 10 m of the roads that lead onto them: where the ground has
+  a hole at a bridge's start, the road follows the deck (D21, D22). `roadworks seams` measures how well that went.
 - Pass the game's terrain as the height function. It should be smooth along roads; Roadworks follows it to 3 cm.
 - Take the terrain away at `openings`, and let the skirt hide the rest of the seam.
 - Build in pieces of up to a few hundred roads, in the background or beforehand. Roads that leave a piece end in `open_end`
@@ -30,6 +31,8 @@ Their own sessions do this; nothing here touches them.
 - **No turn lanes, arrows, stop or give-way lines**, no traffic islands at roundabout mouths.
 - **Tram tracks**: not in tunnels; rails have no groove and no switch blades; they can be loaded and kept in the editor but not drawn there yet;
   no platforms. Where a track on the map runs half on a kerb, a strip of kerb a few centimetres wide can be left over.
+- **A pavement below that touches the corner of a road going onto a bridge** shares points with it, so a few of its triangles there
+  are as steep as a wall (a metre or two across, beside the abutment).
 - **Bridges one exactly above the other** (trams below, cars above) need `layer` and a deck height from the game, or both get the same height.
 - No separate foot and cycle paths from the map.
 - **Multipolygon areas** (squares or car parks with holes) are not read from the map.

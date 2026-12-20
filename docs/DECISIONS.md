@@ -160,8 +160,24 @@ Maps also begin such bridges a few metres apart. Within 15 m of each other they 
 where needed. A track beside a road stands on the road's piers. Piers keep off every road and track that is not in a tunnel.
 
 ## D21: A game may say how high its decks are
-`Build(..., deck)` asks for the height along the middle of every bridge road and track, once a metre. What is known is followed and no `rise` is added. The
-only correction is at the cuts: the difference between ground and deck there fades out over 10 m or more, no steeper than 4 cm a metre where there is room.
-(Blending between the two *heights* would have made a hump, because the ground falls away under a bridge.) Places the game does not
+`Build(..., deck)` asks for the height along the middle of every bridge road and track, once a metre. What is known is followed and no `rise` is added.
+What happens where deck and ground meet is in D22. Places the game does not
 know are bridged in a straight line; a road it knows nothing about follows a neighbour on the same deck, and a bridge nobody knows gets
 the old profile. Where only the map ends, a bridge of known height stays up instead of coming down to the ground.
+
+## D22: At a seam a known deck decides, and the ground's roads come to it (0.3.1)
+Version 0.3 brought the deck to the ground at each cut. In MIST that crumpled most Poniatowskiego: a game's ground drops 7 m to the
+road below within two metres of a bridge's start, along a line of its own, and the deck followed it down. Now, where the deck
+is known at a seam, it keeps its height, and `Planning/Approach.cs` gives the roads *on the ground* their height near it:
+- **A road follows the known deck across a hole** to where deck and ground meet again (at one place in Warsaw 35 m on), and then fades into the
+  ground over 12 m or more, at 4 cm a metre. Broken ground means: over a metre below the deck after a sudden drop, or steeper than any road. A
+  road that merely runs downhill beside its bridge is left alone.
+- **Only roads and tracks that go onto a bridge**, found by walking from the seam through junctions. A spot belongs to the road whose strip it lies in;
+  a road underneath keeps its own ground. Across, the road is level at the seam and takes on the ground's own slope again farther on.
+- **Near a junction the bridge begins earlier** when the ground there is already gone (at half the usual distance at the nearest), because what runs
+  below may run under that very stretch.
+- The deck's height is the mean over 3 m around: games keep it in a grid, and where two bridges meet there are small jumps.
+- Where the deck is not known at a seam, or no `deck` is given, nothing has changed, to the byte.
+
+`roadworks seams <recipe> <heights>` measures it from the finished surface, with a game's real heights: the steepest metre and the step at every
+seam, on the middle and both edges. With MIST's: from 482 % and 8 cm before to nothing over 12 % that is not in the data itself, and 4 mm.

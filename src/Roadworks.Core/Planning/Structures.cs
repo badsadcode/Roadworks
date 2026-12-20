@@ -29,9 +29,10 @@ internal static class Structures
     /// <param name="deck">The height of a bridge's surface near a spot, where the caller knows it; null, or null there: worked out here.</param>
     public static (List<Layer> Layers, List<Cut> Cuts) Split(Recipe recipe, List<Chain> roads, List<Chain> tracks, Func<double, double, double> ground, Func<double, double, double?>? deck, bool flat, List<string> remarks)
     {
+        deck = Calm(deck);
         var cuts = new List<Cut>();
         int index = roads.Count + tracks.Count;
-        var chains = roads.Select(c => (Chain: c, Track: false, Runs: RunsOf(c, roads, false, remarks))).Concat(tracks.Select(c => (Chain: c, Track: true, Runs: RunsOf(c, tracks, true, remarks)))).ToList();
+        var chains = roads.Select(c => (Chain: c, Track: false, Runs: RunsOf(c, roads, false, ground, deck, remarks))).Concat(tracks.Select(c => (Chain: c, Track: true, Runs: RunsOf(c, tracks, true, ground, deck, remarks)))).ToList();
         Align(chains);
         var parts = new List<Part>();
         foreach (var (c, track, runs) in chains) parts.AddRange(CutUp(c, track, runs, cuts, ref index));
@@ -48,15 +49,23 @@ internal static class Structures
         int n = 0;
         var bridges = parts.Where(p => p.Kind == Structure.Bridge).ToList();
         var pairs = SideBySide(bridges);
+        var seams = new List<Approach.Seam>();
         foreach (var group in Connected(bridges, pairs))
         {
             var mine = pairs.Where(p => group.Contains(p.A)).Select(p => (p.A.Chain, p.B.Chain)).ToList();
+            var profile = new Profile(group, 1, ground, deck, mine.Count > 0);
+            foreach (var c in group.Select(p => p.Chain))
+                foreach (var (node, s) in new[] { (c.From, 0.0), (c.To, c.Length) })
+                    if (IsCut(node) && profile.Holds(c, s) && onGround.Find(p => p.Chain.From == node || p.Chain.To == node) is { } g)
+                        seams.Add(new(g.Chain, g.Chain.From == node, profile.At));
             layers.Add(new()
             {
                 Name = $"bridge_{++n}", Kind = LayerKind.Bridge, Chains = Of(group, false), Tracks = new(Of(group, true)), Pairs = mine,
-                Height = new Profile(group, 1, ground, deck, mine.Count > 0).At,
+                Height = profile.At,
             });
         }
+        // where the caller knows a deck, the roads on the ground come to it
+        if (seams.Count > 0) (layers[0].Height, layers[0].Flat) = (new Approach(seams, onGround.Select(p => p.Chain).ToList(), ground, deck!).At, false);
         n = 0;
         foreach (var group in Connected(parts.Where(p => p.Kind == Structure.Tunnel).ToList(), []))
         {
@@ -85,6 +94,24 @@ internal static class Structures
         }
         foreach (var l in layers) l.SeamPoints = cuts.SelectMany(c => c.Points).ToList();
         return (layers, cuts);
+    }
+
+    /// <summary>
+    /// A game's decks come from a grid and from several bridges that meet, with small jumps: the mean over 3 m around takes
+    /// those out. Heights that differ by more than a metre belong to another deck and do not count.
+    /// </summary>
+    private static Func<double, double, double?>? Calm(Func<double, double, double?>? deck)
+    {
+        if (deck == null) return null;
+        var around = new[] { 1.5, 3 }.SelectMany(r => Enumerable.Range(0, 8).Select(i => Shapes.Turn(new(r, 0), i * Math.PI / 4))).ToArray();
+        return (x, z) =>
+        {
+            if (deck(x, z) is not { } own || !double.IsFinite(own)) return null;
+            double sum = own;
+            int n = 1;
+            foreach (var o in around) if (deck(x + o.X, z + o.Z) is { } h && Math.Abs(h - own) < 1) { sum += h; n++; }
+            return sum / n;
+        };
     }
 
     // ---- bridges that run side by side (D20)
@@ -227,7 +254,7 @@ internal static class Structures
     }
 
     /// <summary>What becomes of a chain: which stretches stay on the ground, which are bridges and tunnels.</summary>
-    private static List<Run> RunsOf(Chain c, List<Chain> all, bool track, List<string> remarks)
+    private static List<Run> RunsOf(Chain c, List<Chain> all, bool track, Func<double, double, double> ground, Func<double, double, double?>? deck, List<string> remarks)
     {
         if (c.Sections.All(s => s.Road.Structure == Structure.Ground)) return [new(0, c.Length, Structure.Ground, 0)];
         var runs = c.Sections.Select(s => new Run(s.Start, s.End, s.Road.Structure, s.Road.Structure == Structure.Ground ? 0 : s.Road.Rise ?? 6.5)).ToList();
@@ -237,7 +264,7 @@ internal static class Structures
         {
             var (from, to, kind, rise) = runs[i];
             if (kind == Structure.Ground) continue;
-            double a = i == 0 ? Keep(c.From, true) : 0, b = i == runs.Count - 1 ? Keep(c.To, false) : 0;
+            double a = i == 0 ? Solid(Keep(c.From, true), k => from + k) : 0, b = i == runs.Count - 1 ? Solid(Keep(c.To, false), k => to - k) : 0;
             if (to - from - a - b < 12)
             {
                 remarks.Add($"{(track ? "Track" : "Road")} \"{c.SectionAt((from + to) / 2).Road.Id}\" is too short to be a {kind.ToString().ToLowerInvariant()}; it stays on the ground.");
@@ -256,6 +283,15 @@ internal static class Structures
             for (int i = 0; i + 1 < runs.Count;)
                 if (runs[i].Kind != runs[i + 1].Kind) i++;
                 else { runs[i] = new(runs[i].From, runs[i + 1].To, runs[i].Kind, Math.Max(runs[i].Rise, runs[i + 1].Rise)); runs.RemoveAt(i + 1); }
+        }
+
+        // where the deck is known and the ground is already far below it, the bridge begins nearer to the junction: what runs below may run there too
+        double Solid(double keep, Func<double, double> at)
+        {
+            if (deck == null || keep == 0) return keep;
+            double k = keep;
+            while (k > keep / 2 && c.PointAt(Math.Clamp(at(k), 0, c.Length)) is var p && deck(p.X, p.Z) is { } h && h - ground(p.X, p.Z) > 1) k -= 0.5;
+            return Math.Max(k, keep / 2);
         }
 
         double Keep(Node n, bool atStart)
@@ -325,6 +361,13 @@ internal static class Structures
         /// <summary>For each end: how much higher the ground is than the known deck, over which length that fades, and whether the bridge meets the ground there.</summary>
         private readonly List<(double Off, double Over, bool Meets)> _fade = [];
 
+        /// <summary>For each end, whether the deck's height is known just there.</summary>
+        private readonly List<bool> _held = [];
+        private readonly Dictionary<(Chain, bool), bool> _holds = [];
+
+        /// <summary>Whether the height at this end of a chain is the caller's own, so that the ground has to come to it and not the other way round.</summary>
+        public bool Holds(Chain c, double s) => _holds.GetValueOrDefault((c, s == 0));
+
         /// <param name="shared">Several roads side by side on one deck: between them the height runs over from one to the other.</param>
         public Profile(List<Part> parts, int sign, Func<double, double, double> ground, Func<double, double, double?>? deck, bool shared)
         {
@@ -341,8 +384,9 @@ internal static class Structures
                     ends.Add(n);
                     var p = c.PointAt(s);
                     _ends.Add(ground(p.X, p.Z));
-                    // where only the map ends, a bridge whose height is known stays up
+                    // where only the map ends, a bridge whose height is known stays up; where it meets a road on the ground, that road comes to it
                     _fade.Add((_known.ContainsKey(c) && IsCut(n) ? _ends[^1] - Known(c, s) : 0, 1, IsCut(n) || !_known.ContainsKey(c)));
+                    _held.Add(IsCut(n) && Enumerable.Range(0, 4).Any(i => c.PointAt(Math.Abs(s - Math.Min(i, c.Length))) is var q && deck?.Invoke(q.X, q.Z) is { } y && double.IsFinite(y)));
                 }
             // distance along the roads from every end to every node
             foreach (var c in _chains) _far[c] = (new double[ends.Count], new double[ends.Count]);
@@ -365,6 +409,18 @@ internal static class Structures
                     double room = c.Half(c.At[i]) + 12;
                     P2 a = c.Points[i], b = c.Points[i + 1], m = new(room, room);
                     _grid.Add(new P2(Math.Min(a.X, b.X), Math.Min(a.Z, b.Z)) - m, new P2(Math.Max(a.X, b.X), Math.Max(a.Z, b.Z)) + m, (c, i));
+                }
+            // where the deck's height is known it stays. A road it is not known for goes by a neighbour on the same deck
+            int number = 0;
+            foreach (var c in _chains)
+                foreach (var (cut, s) in new[] { (c.CutStart, 0.0), (c.CutEnd, c.Length) })
+                {
+                    if (!cut) continue;
+                    var p = c.PointAt(s);
+                    int e = number++;
+                    bool holds = _held[e] || (_shared && !_known.ContainsKey(c) && IsCut(ends[e]) && _grid.In(p, p).Any(f => _known.ContainsKey(f.Chain)));
+                    _holds[(c, s == 0)] = holds;
+                    if (holds) _fade[e] = (0, 1, false);
                 }
             // the difference fades slowly enough to be no hump: four centimetres a metre at most, where there is room
             for (int e = 0; e < _fade.Count; e++)
