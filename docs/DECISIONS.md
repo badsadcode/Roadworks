@@ -106,7 +106,9 @@ cutting and covered tunnel gets its own sheet, its own meshes and a name (`bridg
 hide it. What makes the pieces fit:
 - **Both sides of a cut are planned from the same line**, and the points of the road's cross section there are laid on both
   sheets before anything else. First points never move (D3). What other roads add near the cut is matched afterwards, point
-  for point; a point only one side has is put into the other side's edge.
+  for point; a point only one side has is put into the other side's edge, merged into its neighbour, or the notch beside it
+  filled, and the seam is gone over until nothing is left. `PlanRepair` then thickens triangles that got thin, by swapping
+  diagonals inside one owner's ground, moving unshared points a few millimetres, or adding a point on the surface that is there.
 - The first attempt matched everything afterwards and produced flipped triangles: exactly the "repair later" this project
   is against. Random networks with bridges everywhere found it.
 - **Height**: the straight line between the ground at the ends plus a `rise` (6.5 m unless given) that grows smoothly to the

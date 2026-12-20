@@ -21,6 +21,9 @@ Their own sessions do this; nothing here touches them.
   so cut in the middle of a straight stretch, away from junctions.
 
 ## Known to be missing or rough
+- **Two random networks still fail the checker**, both where a bridge or cutting begins right across another road's corner:
+  4000343 (a triangle 2.7 mm thin instead of 3; harmless) and 4001799 (a point a few millimetres off on one seam). No real
+  place has shown either.
 - **Crossings without a junction** (two ground roads that cross with no node) become one level junction with sharp corners.
 - **No turn lanes, arrows, stop or give-way lines**, no traffic islands at roundabout mouths.
 - **No tram tracks**, no separate foot and cycle paths from the map.

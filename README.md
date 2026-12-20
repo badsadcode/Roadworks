@@ -55,7 +55,19 @@ Beside NoorRoads: [docs/pictures/noorroads_and_roadworks.png](docs/pictures/noor
 
 Ryzen 9 5950X, nothing else running, 20 December 2026 (`roadworks bench`):
 
-NUMBERS
+| Straight 100 m, flat | Surface | Kerb faces, outer skirt | Painted lines |
+|---|---|---|---|
+| Residential street | 10 | 32 | 0 |
+| Urban street with bike lanes | 14 | 40 | 26 |
+| Boulevard with median | 22 | 64 | 72 |
+| Country road | 6 | 16 | 26 |
+
+| Whole networks, junctions included | Triangles per 100 m | Distant version | Time to build |
+|---|---|---|---|
+| 104 roads, 8.2 km, flat / hills | 375 + 34 paint / 460 + 106 | 114 / 128 | 1.1 s |
+| 338 roads, 27 km, flat / hills | 344 + 21 paint / 434 + 70 | 104 / 119 | 3.4 / 3.6 s |
+| Real: round MIST's starting place, 208 roads, 5.4 km | 556 in all, with parking and crossings | | 1.0 s |
+| Real: Warsaw Śródmieście, 1661 roads, 36 km | 764 in all, with 630 areas | | 11.7 s |
 
 NoorRoads takes about 1000 per 100 m for the surface alone. Longer straight streets cost nothing extra, except dashes.
 Building is something for loading time or a background thread, not for a single frame.
