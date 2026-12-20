@@ -60,6 +60,7 @@ public sealed class OsmImport
         _ways.Sort((a, b) => a.Id.CompareTo(b.Id));
         Areas();
         Roads();
+        Tracks();
         foreach (var (id, tags) in _nodeTags.OrderBy(t => t.Key))
             if (tags.GetValueOrDefault("highway") == "crossing" && _onRoad.Contains(id))
                 _recipe.Crossings.Add(new() { At = _at[id], Stripes = tags.GetValueOrDefault("crossing") != "unmarked" && tags.GetValueOrDefault("crossing:markings") != "no" });
@@ -123,6 +124,7 @@ public sealed class OsmImport
         var middle = new Dictionary<long, (string Id, P2 At, double Radius)>();
         foreach (var ring in Rings(roads.Where(w => w["junction"] is "roundabout" or "circular" && w.Class != "service").ToList()))
         {
+            if (ring.Nodes.Any(n => !_at.ContainsKey(n))) continue; // half of it lies beyond our piece of the map
             var p = ring.Nodes.Select(n => _at[n]).ToList();
             P2 c = p.Aggregate((a, b) => a + b) * (1.0 / p.Count);
             double r = p.Average(q => P2.Distance(q, c));
@@ -185,11 +187,33 @@ public sealed class OsmImport
             _recipe.Roads.Add(new()
             {
                 Id = $"w{w.Id}_{a}", From = from, To = to, Type = type, Via = via, BendRadius = 12,
-                Structure = bridge ? Structure.Bridge : tunnel ? Structure.Tunnel : Structure.Ground,
+                Structure = bridge ? Structure.Bridge : tunnel ? Structure.Tunnel : Structure.Ground, Layer = bridge ? Level(w) : null,
                 Driveway = !bridge && !tunnel && (w["service"] is "driveway" or "parking_aisle" || w["highway"] is "track" || w["tunnel"] == "building_passage"),
             });
         }
     }
+
+    private void Tracks()
+    {
+        foreach (var w in _ways.Where(w => w["railway"] == "tram"))
+        {
+            bool bridge = w["bridge"] is not ("" or "no");
+            if (w["tunnel"] is not ("" or "no") || (w["layer"].StartsWith('-') && !bridge)) continue;
+            double gauge = Number(w["gauge"]) is { } mm and >= 600 and <= 1700 ? mm / 1000 : 1.435;
+            TrackBed? bed = w["surface"] == "" ? null : SurfaceOf(w["surface"], Surface.Gravel) switch { Surface.Gravel or Surface.Dirt => TrackBed.Gravel, Surface.Grass => TrackBed.Grass, _ => TrackBed.Paving };
+            // the parts of the line that are on our piece of the map
+            for (int i = 0; i < w.Nodes.Count; i++)
+            {
+                int from = i;
+                while (i < w.Nodes.Count && _at.ContainsKey(w.Nodes[i])) i++;
+                var p = w.Nodes.Skip(from).Take(i - from).Select(n => _at[n]).ToList();
+                if (p.Count < 2 || p.Zip(p.Skip(1), P2.Distance).Sum() < 0.5) continue;
+                _recipe.Tracks.Add(new() { Id = $"w{w.Id}_{from}", Points = p, Gauge = gauge, Bed = bed, Structure = bridge ? Structure.Bridge : Structure.Ground, Layer = bridge ? Level(w) : null });
+            }
+        }
+    }
+
+    private static int? Level(Way w) => int.TryParse(w["layer"], out int l) && l != 1 ? l : null;
 
     /// <summary>Roads shorter than a metre are slips of the mapper's hand: their two ends become one.</summary>
     private void Shorten()

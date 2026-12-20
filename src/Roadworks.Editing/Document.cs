@@ -231,7 +231,7 @@ public sealed class Document
         Nearest(line, p, out int i, out double t);
         var node = new Node { Id = NewId("n", Recipe.Nodes.Select(n => n.Id)), At = Round(P2.Lerp(line[i], line[i + 1], t)) };
         Recipe.Nodes.Add(node);
-        var rest = new Road { Id = NewId("r", Recipe.Roads.Select(q => q.Id)), From = node.Id, To = r.To, Type = r.Type, Via = r.Via.Skip(i).ToList(), Curve = r.Curve, BendRadius = r.BendRadius, Structure = r.Structure, Rise = r.Rise, Driveway = r.Driveway };
+        var rest = new Road { Id = NewId("r", Recipe.Roads.Select(q => q.Id)), From = node.Id, To = r.To, Type = r.Type, Via = r.Via.Skip(i).ToList(), Curve = r.Curve, BendRadius = r.BendRadius, Structure = r.Structure, Rise = r.Rise, Layer = r.Layer, Driveway = r.Driveway };
         r.Via = r.Via.Take(i).ToList();
         r.To = node.Id;
         // a cut right on a bend would leave a piece of no length

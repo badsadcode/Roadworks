@@ -5,13 +5,16 @@ namespace Roadworks.Meshing;
 /// <summary>
 /// Triangles of one material. Positions in metres, +Y up, right-handed; triangles are counter-clockwise seen from their
 /// front, as glTF and most engines want. <see cref="Uv"/> is in metres on the ground (along the wall for kerb faces), so a
-/// texture's size is set in the material.
+/// texture's size is set in the material. On "track_gravel" it is (metres to the right of the track's middle, metres along
+/// the track), so that a texture can draw sleepers.
 /// </summary>
 public sealed class MeshPart(string material, string layer = "ground")
 {
     public string Material { get; } = material;
     /// <summary>"ground", or the bridge, cutting or tunnel it belongs to, e.g. "bridge_1": a game can hide a bridge that covers the player.</summary>
     public string Layer { get; } = layer;
+    /// <summary>Whether it is painted or laid on the surface (lines, rails) instead of being part of it.</summary>
+    public bool Laid => Material == "rail" || Material.StartsWith("marking");
     public List<Vector3> Positions { get; } = [];
     public List<Vector3> Normals { get; } = [];
     public List<Vector2> Uv { get; } = [];
@@ -26,6 +29,7 @@ public static class Palette
     {
         if (material == "kerb") return (150, 153, 156);
         if (material == "marking_white") return (235, 235, 230);
+        if (material == "rail") return (205, 208, 214);
         if (material == "parapet") return (190, 188, 180);
         if (material == "bridge_concrete") return (140, 140, 136);
         if (material == "tunnel_concrete") return (112, 112, 110);
@@ -33,6 +37,7 @@ public static class Palette
         string kind = material[..cut], surface = material[(cut + 1)..];
         if (kind == "bike_lane") return (126, 74, 66);
         if (kind is "island" or "median" && surface == "grass") return (80, 130, 70);
+        if (kind == "track") return surface switch { "grass" => (104, 132, 72), "paving" => (166, 156, 140), _ => (128, 112, 98) };
         if (kind == "verge") return (84, 118, 70);
         if (kind == "green") return (74, 112, 64);
         if (kind == "square" && surface == "paving") return (188, 178, 160);

@@ -38,11 +38,11 @@ public static class TopView
         // from the lowest layer up: tunnels, cuttings, the ground, bridges. Only within one layer is covering twice a fault
         static int Order(BuiltLayer l) => l.Kind switch { LayerKind.Tunnel => 0, LayerKind.Trench => 1, LayerKind.Ground => 2, _ => 3 };
         string layer = "";
-        foreach (var m in r.Layers.OrderBy(Order).SelectMany(l => l.Meshes.OrderBy(m => m.Material.StartsWith("marking"))))
+        foreach (var m in r.Layers.OrderBy(Order).SelectMany(l => l.Meshes.OrderBy(m => m.Laid)))
         {
             if (m.Layer != layer) { layer = m.Layer; for (int i = 0; i < top.Length; i++) if (top[i] == 1) top[i] = 0; }
             if (m.Material is "bridge_concrete" or "tunnel_concrete") continue; // undersides, walls and piers: hidden from above
-            bool paint = m.Material.StartsWith("marking");
+            bool paint = m.Laid;
             var c = Palette.Of(m.Material);
             for (int i = 0; i < m.Indices.Count; i += 3)
             {

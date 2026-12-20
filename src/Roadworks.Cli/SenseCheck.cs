@@ -23,6 +23,7 @@ public static class SenseCheck
             if (recipe.Roads.Any(o => o != road && Near(recipe, o, mid, reach + 40))) continue;
             if (recipe.Areas.Any(q => q.Outline.Any(p => P2.Distance(p, mid) < reach + 100) || Math.Abs(P2.Area(q.Outline)) > 1e4)) continue;
             if (recipe.Crossings.Any(q => P2.Distance(q.At, mid) < reach + 60)) continue;
+            if (recipe.Tracks.Any(t => t.Points.Zip(t.Points.Skip(1)).Any(q => mid.ToSegment(q.First, q.Second, out _) < reach + 40))) continue;
             P2 right = (b - a).Unit().Right;
             foreach (bool r in new[] { true, false })
             {
@@ -43,6 +44,15 @@ public static class SenseCheck
             }
             if (type.Median > 0.5 && result.Plan.At(mid + right * type.Divide).Kind is not (Kind.Median or Kind.Kerb)) bad.Add($"Road {road.Id}: no median.");
         }
+        // under the middle of a straight track there is a bed or something to drive on, on whatever sheet it is
+        foreach (var t in recipe.Tracks)
+            for (int i = 0; i + 1 < t.Points.Count; i++)
+            {
+                if (P2.Distance(t.Points[i], t.Points[i + 1]) < 4) continue;
+                var mid = (t.Points[i] + t.Points[i + 1]) * 0.5;
+                if (!result.Layers.Any(l => l.Plan.At(mid) is { Kind: Kind.Track } or { Driven: true })) bad.Add($"Track {t.Id}: no bed at {mid}.");
+            }
+        if (recipe.Tracks.Count > 0 && result.Meshes.All(m => m.Material != "rail")) bad.Add("Tracks without rails.");
         return bad;
     }
 

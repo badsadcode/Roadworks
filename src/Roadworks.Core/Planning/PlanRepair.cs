@@ -10,6 +10,8 @@ namespace Roadworks.Planning;
 internal sealed class PlanRepair
 {
     private const double Thin = 0.0045;
+    /// <summary>Just enough to pass for no sliver, whoever measures it.</summary>
+    private const double Sure = ResultCheck.Sliver + 0.0001;
     private readonly List<Mm> _v;
     private readonly List<(int A, int B, int C)> _tri;
     private readonly List<int> _across;
@@ -33,6 +35,36 @@ internal sealed class PlanRepair
             r.Swap();
             r.Nudge(stays);
             r.Widen();
+        }
+        // what is still a sliver then has no better answer than moving one of its other corners, whichever way helps
+        for (int round = 0; round < 8 && Enumerable.Range(0, r._tri.Count).Any(t => r.Height(t) < Sure); round++)
+        {
+            r.Shift(stays);
+            r.Swap();
+        }
+    }
+
+    private void Shift(Func<Mm, bool> stays)
+    {
+        foreach (int t in Enumerable.Range(0, _tri.Count).Where(t => Height(t) < Sure).ToList())
+        {
+            double best = Height(t) * 1.01 + 1e-6;
+            int move = -1;
+            Mm place = default;
+            for (int i = 0; i < 3; i++)
+            {
+                int v = Corner(t, i);
+                if (stays(_v[v])) continue;
+                var round = _tri.Where(x => x.A == v || x.B == v || x.C == v).ToList();
+                foreach (int far in new[] { 4, 8, 14 })
+                    for (int way = 0; way < 12; way++)
+                    {
+                        var to = new Mm(_v[v].X + (long)Math.Round(far * Math.Cos(way * Math.PI / 6)), _v[v].Z + (long)Math.Round(far * Math.Sin(way * Math.PI / 6)));
+                        double h = round.Min(x => Height(x.A, x.B, x.C, v, to));
+                        if (h > best && !_v.Contains(to)) { best = h; move = v; place = to; }
+                    }
+            }
+            if (move >= 0) _v[move] = place;
         }
     }
 

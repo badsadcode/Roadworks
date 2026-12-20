@@ -134,3 +134,34 @@ without finishing, because nobody waited for it. It now has to say that it got t
 Growing, shrinking and uniting whole-town outlines was most of the time. Those steps now look at 120 to 150 m tiles, several at
 once; a tile sees everything that reaches into it, so there are no seams, and the order of the results is fixed. Layers are
 planned side by side too. With kerbs on, `deviation` stops at 10 cm: a 15 cm strip cannot survive a 20 cm error.
+
+## D19: Tram tracks are chains with a claim that wins from everything not driven on (Tom: "trams and bridges", 20 Dec 2026)
+A track is one line in a list of its own (`tracks`), because tracks and roads cross without making junctions with each other.
+Inside, it becomes a chain like a road, so bends, cuts and bridges came for nothing. What is new:
+- **The bed has a rule instead of a rank.** On carriageways, bike lanes, driveways and car parks only the rails show;
+  everywhere else the bed wins. No place in a list says that (islands lie above the carriageway, pavements below it), so the
+  divider asks: is what would be here driven on? If not, it is bed. Nothing is cut out of anything, so nothing can fit badly.
+- **Beds lie at road height, and raised ground comes down to them**: every point a bed touches has a lift of 0. A metre to the side
+  extra points give kerbs and lawns their full height back, or a long straight kerb would sink over its whole length.
+  There is therefore no step beside or across the rails, and the rails follow the ground's own line.
+- **Every bit of bed knows its track.** Texture coordinates of gravel count from the track's middle, so a triangle may not
+  belong to two tracks. Tracks whose beds touch get different numbers, and different numbers are different ground.
+- Slits between beds up to 1.5 m become bed. On a square the bed is paved over its whole width, decided by the track's middle: deciding
+  spot by spot would have made stripes along a square's edge.
+- Rails are strips laid on the surface, like painted lines, 6 mm up and 7 cm wide. They have no groove and no height of their own.
+- The limit of 41 kinds of claim on one sheet is now 82.
+
+## D20: Bridges side by side are one bridge
+Maps draw most Poniatowskiego as two roads and two tracks with no point in common, which gave four decks with four pairs of
+parapets. Bridges of one `layer` that run alongside with at most 2.2 m between what lies beside them now share a sheet. The deck
+between them goes from the middle of one to the middle of the next, under everything else; it becomes part of the track's bed, or
+pavement, or a concrete strip between two kerbs. Parapets rank below it, so they are left only outside.
+Maps also begin such bridges a few metres apart. Within 15 m of each other they are cut along one line, the widest road's, at a slant
+where needed. A track beside a road stands on the road's piers. Piers keep off every road and track that is not in a tunnel.
+
+## D21: A game may say how high its decks are
+`Build(..., deck)` asks for the height along the middle of every bridge road and track, once a metre. What is known is followed and no `rise` is added. The
+only correction is at the cuts: the difference between ground and deck there fades out over 10 m or more, no steeper than 4 cm a metre where there is room.
+(Blending between the two *heights* would have made a hump, because the ground falls away under a bridge.) Places the game does not
+know are bridged in a straight line; a road it knows nothing about follows a neighbour on the same deck, and a bridge nobody knows gets
+the old profile. Where only the map ends, a bridge of known height stays up instead of coming down to the ground.

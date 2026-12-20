@@ -71,5 +71,30 @@ public class OsmTests
     }
 
     [Fact]
+    public void Tram_lines_become_tracks_but_not_below_ground()
+    {
+        var r = OsmImport.Read(Data(
+            """
+            {"type":"way","id":1,"nodes":[1,2,3,99],"tags":{"railway":"tram","gauge":"1000"}},
+            {"type":"way","id":2,"nodes":[3,4],"tags":{"railway":"tram","bridge":"yes","layer":"2","surface":"grass"}},
+            {"type":"way","id":3,"nodes":[4,5],"tags":{"railway":"tram","tunnel":"yes","layer":"-1"}},
+            {"type":"way","id":4,"nodes":[4,5],"tags":{"railway":"rail"}}
+            """,
+            (1, 0, -80, ""), (2, 0, 0, ""), (3, 0, 80, ""), (4, 0, 160, ""), (5, 0, 240, "")), "t", null, (52, 21));
+        Assert.Equal(2, r.Tracks.Count);
+        Assert.Equal((1.0, 3, Structure.Ground, (TrackBed?)null), (r.Tracks[0].Gauge, r.Tracks[0].Points.Count, r.Tracks[0].Structure, r.Tracks[0].Bed));
+        Assert.Equal((1.435, Structure.Bridge, (int?)2, (TrackBed?)TrackBed.Grass), (r.Tracks[1].Gauge, r.Tracks[1].Structure, r.Tracks[1].Layer, r.Tracks[1].Bed));
+        Assert.Empty(ResultCheck.Check(Roadbuilder.Build(r)));
+    }
+
+    [Fact]
+    public void A_roundabout_cut_off_by_the_edge_of_the_map_is_no_roundabout()
+    {
+        var ring = Enumerable.Range(0, 8).Select(i => (Id: 10 + i, North: Math.Sin(i * Math.PI / 6) * 14, East: Math.Cos(i * Math.PI / 6) * 14, Tags: "")).ToArray();
+        var r = OsmImport.Read(Data("""{"type":"way","id":1,"nodes":[10,11,12,13,14,15,16,17,18,19,20,21,10],"tags":{"highway":"tertiary","junction":"roundabout"}}""", ring), "t", null, (52, 21));
+        Assert.DoesNotContain(r.Nodes, n => n.Kind == NodeKind.Roundabout);
+    }
+
+    [Fact]
     public void Something_else_is_refused_in_plain_words() => Assert.Contains("Overpass", Assert.Throws<RecipeException>(() => OsmImport.Read("{\"hello\":1}", "t")).Message);
 }

@@ -71,7 +71,7 @@ public sealed class MapView : Control
 
     public void FrameAll()
     {
-        var all = _document.Recipe.Nodes.Select(n => n.At).Concat(_document.Recipe.Areas.SelectMany(a => a.Outline)).Concat(_document.Recipe.Roads.SelectMany(r => r.Via)).ToList();
+        var all = _document.Recipe.Nodes.Select(n => n.At).Concat(_document.Recipe.Areas.SelectMany(a => a.Outline)).Concat(_document.Recipe.Roads.SelectMany(r => r.Via)).Concat(_document.Recipe.Tracks.SelectMany(t => t.Points)).ToList();
         if (all.Count == 0) { _centre = default; _scale = 5; InvalidateVisual(); return; }
         double x0 = all.Min(p => p.X), x1 = all.Max(p => p.X), z0 = all.Min(p => p.Z), z1 = all.Max(p => p.Z);
         _centre = new((x0 + x1) / 2, (z0 + z1) / 2);

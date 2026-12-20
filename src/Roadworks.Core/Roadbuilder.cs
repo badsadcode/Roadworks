@@ -46,12 +46,17 @@ public sealed record RoadworksResult(IReadOnlyList<BuiltLayer> Layers, IReadOnly
 public static class Roadbuilder
 {
     /// <summary>Goes into manifests; kept equal to the project's version.</summary>
-    public const string Version = "0.2.0";
+    public const string Version = "0.3.0";
 
     /// <param name="recipe">What to build.</param>
     /// <param name="options">How fine; null for close-up quality.</param>
     /// <param name="ground">Height of the ground at (x, z) in metres. Null: the recipe's own simple ground, or flat.</param>
-    public static RoadworksResult Build(Recipe recipe, BuildOptions? options = null, Func<double, double, double>? ground = null)
+    /// <param name="deck">
+    /// Height of a bridge's surface near (x, z), asked along the middle of its roads and tracks; null where it is not known. Then
+    /// no <see cref="Road.Rise"/> is added, and the ends blend into the ground. Without it, or where it knows nothing of a
+    /// bridge, the height is worked out from the ends and the rise.
+    /// </param>
+    public static RoadworksResult Build(Recipe recipe, BuildOptions? options = null, Func<double, double, double>? ground = null, Func<double, double, double?>? deck = null)
     {
         var remarks = RecipeCheck.Check(recipe);
         var o = options ?? new BuildOptions();
@@ -60,9 +65,11 @@ public static class Roadbuilder
         bool flat = ground == null;
         ground ??= (_, _) => 0;
         var chains = ChainBuilder.Build(recipe);
-        var (layers, cuts) = Structures.Split(recipe, chains, ground, flat, remarks);
+        var tracks = Tracks.Read(recipe);
+        var named = recipe.Tracks.ToDictionary(t => t.Id);
+        var (layers, cuts) = Structures.Split(recipe, chains, tracks, ground, deck, flat, remarks);
         // layers do not depend on each other until their seams are made one
-        var planners = Shapes.Each(layers, l => new Planner(l, o));
+        var planners = Shapes.Each(layers, l => new Planner(l, named, o));
         remarks.AddRange(planners.SelectMany(p => p.Remarks));
         Structures.Weld(cuts, planners.Select(p => p.Plan).ToList());
 
@@ -72,13 +79,14 @@ public static class Roadbuilder
         for (int i = 0; i < layers.Count; i++)
         {
             var (layer, plan) = (layers[i], planners[i].Plan);
-            var meshes = new SurfaceMesher(plan, o, layer.Kind, layer.Name, cuts, ground).Build();
-            if (layer.Kind == LayerKind.Bridge && Piers.Build(layer, layers[0].Chains, ground) is { } piers) meshes.Add(piers);
+            var meshes = new SurfaceMesher(plan, o, layer.Kind, layer.Name, cuts, ground, layer.Tracks).Build();
+            if (layer.Kind == LayerKind.Bridge && Piers.Build(layer, layers.Where(l => l != layer && l.Kind != LayerKind.Tunnel).SelectMany(l => l.Chains.Concat(l.Tracks.Chains)).ToList(), ground) is { } piers) meshes.Add(piers);
             if (o.Markings)
             {
                 var lines = MarkingPlanner.Plan(planners[i]);
                 markings.AddRange(lines);
                 meshes.AddRange(new MarkingMesher(plan).Build(lines, layer.Name));
+                if (layer.Tracks.Chains.Count > 0 && new MarkingMesher(plan, true).Rails(layer.Tracks, named, layer.Name) is { } rails) meshes.Add(rails);
             }
             if (layer.Kind == LayerKind.Trench)
                 openings.AddRange(Shapes.Union(plan.Triangles.Select(t => new[] { plan.Vertices[t.A].ToP2(), plan.Vertices[t.B].ToP2(), plan.Vertices[t.C].ToP2() })).Rings.Where(r => P2.Area(r) > 0));

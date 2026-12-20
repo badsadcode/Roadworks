@@ -168,6 +168,18 @@ public static class Samples
         R(t, "n", "c", "urban_street"); R(t, "c", "s", "urban_street");
         list.Add(new("underpass", "An underpass", t, (-125, -45, 250, 90)));
 
+        t = New("trams");
+        N(t, "w", -95, 0); N(t, "c", 0, 0, NodeKind.Roundabout).Roundabout = new() { IslandRadius = 14, RingWidth = 8 }; N(t, "e", 95, 0); N(t, "s", 0, 70); N(t, "n", 0, -60);
+        t.Types.Add(new() { Id = "wide_boulevard", LaneWidth = 3.25, Median = 8, Right = new() { Lanes = 2, Kerb = 0.15, Pavement = 3 } });
+        R(t, "w", "c", "wide_boulevard"); R(t, "c", "e", "wide_boulevard"); R(t, "c", "s", "urban_street"); R(t, "n", "c", "urban_street");
+        t.Areas.Add(new() { Id = "square", Outline = { new(26, 16), new(80, 16), new(80, 60), new(26, 60) } });
+        foreach (var (id, off) in new[] { ("east", 1.5), ("west", -1.5) })
+        {
+            t.Tracks.Add(new() { Id = id, Points = { new(-95, off), new(95, off) } });
+            t.Tracks.Add(new() { Id = id + "_branch", Points = { new(-40, off), new(-10, off), new(22, 16 + off), new(40 - off, 36), new(44 - off, 70) } });
+        }
+        list.Add(new("trams", "Trams: median, roundabout, square, branch", t, (-70, -35, 155, 105)));
+
         list.Add(new("small_town", "A small piece of town", Town(), null));
         return list;
     }

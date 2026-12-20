@@ -28,6 +28,7 @@ the piece. The recipe carries the credit line *© OpenStreetMap contributors*, w
 | Parking | `amenity=parking`; `street_side`, `lane` and `on_kerb` open to the street | bays are painted from 250 m2 |
 | Squares | `place=square`, pedestrian areas | paving |
 | Crossings | `highway=crossing` on a kept road | striped unless `unmarked` |
+| Tram tracks | `railway=tram`, with `gauge` and `surface`; `bridge` and `layer`. Not in tunnels or below ground | 3 m wide, gravel, paving on squares |
 | Bridges, tunnels | `bridge`, `tunnel=yes` | 6.5 m up or down at the middle. Passages through buildings stay on the ground |
 
 Left out: footways, cycleways, paths, steps, private service roads closed to everyone, and anything below ground without a tunnel.

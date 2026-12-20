@@ -13,6 +13,9 @@ internal sealed class Layer
     public required List<Chain> Chains { get; init; }
     public required Func<double, double, double> Height { get; init; }
     public bool Flat { get; init; }
+    public Tracks Tracks { get; init; } = new([]);
+    /// <summary>Roads and tracks that run side by side on one deck.</summary>
+    public List<(Chain A, Chain B)> Pairs { get; init; } = [];
     public List<Area> Areas { get; init; } = [];
     public List<Crossing> Crossings { get; init; } = [];
     public List<KerbDrop> KerbDrops { get; init; } = [];
@@ -43,7 +46,7 @@ internal sealed class Planner
     /// <summary>Which surface runs on through a junction of unlike roads: the first of these.</summary>
     private static readonly Surface[] Rank = [Surface.Asphalt, Surface.Concrete, Surface.Cobble, Surface.Paving, Surface.Gravel, Surface.Dirt, Surface.Grass];
 
-    public Planner(Layer layer, BuildOptions options)
+    public Planner(Layer layer, IReadOnlyDictionary<string, Track> tracks, BuildOptions options)
     {
         _layer = layer;
         _options = options;
@@ -153,10 +156,22 @@ internal sealed class Planner
                 last.Insert(1, new(g.Key, shape));
             }
         }
+        var paved = Boxed(Areas.Where(a => a.Area.Kind == AreaKind.Square).Select(a => a.Shape));
+        var (beds, bedPieces) = layer.Tracks.Beds(id => tracks[id], p => paved.In(p, p).Any(r => Shapes.Holds(r, p)), pins);
+        everything.AddRange(bedPieces);
         claims.AddRange(beside);
         claims.AddRange(rim.Where(c => c.Ground.Kind is Kind.Shoulder or Kind.Kerb));
         claims.AddRange(squares);
-        claims.AddRange(rim.Where(c => c.Ground.Kind is Kind.Verge or Kind.Pavement or Kind.Parapet));
+        claims.AddRange(rim.Where(c => c.Ground.Kind is Kind.Verge or Kind.Pavement));
+        if (layer.Pairs.Count > 0) claims.Add(new(new(Kind.Median, Surface.Concrete), Between(layer.Pairs), Undecided: true));
+        claims.AddRange(rim.Where(c => c.Ground.Kind == Kind.Parapet));
+        if (layer.Kind == LayerKind.Bridge && layer.Tracks.Chains.Count > 0)
+        {
+            var edge = new List<P2[]>();
+            foreach (var c in layer.Tracks.Chains) c.Strip(edge, 0, c.Length, s => -c.Half(s) - Rim.ParapetWidth, s => c.Half(s) + Rim.ParapetWidth);
+            claims.Add(new(new(Kind.Parapet, Surface.Concrete), Shapes.Union(edge)));
+        }
+        claims.AddRange(beds);
         claims.AddRange(drives);
         claims.AddRange(behind);
         claims.AddRange(last);
@@ -175,6 +190,42 @@ internal sealed class Planner
     }
 
     private static Ground GroundOf(Area a) => new(a.Kind switch { AreaKind.Square => Kind.Square, AreaKind.CarPark => Kind.CarPark, _ => Kind.Green }, a.Made);
+
+    private static Grid<Region> Boxed(IEnumerable<Region> shapes)
+    {
+        var grid = new Grid<Region>(40);
+        foreach (var r in shapes)
+            if (r.Rings.SelectMany(q => q).ToList() is { Count: > 0 } p) grid.Add(new P2(p.Min(q => q.X), p.Min(q => q.Z)), new P2(p.Max(q => q.X), p.Max(q => q.Z)), r);
+        return grid;
+    }
+
+    /// <summary>The deck between roads and tracks that run side by side: from the middle of one to the middle of the other, under everything else.</summary>
+    private static Region Between(List<(Chain A, Chain B)> pairs)
+    {
+        var pieces = new List<P2[]>();
+        foreach (var (a, b) in pairs)
+        {
+            int n = Math.Max(2, (int)Math.Ceiling(a.Length / 3));
+            var at = Enumerable.Range(0, n + 1).Select(i => a.Length * i / n).Concat(a.At).Distinct().Order().ToList();
+            (P2 A, P2 B)? last = null;
+            var ribbon = new Shapes.Ribbon(pieces);
+            foreach (double s in at)
+            {
+                (P2 A, P2 B)? now = null;
+                if (Structures.Beside(a, s, b) is { Gap: < Structures.SameDeck } q)
+                {
+                    double t = q.At;
+                    // both end on one line where they were cut along one
+                    if (s == 0 || s == a.Length) { if (t < 4) t = 0; else if (t > b.Length - 4) t = b.Length; }
+                    now = (a.PointAt(s), b.PointAt(t));
+                }
+                if (last is { } l && now is { } m) ribbon.Add(l.A, l.B, m.A, m.B);
+                last = now;
+            }
+            ribbon.Flush();
+        }
+        return Shapes.Union(pieces);
+    }
 
     private static Grid<P2[]> Boxes(List<P2[]> pieces)
     {
@@ -357,6 +408,12 @@ internal sealed class Planner
         {
             foreach (var s in Rank) if (near.Contains(new(Kind.Carriageway, s))) return new(Kind.Carriageway, s);
             return new(Kind.Carriageway, Nearest(at, 5000) is { } n ? n.Chain.SectionAt(n.At).Type.Surface : Surface.Asphalt);
+        }
+        if (claim.Kind is Kind.Track or Kind.Median)
+        {
+            // the slit between two beds belongs to one of them, and so does the strip between a bed and a road on one deck
+            foreach (var g in near) if (g.Kind == Kind.Track) return g;
+            if (claim.Kind == Kind.Median) return near.Find(g => g.Kind is Kind.Pavement or Kind.Verge or Kind.Shoulder) is { Kind: not Kind.Outside } g ? g : claim;
         }
         foreach (var g in near) if (g.Kind is Kind.Pavement or Kind.Square or Kind.Verge or Kind.Green or Kind.Shoulder or Kind.CarPark) return g;
         foreach (var g in near) if (g.Kind != Kind.Outside) return g;

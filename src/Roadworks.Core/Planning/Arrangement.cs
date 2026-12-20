@@ -16,7 +16,7 @@ internal sealed class Arrangement
 
     public List<Mm> Points { get; } = [];
     /// <summary>Lines from vertex U to vertex V (U &lt; V). Tag: the sum of 8^layer, plus when the layer lies to the right of U→V.</summary>
-    public List<(int U, int V, Int128 Tag)> Lines { get; private set; } = [];
+    public List<(int U, int V, Tag Tag)> Lines { get; private set; } = [];
 
     private readonly PointGrid _grid;
     private readonly Dictionary<Mm, int> _index = [];
@@ -37,7 +37,7 @@ internal sealed class Arrangement
     /// <summary>Adds the outline of a layer's region.</summary>
     public void Add(Region region, int layer)
     {
-        Int128 tag = Int128.One << (3 * layer);
+        var tag = Tag.Of(layer);
         foreach (var ring in region.Rings)
         {
             int last = Vertex(Mm.From(ring[^1]));
@@ -50,10 +50,10 @@ internal sealed class Arrangement
         }
     }
 
-    private void Merge(List<(int U, int V, Int128 Tag)> lines)
+    private void Merge(List<(int U, int V, Tag Tag)> lines)
     {
         var sum = new Dictionary<(int, int), int>(lines.Count);
-        var result = new List<(int U, int V, Int128 Tag)>(lines.Count);
+        var result = new List<(int U, int V, Tag Tag)>(lines.Count);
         foreach (var (a, b, t) in lines)
         {
             if (a == b) continue;
@@ -61,7 +61,7 @@ internal sealed class Arrangement
             if (sum.TryGetValue((u, v), out int i)) result[i] = (u, v, result[i].Tag + tag);
             else { sum[(u, v)] = result.Count; result.Add((u, v, tag)); }
         }
-        result.RemoveAll(l => l.Tag == 0); // an outline going there and back encloses nothing
+        result.RemoveAll(l => l.Tag == default); // an outline going there and back encloses nothing
         Lines = result;
     }
 
@@ -129,7 +129,7 @@ internal sealed class Arrangement
                 if (!Ends(w, b)) Cut(j, w);
             }
             if (cuts.Count == 0) return;
-            var next = new List<(int, int, Int128)>(Lines.Count + cuts.Count * 2);
+            var next = new List<(int, int, Tag)>(Lines.Count + cuts.Count * 2);
             for (int i = 0; i < Lines.Count; i++)
             {
                 var (u, v, tag) = Lines[i];
@@ -150,7 +150,7 @@ internal sealed class Arrangement
         }
     }
 
-    private static bool Ends(int w, (int U, int V, Int128 Tag) line) => w == line.U || w == line.V;
+    private static bool Ends(int w, (int U, int V, Tag Tag) line) => w == line.U || w == line.V;
 
     /// <summary>
     /// Whether going from u to v by way of w leaves two shorter lines. Only then is a line cut: every cut makes lines
@@ -222,6 +222,34 @@ internal sealed class Arrangement
             }
         }
         return pairs;
+    }
+}
+
+/// <summary>
+/// Which claims a line bounds: one digit in base 8 for each, from -4 to 3. Adding and taking away works on all digits at
+/// once. Two long numbers, because one has room for 41 claims only.
+/// </summary>
+internal readonly record struct Tag(Int128 Low, Int128 High)
+{
+    private const int Half = 41;
+    public const int Claims = 2 * Half;
+    public static Tag Of(int claim) => claim < Half ? new(Int128.One << (3 * claim), 0) : new(0, Int128.One << (3 * (claim - Half)));
+    public static Tag operator +(Tag a, Tag b) => new(a.Low + b.Low, a.High + b.High);
+    public static Tag operator -(Tag a, Tag b) => new(a.Low - b.Low, a.High - b.High);
+    public static Tag operator -(Tag a) => new(-a.Low, -a.High);
+
+    /// <summary>Which claims count more than nothing here.</summary>
+    public void Read(Span<bool> has)
+    {
+        Int128 rest = Low;
+        for (int i = 0; i < has.Length; i++)
+        {
+            if (i == Half) rest = High;
+            int d = (int)(rest & 7);
+            if (d > 3) d -= 8;
+            rest = (rest - d) >> 3;
+            has[i] = d > 0;
+        }
     }
 }
 

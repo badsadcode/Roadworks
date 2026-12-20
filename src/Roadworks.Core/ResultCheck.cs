@@ -37,6 +37,10 @@ public static class ResultCheck
         var v = plan.Vertices;
         // every vertex once
         if (v.Distinct().Count() != v.Count) bad.Add("Two vertices in the same place.");
+        // the ground beside a track's bed has come down to it
+        var bed = new HashSet<int>();
+        for (int t = 0; t < plan.Triangles.Count; t++) if (plan.Owner[t].Kind == Kind.Track) { var (a, b, c) = plan.Triangles[t]; bed.Add(a); bed.Add(b); bed.Add(c); }
+        foreach (int i in bed.Order()) if (plan.Lift[i] > 0.001) Say(FormattableString.Invariant($"Step of {plan.Lift[i]:0.000} m beside a track"), i);
         // every triangle the right way round, and none too thin
         var edges = new Dictionary<(int, int), int>();
         double sum = 0;
@@ -101,7 +105,7 @@ public static class ResultCheck
         {
             foreach (var p in m.Positions) if (!float.IsFinite(p.X + p.Y + p.Z)) { bad.Add("Broken position in " + m.Material); return; }
             foreach (var q in m.Normals) if (Math.Abs(q.Length() - 1) > 0.01) { bad.Add("Broken normal in " + m.Material); return; }
-            if (m.Material.StartsWith("marking")) continue;
+            if (m.Laid) continue;
             for (int i = 0; i < m.Indices.Count; i += 3)
                 for (int k = 0; k < 3; k++)
                 {

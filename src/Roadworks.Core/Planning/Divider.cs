@@ -5,6 +5,7 @@ namespace Roadworks.Planning;
 /// <summary>
 /// One claim on the ground: a shape and what it would be. Of all claims on a spot the first in the list wins.
 /// <paramref name="NeedsRoad"/>: only counts on the carriageway. <paramref name="Undecided"/>: the surface follows from the neighbours.
+/// Track beds have a rule of their own, wherever they are in the list: they win from everything that is not driven on.
 /// </summary>
 internal sealed record Claim(Ground Ground, Region Shape, bool NeedsRoad = false, bool Undecided = false);
 
@@ -26,7 +27,7 @@ internal static class Divider
     /// <param name="pins">Short lines on which the outlines must have vertices.</param>
     public static Result Divide(IReadOnlyList<Claim> claims, int road, double deviation, bool dropKerbs, Func<P2, P2, double> bendsAt, Func<Ground, List<Ground>, P2, Ground> decide, IReadOnlyList<(P2, P2)> pins, IReadOnlyList<P2> nails)
     {
-        if (claims.Count > 41) throw new InvalidOperationException("Too many kinds of ground in one plan.");
+        if (claims.Count > Tag.Claims) throw new InvalidOperationException("Too many kinds of ground in one plan.");
         var sheet = new Arrangement();
         sheet.Nail(nails);
         // the carriageway first: where vertices are merged, the earlier one keeps its place
@@ -38,7 +39,7 @@ internal static class Divider
         // ---- who owns what
         var lines = sheet.Lines;
         var (tri, map) = Triangulate(sheet.Points, lines.Select(l => (l.U, l.V)).ToList());
-        var tags = new Dictionary<(int, int), Int128>(lines.Count);
+        var tags = new Dictionary<(int, int), Tag>(lines.Count);
         foreach (var (u, v, tag) in lines) tags[(map[u], map[v])] = tag;
 
         var labels = new List<Ground> { default };
@@ -49,30 +50,30 @@ internal static class Divider
             labels.Add(g); open.Add(undecided);
             return labels.Count - 1;
         }
-        int Read(Int128 winding)
+        int Read(Tag winding)
         {
             Span<bool> has = stackalloc bool[claims.Count];
+            winding.Read(has);
+            int first = -1, bed = -1;
             for (int i = 0; i < claims.Count; i++)
             {
-                int d = (int)(winding & 7);
-                if (d > 3) d -= 8;
-                winding = (winding - d) >> 3;
-                has[i] = d > 0;
+                if (!has[i] || (claims[i].NeedsRoad && !has[road])) continue;
+                if (claims[i].Ground.Kind == Kind.Track) { if (bed < 0) bed = i; }
+                else if (first < 0) first = i;
             }
-            for (int i = 0; i < claims.Count; i++)
-                if (has[i] && (!claims[i].NeedsRoad || has[road])) return Label(claims[i].Ground, claims[i].Undecided);
-            return 0;
+            if (bed >= 0 && (first < 0 || !claims[first].Ground.Driven)) first = bed;
+            return first < 0 ? 0 : Label(claims[first].Ground, claims[first].Undecided);
         }
         int n = tri.TriangleCount;
         var owner = new int[n];
         Array.Fill(owner, -1);
-        var wind = new Int128[n];
+        var wind = new Tag[n];
         var todo = new Stack<int>();
         int seed = 0;
         while (!tri.IsOuter(seed)) seed++;
         owner[seed] = 0;
         todo.Push(seed);
-        var read = new Dictionary<Int128, int> { [0] = 0 };
+        var read = new Dictionary<Tag, int> { [default] = 0 };
         while (todo.Count > 0)
         {
             int t = todo.Pop();

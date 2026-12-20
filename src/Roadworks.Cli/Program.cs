@@ -56,7 +56,7 @@ public static class Program
                     (double, double)? centre = options.TryGetValue("--centre", out string? c) && c.Split(',') is [var lat, var lon] ? (double.Parse(lat), double.Parse(lon)) : null;
                     var recipe = Osm.OsmImport.Read(File.ReadAllText(words[1]), Path.GetFileName(words[2]).Replace(".recipe.json", ""), options.ContainsKey("--baltic") ? Osm.Projection.Baltic : null, centre);
                     File.WriteAllText(words[2], RecipeFile.Write(recipe));
-                    Console.WriteLine($"{recipe.Roads.Count} roads of {recipe.Types.Count} kinds, {recipe.Nodes.Count(n => n.Kind == NodeKind.Roundabout)} roundabouts, {recipe.Areas.Count} areas, {recipe.Crossings.Count} crossings");
+                    Console.WriteLine($"{recipe.Roads.Count} roads of {recipe.Types.Count} kinds, {recipe.Nodes.Count(n => n.Kind == NodeKind.Roundabout)} roundabouts, {recipe.Areas.Count} areas, {recipe.Crossings.Count} crossings, {recipe.Tracks.Count} pieces of tram track");
                     return 0;
                 }
                 case ("types", 0):

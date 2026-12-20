@@ -265,7 +265,9 @@ internal sealed class Rim
 
     public enum Layer { Shoulder, Kerb, Verge, Pavement, Parapet }
 
-    private static double Get(Edging e, Layer l) => l switch { Layer.Shoulder => e.Shoulder, Layer.Kerb => e.Kerb, Layer.Verge => e.Verge, Layer.Pavement => e.Pavement, _ => e.Outermost + 0.3 };
+    private static double Get(Edging e, Layer l) => l switch { Layer.Shoulder => e.Shoulder, Layer.Kerb => e.Kerb, Layer.Verge => e.Verge, Layer.Pavement => e.Pavement, _ => e.Outermost + ParapetWidth };
+
+    public const double ParapetWidth = 0.3;
 
     /// <summary>The ground each surface of a strip claims, counted from the carriageway's edge (the strips further in are claimed on top of it).</summary>
     public Dictionary<Surface, List<P2[]>> Strips(Layer layer)

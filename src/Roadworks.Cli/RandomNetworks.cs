@@ -25,13 +25,87 @@ public static class RandomNetworks
 
     private static readonly string[] Types = RoadTypes.All.Select(t => t.Id).ToArray();
 
+    /// <summary>Networks from this seed on have tram tracks as well; those before stay what they always were.</summary>
+    public const ulong WithTracks = 10_000_000;
+
     /// <param name="seed">Which network.</param>
     /// <param name="extras">With areas, crossings, lowered kerbs, bridges and tunnels.</param>
     public static Recipe Make(ulong seed, bool extras = true)
     {
         var r = Roads(seed);
         if (extras && r.Roads.Count > 0) Extras(r, new Dice(seed ^ 0x5EED5EED));
+        if (extras && seed >= WithTracks && r.Roads.Count > 0) Tracks(r, new Dice(seed ^ 0x7A3C));
         return r;
+    }
+
+    /// <summary>Tracks along streets and leaving them, straight across everything, through each other at flat angles, beside bridges and over them.</summary>
+    private static void Tracks(Recipe r, Dice d)
+    {
+        double x0 = r.Nodes.Min(n => n.At.X) - 20, x1 = r.Nodes.Max(n => n.At.X) + 20, z0 = r.Nodes.Min(n => n.At.Z) - 20, z1 = r.Nodes.Max(n => n.At.Z) + 20;
+        static P2 Rounded(P2 p) => new(Math.Round(p.X, 2), Math.Round(p.Z, 2));
+        void Add(List<P2> line, Structure structure)
+        {
+            double length = line.Zip(line.Skip(1), P2.Distance).Sum();
+            if (length < 2) return;
+            double width = d.Chance(0.7) ? 3 : Round(d.To(2.2, 4.5)), gauge = d.Chance(0.8) ? 1.435 : 1;
+            TrackBed? bed = d.Chance(0.6) ? null : (TrackBed)d.Of(3);
+            double? rise = structure == Structure.Bridge && d.Chance(0.4) ? Round(d.To(0, 12)) : null;
+            void Put(List<P2> p)
+            {
+                if (p.Zip(p.Skip(1), P2.Distance).Sum() > 0.5) r.Tracks.Add(new() { Id = "t" + r.Tracks.Count, Points = p, Width = width, Gauge = gauge, Bed = bed, Structure = structure, Rise = rise });
+            }
+            int twins = d.Chance(0.5) ? 1 : 0;
+            double apart = d.Chance(0.7) ? 3 : Round(d.To(2.5, 6));
+            for (int k = 0; k <= twins; k++)
+            {
+                var p = Beside(line, k * apart);
+                // in one piece, or in two that end on the same point
+                if (p.Count > 2 && d.Chance(0.4)) { int cut = 1 + d.Of(p.Count - 2); Put(p.Take(cut + 1).ToList()); Put(p.Skip(cut).ToList()); } else Put(p);
+                // a switch: another track leaves here
+                if (p.Count > 2 && d.Chance(0.3))
+                {
+                    int at = 1 + d.Of(p.Count - 2);
+                    P2 way = (p[at] - p[at - 1]).Unit();
+                    Put([p[at], Rounded(p[at] + way * 10 + way.Right * d.To(-2, 2)), Rounded(p[at] + way * d.To(25, 60) + way.Right * d.To(-25, 25))]);
+                }
+            }
+        }
+        static List<P2> Beside(List<P2> line, double by) => line.Select((p, i) =>
+        {
+            P2 way = ((i > 0 ? (p - line[i - 1]).Unit() : default) + (i + 1 < line.Count ? (line[i + 1] - p).Unit() : default)).Unit();
+            return Rounded(p + way.Right * by);
+        }).ToList();
+        for (int i = d.Of(3); i >= 0; i--)
+        {
+            if (d.Chance(0.6))
+            {
+                // along a road, in it or beside it, and then perhaps away from it
+                var road = r.Roads[d.Of(r.Roads.Count)];
+                var line = road.Via.Prepend(r.Nodes.First(n => n.Id == road.From).At).Append(r.Nodes.First(n => n.Id == road.To).At).ToList();
+                line = Beside(line, d.Chance(0.2) ? 0 : d.To(-14, 14));
+                if (d.Chance(0.4)) line.Add(Rounded(line[^1] + (line[^1] - line[^2]).Unit() * d.To(10, 60) + new P2(d.To(-20, 20), d.To(-20, 20))));
+                Add(line, road.Structure != Structure.Ground && d.Chance(0.85) ? Structure.Bridge : Structure.Ground);
+            }
+            else
+            {
+                // from edge to edge with a bend, across whatever is there
+                bool flat = d.Chance(0.5);
+                P2 a = flat ? new(x0, d.To(z0, z1)) : new(d.To(x0, x1), z0), b = flat ? new(x1, d.To(z0, z1)) : new(d.To(x0, x1), z1);
+                var line = new List<P2> { Rounded(a) };
+                int n = 1 + d.Of(5);
+                for (int k = 1; k < n; k++) line.Add(Rounded(P2.Lerp(a, b, (double)k / n) + new P2(d.To(-6, 6), d.To(-6, 6))));
+                line.Add(Rounded(b));
+                Add(line, d.Chance(0.2) ? Structure.Bridge : Structure.Ground);
+            }
+        }
+    }
+
+    /// <summary>What a game might know of its bridges' heights: for a third of the seeds nothing, for a third every deck, for the rest only those in half of the country.</summary>
+    public static Func<double, double, double?>? Deck(ulong seed, Recipe r)
+    {
+        if (seed < WithTracks || seed % 3 == 0) return null;
+        double Ground(double x, double z) => r.Ground?.At(x, z) ?? 0;
+        return (x, z) => seed % 3 == 2 && x > 10 ? null : Ground(0, 0) + 4 + 1.5 * Math.Sin(x / 40);
     }
 
     /// <summary>Things on and over the roads, dropped without looking: half on junctions, through each other, across everything.</summary>

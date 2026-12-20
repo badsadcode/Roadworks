@@ -146,12 +146,14 @@ internal sealed class MarkingMesher
     private readonly Plan _plan;
     private readonly Grid<int> _grid = new(8);
 
-    public MarkingMesher(Plan plan)
+    /// <param name="plan">The ground.</param>
+    /// <param name="everywhere">Whether things are laid on all of it, not only where vehicles drive.</param>
+    public MarkingMesher(Plan plan, bool everywhere = false)
     {
         _plan = plan;
         for (int t = 0; t < plan.Triangles.Count; t++)
         {
-            if (!plan.Owner[t].Driven) continue;
+            if (!everywhere && !plan.Owner[t].Driven) continue;
             var (a, b, c) = plan.Triangles[t];
             P2 p = plan.Vertices[a].ToP2(), q = plan.Vertices[b].ToP2(), r = plan.Vertices[c].ToP2();
             _grid.Add(new P2(Math.Min(p.X, Math.Min(q.X, r.X)), Math.Min(p.Z, Math.Min(q.Z, r.Z))), new P2(Math.Max(p.X, Math.Max(q.X, r.X)), Math.Max(p.Z, Math.Max(q.Z, r.Z))), t);
@@ -172,6 +174,28 @@ internal sealed class MarkingMesher
             for (int i = 0; i < n; i++) Stroke(part, m, at, start + i * (m.Dash + m.Gap), start + i * (m.Dash + m.Gap) + m.Dash);
         }
         return part.Triangles > 0 ? [part] : [];
+    }
+
+    /// <summary>The rails of tracks: two thin strips each.</summary>
+    public MeshPart? Rails(Tracks tracks, IReadOnlyDictionary<string, Track> recipe, string layer)
+    {
+        const double width = 0.07;
+        var part = new MeshPart("rail", layer);
+        foreach (var c in tracks.Chains)
+            foreach (int side in new[] { -1, 1 })
+            {
+                var path = new List<P2>();
+                foreach (double s in c.Stations(0, c.Length))
+                {
+                    var p = c.Beside(s, side * (recipe[c.SectionAt(s).Road.Id].Gauge + width) / 2);
+                    while (path.Count > 1 && path[^1].ToSegment(path[^2], p, out _) < 0.004) path.RemoveAt(path.Count - 1);
+                    path.Add(p);
+                }
+                var at = new List<double> { 0 };
+                for (int i = 1; i < path.Count; i++) at.Add(at[^1] + P2.Distance(path[i - 1], path[i]));
+                Stroke(part, new Marking(MarkingKind.Edge, "", width, 0, 0, path), at, 0, at[^1]);
+            }
+        return part.Triangles > 0 ? part : null;
     }
 
     private void Stroke(MeshPart part, Marking m, List<double> at, double from, double to)
@@ -206,13 +230,13 @@ internal sealed class MarkingMesher
         double covered = cut.Sum(s => P2.Area(s.Shape)), whole = P2.Area(quad);
         // on ground that is flat here, the piece stays whole
         var first = Plane(cut[0].T);
-        if (covered > whole * 0.999 && cut.All(s => { var (a, b, c) = _plan.Triangles[s.T]; return On(first, a) && On(first, b) && On(first, c); })) { Emit(part, quad, first); return; }
+        if (covered > whole * 0.999 && cut.All(s => { if (_plan.Owner[s.T].Raised != _plan.Owner[cut[0].T].Raised) return false; var (a, b, c) = _plan.Triangles[s.T]; return On(first, a) && On(first, b) && On(first, c); })) { Emit(part, quad, first); return; }
         foreach (var (t, shape) in cut) Emit(part, shape, Plane(t));
 
         bool On((double Y, double Dx, double Dz) f, int v)
         {
             var p = _plan.Vertices[v].ToP2();
-            return Math.Abs(f.Y + f.Dx * p.X + f.Dz * p.Z - _plan.Height[v]) < 5e-4;
+            return Math.Abs(f.Y + f.Dx * p.X + f.Dz * p.Z - _plan.Height[v] - (_plan.Owner[cut[0].T].Raised ? _plan.Lift[v] : 0)) < 5e-4;
         }
     }
 
@@ -220,7 +244,8 @@ internal sealed class MarkingMesher
     {
         var (a, b, c) = _plan.Triangles[t];
         P2 p = _plan.Vertices[a].ToP2(), u = _plan.Vertices[b].ToP2() - p, v = _plan.Vertices[c].ToP2() - p;
-        double hp = _plan.Height[a], hu = _plan.Height[b] - hp, hv = _plan.Height[c] - hp, d = P2.Cross(u, v);
+        double Up(int v) => _plan.Height[v] + (_plan.Owner[t].Raised ? _plan.Lift[v] : 0);
+        double hp = Up(a), hu = Up(b) - hp, hv = Up(c) - hp, d = P2.Cross(u, v);
         double dx = (hu * v.Z - hv * u.Z) / d, dz = (hv * u.X - hu * v.X) / d;
         return (hp - dx * p.X - dz * p.Z, dx, dz);
     }

@@ -1,19 +1,21 @@
 # Roadworks: roadmap
 
-The order was agreed with Tom (December 2026). Steps 1 to 5 are built in this repository; what remains is inside the games.
+The order was agreed with Tom (December 2026). Steps 1 to 6 are built in this repository; what remains is inside the games.
 
 | Step | |
 |---|---|
 | 1. Roads, bends, junctions, roundabouts, pavements | built |
 | 2. A small editor | built (`src/Roadworks.App`) |
 | 3. Squares, car parks, crossings, lowered kerbs | built |
-| 4. A real Warsaw neighbourhood | built here from the same map data, compared with MIST's "before" pictures. **Not yet in MIST itself** |
+| 4. A real Warsaw neighbourhood | built, and in MIST as a test in two parts of Warsaw |
 | 5. Bridges and tunnels | built |
+| 6. Tram tracks, shared decks, deck heights from the game | built (0.3); MIST's own session puts it into the game |
 | Then: all of Poland | **in Baltic Drive's map build**, not here: see below |
 
 ## Putting it into the games
 Their own sessions do this; nothing here touches them.
 - Give Roadworks the **uncut** lines from the `.osm.pbf`, not the map file's pieces (`tools/cut_map.py`, `roadworks osm --baltic`).
+- Pass the heights of the game's bridges as `deck`, if it knows them (D21).
 - Pass the game's terrain as the height function. It should be smooth along roads; Roadworks follows it to 3 cm.
 - Take the terrain away at `openings`, and let the skirt hide the rest of the seam.
 - Build in pieces of up to a few hundred roads, in the background or beforehand. Roads that leave a piece end in `open_end`
@@ -22,13 +24,16 @@ Their own sessions do this; nothing here touches them.
 
 ## Known to be missing or rough
 - **Two random networks still fail the checker**, both where a bridge or cutting begins right across another road's corner:
-  4000343 (a triangle 2.7 mm thin instead of 3; harmless) and 4001799 (a point a few millimetres off on one seam). No real
-  place has shown either.
+  4001799 and 10001645 (a point a few millimetres off on one seam). That is about one in five thousand made-up networks. No real
+  place has shown it.
 - **Crossings without a junction** (two ground roads that cross with no node) become one level junction with sharp corners.
 - **No turn lanes, arrows, stop or give-way lines**, no traffic islands at roundabout mouths.
-- **No tram tracks**, no separate foot and cycle paths from the map.
+- **Tram tracks**: not in tunnels; rails have no groove and no switch blades; they can be loaded and kept in the editor but not drawn there yet;
+  no platforms. Where a track on the map runs half on a kerb, a strip of kerb a few centimetres wide can be left over.
+- **Bridges one exactly above the other** (trams below, cars above) need `layer` and a deck height from the game, or both get the same height.
+- No separate foot and cycle paths from the map.
 - **Multipolygon areas** (squares or car parks with holes) are not read from the map.
-- **Textures**: coordinates are metres on the ground, so a texture does not turn with the road.
+- **Textures**: coordinates are metres on the ground, so a texture does not turn with the road (gravel track beds are the exception).
 - **No lane graph** for traffic yet (NoorRoads has one worth taking over).
 - Where a verge ends at a corner it is cut off square; where the road type changes inside a tight bend, the pavement's outer
   edge has a small jag.

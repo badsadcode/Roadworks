@@ -1,0 +1,166 @@
+{
+  "format": "roadworks-recipe",
+  "version": 1,
+  "name": "trams",
+  "seed": 0,
+  "types": [
+    {
+      "id": "wide_boulevard",
+      "name": "",
+      "surface": "asphalt",
+      "lane_width": 3.25,
+      "median": 8,
+      "median_kerb": 0.15,
+      "median_height": 0.15,
+      "median_surface": "grass",
+      "right": {
+        "lanes": 2,
+        "bike_lane": 0,
+        "shoulder": 0,
+        "shoulder_surface": "gravel",
+        "kerb": 0.15,
+        "kerb_height": 0.15,
+        "verge": 0,
+        "pavement": 3,
+        "pavement_surface": "paving",
+        "edge_line": false
+      },
+      "centre_line": "dashed",
+      "lane_lines": true
+    }
+  ],
+  "nodes": [
+    {
+      "id": "w",
+      "at": [-95, 0],
+      "kind": "open_end",
+      "corner_radius": 6
+    },
+    {
+      "id": "c",
+      "at": [0, 0],
+      "kind": "roundabout",
+      "corner_radius": 6,
+      "roundabout": {
+        "island_radius": 14,
+        "ring_width": 8,
+        "flare_radius": 12,
+        "outer_radius": 22
+      }
+    },
+    {
+      "id": "e",
+      "at": [95, 0],
+      "kind": "open_end",
+      "corner_radius": 6
+    },
+    {
+      "id": "s",
+      "at": [0, 70],
+      "kind": "open_end",
+      "corner_radius": 6
+    },
+    {
+      "id": "n",
+      "at": [0, -60],
+      "kind": "open_end",
+      "corner_radius": 6
+    }
+  ],
+  "roads": [
+    {
+      "id": "w_c",
+      "from": "w",
+      "to": "c",
+      "type": "wide_boulevard",
+      "via": [],
+      "curve": "straight",
+      "bend_radius": 15,
+      "structure": "ground",
+      "driveway": false
+    },
+    {
+      "id": "c_e",
+      "from": "c",
+      "to": "e",
+      "type": "wide_boulevard",
+      "via": [],
+      "curve": "straight",
+      "bend_radius": 15,
+      "structure": "ground",
+      "driveway": false
+    },
+    {
+      "id": "c_s",
+      "from": "c",
+      "to": "s",
+      "type": "urban_street",
+      "via": [],
+      "curve": "straight",
+      "bend_radius": 15,
+      "structure": "ground",
+      "driveway": false
+    },
+    {
+      "id": "n_c",
+      "from": "n",
+      "to": "c",
+      "type": "urban_street",
+      "via": [],
+      "curve": "straight",
+      "bend_radius": 15,
+      "structure": "ground",
+      "driveway": false
+    }
+  ],
+  "tracks": [
+    {
+      "id": "east",
+      "points": [[-95, 1.5],[95, 1.5]
+      ],
+      "gauge": 1.435,
+      "width": 3,
+      "structure": "ground"
+    },
+    {
+      "id": "east_branch",
+      "points": [[-40, 1.5],[-10, 1.5],[22, 17.5],[38.5, 36],[42.5, 70]
+      ],
+      "gauge": 1.435,
+      "width": 3,
+      "structure": "ground"
+    },
+    {
+      "id": "west",
+      "points": [[-95, -1.5],[95, -1.5]
+      ],
+      "gauge": 1.435,
+      "width": 3,
+      "structure": "ground"
+    },
+    {
+      "id": "west_branch",
+      "points": [[-40, -1.5],[-10, -1.5],[22, 14.5],[41.5, 36],[45.5, 70]
+      ],
+      "gauge": 1.435,
+      "width": 3,
+      "structure": "ground"
+    }
+  ],
+  "areas": [
+    {
+      "id": "square",
+      "kind": "square",
+      "outline": [[26, 16],[80, 16],[80, 60],[26, 60]
+      ],
+      "height": 0.15,
+      "kerb": 0.15,
+      "join": 1.5,
+      "over_roads": false,
+      "open_to_road": false,
+      "bays": false
+    }
+  ],
+  "crossings": [],
+  "kerb_drops": []
+}

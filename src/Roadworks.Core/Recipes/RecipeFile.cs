@@ -114,6 +114,16 @@ public static class RecipeCheck
             if (uses > 1 && n.Kind == NodeKind.OpenEnd) remarks.Add($"Node \"{n.Id}\" is an open end but {uses} roads meet there; it is treated as a junction.");
         }
         ids.Clear();
+        foreach (var t in r.Tracks)
+        {
+            if (t.Id.Length == 0 || !ids.Add(t.Id)) throw Bad($"Track id \"{t.Id}\" is empty or used twice.");
+            if (t.Points.Count < 2 || t.Points.Any(p => !Near(p))) throw Bad($"Track \"{t.Id}\" needs at least two points within 100 km.");
+            if (t.Points.Zip(t.Points.Skip(1), P2.Distance).Sum() < 0.5) throw Bad($"Track \"{t.Id}\" is shorter than half a metre.");
+            if (!Between(t.Gauge, 0.5, 2) || !Between(t.Width, t.Gauge + 0.3, 8)) throw Bad($"Track \"{t.Id}\": gauge 0.5 to 2 m, width at least 0.3 m more than that and 8 m at most.");
+            if (t.Structure == Structure.Tunnel) throw Bad($"Track \"{t.Id}\": tracks cannot go through tunnels yet.");
+            if (t.Rise is { } up && !Between(up, 0, 200)) throw Bad($"Track \"{t.Id}\": rise must be 0 to 200 m.");
+        }
+        ids.Clear();
         foreach (var a in r.Areas)
         {
             if (a.Id.Length == 0 || !ids.Add(a.Id)) throw Bad($"Area id \"{a.Id}\" is empty or used twice.");

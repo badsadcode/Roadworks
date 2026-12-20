@@ -25,6 +25,8 @@ public sealed class Recipe
     public List<RoadType> Types { get; set; } = [];
     public List<Node> Nodes { get; set; } = [];
     public List<Road> Roads { get; set; } = [];
+    /// <summary>Tram tracks, one line per track.</summary>
+    public List<Track> Tracks { get; set; } = [];
     /// <summary>Squares, car parks and lawns.</summary>
     public List<Area> Areas { get; set; } = [];
     public List<Crossing> Crossings { get; set; } = [];
@@ -154,7 +156,34 @@ public sealed class Road
     public bool Driveway { get; set; }
     /// <summary>How far a bridge rises above (or a tunnel goes below) the straight line between its ends, metres. Left out: 6.5.</summary>
     public double? Rise { get; set; }
+    /// <summary>Which level a bridge is on, where bridges run one above the other. Only bridges of one level share a deck. Left out: 1.</summary>
+    public int? Layer { get; set; }
 }
+
+/// <summary>
+/// One tram track, drawn along its middle. On a carriageway only its rails show; everywhere else it has a bed of its own,
+/// which wins from kerbs, pavements, islands and lawns (D19). Tracks whose ends lie on one point go on into each other.
+/// </summary>
+public sealed class Track
+{
+    public string Id { get; set; } = "";
+    /// <summary>The line, [x, z], at least two points. Bends are rounded.</summary>
+    public List<P2> Points { get; set; } = [];
+    /// <summary>Distance between the rails' inner edges, metres.</summary>
+    public double Gauge { get; set; } = 1.435;
+    /// <summary>Width of the bed.</summary>
+    public double Width { get; set; } = 3;
+    /// <summary>What the bed is made of. Left out: gravel, and paving where the track crosses a square.</summary>
+    public TrackBed? Bed { get; set; }
+    /// <summary>On the ground or on a bridge. Where it runs beside a road's bridge, both share one deck.</summary>
+    public Structure Structure { get; set; }
+    /// <summary>As for roads.</summary>
+    public double? Rise { get; set; }
+    /// <summary>As for roads.</summary>
+    public int? Layer { get; set; }
+}
+
+public enum TrackBed { Gravel, Paving, Grass }
 
 /// <summary>A made-up ground: a height, a slope and waves.</summary>
 public sealed class GroundShape

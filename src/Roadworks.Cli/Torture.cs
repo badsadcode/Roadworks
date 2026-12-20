@@ -15,12 +15,13 @@ public static class Torture
         if (recipe.Roads.Count == 0) return null;
         try
         {
-            var result = Roadbuilder.Build(recipe);
+            var deck = RandomNetworks.Deck(seed, recipe);
+            var result = Roadbuilder.Build(recipe, deck: deck);
             var bad = ResultCheck.Check(result);
             if (result.Triangles == 0) bad.Add("Nothing was built.");
             bad.AddRange(SenseCheck.Check(recipe, result));
-            if (ResultCheck.Fingerprint(result) != ResultCheck.Fingerprint(Roadbuilder.Build(RecipeFile.Parse(RecipeFile.Write(recipe))))) bad.Add("The same recipe gave two different results.");
-            bad.AddRange(ResultCheck.Check(Roadbuilder.Build(recipe, BuildOptions.Distant)).Select(b => "Distant version: " + b));
+            if (ResultCheck.Fingerprint(result) != ResultCheck.Fingerprint(Roadbuilder.Build(RecipeFile.Parse(RecipeFile.Write(recipe)), deck: deck))) bad.Add("The same recipe gave two different results.");
+            bad.AddRange(ResultCheck.Check(Roadbuilder.Build(recipe, BuildOptions.Distant, deck: deck)).Select(b => "Distant version: " + b));
             return bad.Count == 0 ? null : string.Join("; ", bad.Take(4)) + (bad.Count > 4 ? $" and {bad.Count - 4} more" : "");
         }
         catch (Exception e) { return $"{e.GetType().Name}: {e.Message} {e.StackTrace?.Split('\n')[0].Trim()}"; }
@@ -53,7 +54,7 @@ public static class Torture
         File.WriteAllText(Path.Combine(folder, $"seed_{seed}.recipe.json"), RecipeFile.Write(recipe));
         try
         {
-            var r = Roadbuilder.Build(recipe);
+            var r = Roadbuilder.Build(recipe, deck: RandomNetworks.Deck(seed, recipe));
             var v = TopView.Frame(r);
             File.WriteAllBytes(Path.Combine(folder, $"seed_{seed}.png"), TopView.Draw(r, v.X, v.Z, v.Width, v.Height, Math.Max(v.Width, v.Height) / 1400).ToPng());
         }

@@ -95,7 +95,7 @@ public static class GlbWriter
             var positions = new List<Vector3>();
             var index = new List<int>();
             var seen = new Dictionary<Vector3, int>();
-            foreach (var part in parts.Where(p => !p.Material.StartsWith("marking")))
+            foreach (var part in parts.Where(p => !p.Laid))
                 foreach (int i in part.Indices)
                 {
                     var p = part.Positions[i];

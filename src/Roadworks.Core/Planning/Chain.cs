@@ -60,6 +60,10 @@ internal sealed class Chain
 
     /// <summary>At a cut the sideways direction of the whole road counts, so that both sides of the cut end on the same line.</summary>
     private P2? _acrossStart, _acrossEnd;
+    private readonly Dictionary<double, P2> _slanted = [];
+
+    /// <summary>Gives a place where the chain will be cut another sideways direction, so that several chains can be cut along one line.</summary>
+    public void Slant(double s, P2 across) => _slanted[s] = across;
 
     /// <summary>The part between two distances, as a chain of its own that still knows the road it came from.</summary>
     public Chain Slice(int index, double from, double to, Node start, Node end)
@@ -83,6 +87,7 @@ internal sealed class Chain
     {
         if (s <= 1e-6 && _acrossStart is { } a) return a;
         if (s >= Length - 1e-6 && _acrossEnd is { } b) return b;
+        if (_slanted.Count > 0 && _slanted.TryGetValue(s, out var slanted)) return slanted;
         int i = Segment(s);
         if (s <= At[i] + 1e-6 && i > 0) return Mitre(Direction(i - 1), Direction(i));
         if (s >= At[i + 1] - 1e-6 && i + 2 < Points.Count) return Mitre(Direction(i), Direction(i + 1));

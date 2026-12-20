@@ -22,10 +22,12 @@ internal sealed class SurfaceMesher
     private readonly bool[] _used;
     private readonly List<Structures.Cut> _cuts;
     private readonly Dictionary<string, MeshPart> _parts = [];
-    private readonly Dictionary<(string, int, Level, Vector3), int> _made = [];
+    private readonly Tracks _tracks;
+    private readonly Dictionary<(string, int, Level, Vector3, int), int> _made = [];
 
-    public SurfaceMesher(Plan plan, BuildOptions options, LayerKind kind, string layer, List<Structures.Cut> cuts, Func<double, double, double> ground)
+    public SurfaceMesher(Plan plan, BuildOptions options, LayerKind kind, string layer, List<Structures.Cut> cuts, Func<double, double, double> ground, Tracks tracks)
     {
+        _tracks = tracks;
         (_plan, _options, _kind, _layer, _cuts) = (plan, options, kind, layer, cuts);
         int n = plan.Vertices.Count;
         _height = new float[n * Levels];
@@ -62,13 +64,13 @@ internal sealed class SurfaceMesher
 
     private MeshPart Part(string material) => _parts.TryGetValue(material, out var p) ? p : _parts[material] = new MeshPart(material, _layer);
 
-    private int Vertex(string material, int v, Level level, Vector3 normal, Vector2 uv, bool share)
+    private int Vertex(string material, int v, Level level, Vector3 normal, Vector2 uv, bool share, int track = -1)
     {
-        if (share && _made.TryGetValue((material, v, level, normal), out int i)) return i;
+        if (share && _made.TryGetValue((material, v, level, normal, track), out int i)) return i;
         var part = Part(material);
         i = part.Positions.Count;
         part.Positions.Add(Point(v, level)); part.Normals.Add(normal); part.Uv.Add(uv);
-        if (share) _made[(material, v, level, normal)] = i;
+        if (share) _made[(material, v, level, normal, track)] = i;
         return i;
     }
 
@@ -98,10 +100,14 @@ internal sealed class SurfaceMesher
             var (a, b, c) = _plan.Triangles[t];
             var level = levelOf(t);
             string name = material(t);
+            // a gravel bed is seen from its track, so that sleepers can lie across it
+            P2 middle = (_plan.Vertices[a].ToP2() + _plan.Vertices[b].ToP2() + _plan.Vertices[c].ToP2()) * (1 / 3.0);
+            var track = !down && _plan.Owner[t] is { Kind: Kind.Track, Surface: Recipes.Surface.Gravel } g ? _tracks.Of(g.Track, middle) : null;
             int Make(int v)
             {
                 var p = _plan.Vertices[v].ToP2();
-                return Vertex(name, v, level, Vector3.Normalize(normals[v * Levels + (int)level]), new Vector2((float)p.X, (float)p.Z), true);
+                var uv = track is { } k ? _tracks.Along(k.Chain, k.At, P2.Distance(p, middle) * 1.5 + 5, p) : new Vector2((float)p.X, (float)p.Z);
+                return Vertex(name, v, level, Vector3.Normalize(normals[v * Levels + (int)level]), uv, true, track?.Chain ?? -1);
             }
             int i = Make(a), j = Make(b), k = Make(c);
             Part(name).Indices.AddRange(down ? [i, j, k] : [i, k, j]); // the plan turns right seen from above; upward faces turn left
@@ -199,10 +205,15 @@ internal static class Piers
 {
     private const double Apart = 24, Lowest = 2.5;
 
-    public static MeshPart? Build(Layer bridge, List<Chain> below, Func<double, double, double> ground)
+    /// <param name="bridge">The bridge.</param>
+    /// <param name="others">Every road and track that a pier must not stand on.</param>
+    /// <param name="ground">Height of the ground.</param>
+    public static MeshPart? Build(Layer bridge, List<Chain> others, Func<double, double, double> ground)
     {
         var part = new MeshPart("bridge_concrete", bridge.Name);
-        foreach (var c in bridge.Chains)
+        // a track beside a road stands on the road's piers
+        bool Carried(Chain t) => bridge.Pairs.Any(p => (p.A == t && bridge.Chains.Contains(p.B)) || (p.B == t && bridge.Chains.Contains(p.A)));
+        foreach (var c in bridge.Chains.Concat(bridge.Tracks.Chains.Where(t => !Carried(t))))
         {
             int n = (int)Math.Floor(c.Length / Apart);
             for (int i = 1; i <= n; i++)
@@ -215,7 +226,7 @@ internal static class Piers
                     if (s < 3 || s > c.Length - 3) continue;
                     P2 p = c.PointAt(s);
                     double wide = Math.Max(1, c.Half(s) * 0.7), thick = 0.6;
-                    if (below.Any(o => Enumerable.Range(0, o.Points.Count - 1).Any(k => p.ToSegment(o.Points[k], o.Points[k + 1], out _) < o.Half(o.At[k]) + wide + 0.8))) continue;
+                    if (others.Any(o => Enumerable.Range(0, o.Points.Count - 1).Any(k => p.ToSegment(o.Points[k], o.Points[k + 1], out _) < o.Half(o.At[k]) + wide + 0.8))) continue;
                     double top = bridge.Height(p.X, p.Z) - Structures.Deck;
                     P2 d = c.DirectionAt(s), r = d.Right;
                     P2[] foot = [p + d * thick + r * wide, p - d * thick + r * wide, p - d * thick - r * wide, p + d * thick - r * wide];

@@ -15,7 +15,7 @@ NODE_TAGS = {"highway", "crossing", "kerb", "traffic_calming", "crossing:marking
 
 
 def wanted(t):
-    return "highway" in t or t.get("amenity") == "parking" or t.get("place") == "square" or t.get("area:highway") is not None
+    return "highway" in t or t.get("amenity") == "parking" or t.get("place") == "square" or t.get("area:highway") is not None or t.get("railway") == "tram"
 
 
 class Cut(osmium.SimpleHandler):

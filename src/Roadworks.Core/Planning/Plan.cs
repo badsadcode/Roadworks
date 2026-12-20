@@ -8,10 +8,16 @@ public enum Kind
     Outside, Carriageway, BikeLane, Shoulder, Kerb, Verge, Pavement, Median, Island, Square, CarPark, Green,
     /// <summary>The low wall along the edge of a bridge.</summary>
     Parapet,
+    /// <summary>The bed of a tram track, level with the road.</summary>
+    Track,
 }
 
 /// <summary>What a spot on the ground is. Every triangle of a plan has exactly one.</summary>
-public readonly record struct Ground(Kind Kind, Surface Surface)
+/// <param name="Track">
+/// Only for beds: a number that keeps tracks which touch apart, so that every bit of bed belongs to one track. Tracks far
+/// from each other can have the same one.
+/// </param>
+public readonly record struct Ground(Kind Kind, Surface Surface, int Track = 0)
 {
     /// <summary>Whether it stands a kerb's height above the road.</summary>
     public bool Raised => Kind is Kind.Kerb or Kind.Verge or Kind.Pavement or Kind.Median or Kind.Island or Kind.Square or Kind.Green;

@@ -1,0 +1,4227 @@
+{
+  "format": "roadworks-recipe",
+  "version": 1,
+  "name": "rondo_waszyngtona",
+  "seed": 0,
+  "license": "ODbL-1.0",
+  "attribution": "© OpenStreetMap contributors",
+  "place": {
+    "projection": "+proj=lcc +lat_1=53 +lat_2=67 +lat_0=58 +lon_0=20 +ellps=WGS84 +units=m",
+    "east": 71960,
+    "north": -638669
+  },
+  "types": [
+    {
+      "id": "secondary_4_oneway",
+      "name": "secondary",
+      "surface": "asphalt",
+      "lane_width": 3.25,
+      "median": 0,
+      "median_kerb": 0.15,
+      "median_height": 0.15,
+      "median_surface": "grass",
+      "right": {
+        "lanes": 4,
+        "bike_lane": 0,
+        "shoulder": 0,
+        "shoulder_surface": "gravel",
+        "kerb": 0.15,
+        "kerb_height": 0.12,
+        "verge": 0,
+        "pavement": 3,
+        "pavement_surface": "paving",
+        "edge_line": false
+      },
+      "left": {
+        "lanes": 0,
+        "bike_lane": 0,
+        "shoulder": 0,
+        "shoulder_surface": "gravel",
+        "kerb": 0.15,
+        "kerb_height": 0.12,
+        "verge": 0,
+        "pavement": 0,
+        "pavement_surface": "paving",
+        "edge_line": false
+      },
+      "centre_line": "double",
+      "lane_lines": true
+    },
+    {
+      "id": "secondary_4",
+      "name": "secondary",
+      "surface": "asphalt",
+      "lane_width": 3.25,
+      "median": 0,
+      "median_kerb": 0.15,
+      "median_height": 0.15,
+      "median_surface": "grass",
+      "right": {
+        "lanes": 2,
+        "bike_lane": 0,
+        "shoulder": 0,
+        "shoulder_surface": "gravel",
+        "kerb": 0.15,
+        "kerb_height": 0.12,
+        "verge": 0,
+        "pavement": 0,
+        "pavement_surface": "paving",
+        "edge_line": false
+      },
+      "left": {
+        "lanes": 2,
+        "bike_lane": 0,
+        "shoulder": 0,
+        "shoulder_surface": "gravel",
+        "kerb": 0.15,
+        "kerb_height": 0.12,
+        "verge": 0,
+        "pavement": 3,
+        "pavement_surface": "paving",
+        "edge_line": false
+      },
+      "centre_line": "double",
+      "lane_lines": true
+    },
+    {
+      "id": "tertiary_2_oneway",
+      "name": "tertiary",
+      "surface": "asphalt",
+      "lane_width": 3.1,
+      "median": 0,
+      "median_kerb": 0.15,
+      "median_height": 0.15,
+      "median_surface": "grass",
+      "right": {
+        "lanes": 2,
+        "bike_lane": 0,
+        "shoulder": 0,
+        "shoulder_surface": "gravel",
+        "kerb": 0.15,
+        "kerb_height": 0.12,
+        "verge": 0,
+        "pavement": 3,
+        "pavement_surface": "paving",
+        "edge_line": false
+      },
+      "left": {
+        "lanes": 0,
+        "bike_lane": 0,
+        "shoulder": 0,
+        "shoulder_surface": "gravel",
+        "kerb": 0.15,
+        "kerb_height": 0.12,
+        "verge": 0,
+        "pavement": 0,
+        "pavement_surface": "paving",
+        "edge_line": false
+      },
+      "centre_line": "dashed",
+      "lane_lines": true
+    },
+    {
+      "id": "tertiary_4",
+      "name": "tertiary",
+      "surface": "asphalt",
+      "lane_width": 3.06,
+      "median": 0,
+      "median_kerb": 0.15,
+      "median_height": 0.15,
+      "median_surface": "grass",
+      "right": {
+        "lanes": 2,
+        "bike_lane": 0,
+        "shoulder": 0,
+        "shoulder_surface": "gravel",
+        "kerb": 0.15,
+        "kerb_height": 0.12,
+        "verge": 0,
+        "pavement": 3,
+        "pavement_surface": "paving",
+        "edge_line": false
+      },
+      "left": {
+        "lanes": 2,
+        "bike_lane": 0,
+        "shoulder": 0,
+        "shoulder_surface": "gravel",
+        "kerb": 0.15,
+        "kerb_height": 0.12,
+        "verge": 0,
+        "pavement": 3,
+        "pavement_surface": "paving",
+        "edge_line": false
+      },
+      "centre_line": "none",
+      "lane_lines": false
+    },
+    {
+      "id": "residential_1_oneway",
+      "name": "residential",
+      "surface": "asphalt",
+      "lane_width": 5.1,
+      "median": 0,
+      "median_kerb": 0.15,
+      "median_height": 0.15,
+      "median_surface": "grass",
+      "right": {
+        "lanes": 1,
+        "bike_lane": 0,
+        "shoulder": 0,
+        "shoulder_surface": "gravel",
+        "kerb": 0.15,
+        "kerb_height": 0.12,
+        "verge": 0,
+        "pavement": 2,
+        "pavement_surface": "paving",
+        "edge_line": false
+      },
+      "left": {
+        "lanes": 0,
+        "bike_lane": 0,
+        "shoulder": 0,
+        "shoulder_surface": "gravel",
+        "kerb": 0.15,
+        "kerb_height": 0.12,
+        "verge": 0,
+        "pavement": 0,
+        "pavement_surface": "paving",
+        "edge_line": false
+      },
+      "centre_line": "none",
+      "lane_lines": true
+    },
+    {
+      "id": "residential_1_oneway_v2",
+      "name": "residential",
+      "surface": "asphalt",
+      "lane_width": 5.6,
+      "median": 0,
+      "median_kerb": 0.15,
+      "median_height": 0.15,
+      "median_surface": "grass",
+      "right": {
+        "lanes": 1,
+        "bike_lane": 0,
+        "shoulder": 0,
+        "shoulder_surface": "gravel",
+        "kerb": 0.15,
+        "kerb_height": 0.12,
+        "verge": 0,
+        "pavement": 2,
+        "pavement_surface": "paving",
+        "edge_line": false
+      },
+      "left": {
+        "lanes": 0,
+        "bike_lane": 0,
+        "shoulder": 0,
+        "shoulder_surface": "gravel",
+        "kerb": 0.15,
+        "kerb_height": 0.12,
+        "verge": 0,
+        "pavement": 2,
+        "pavement_surface": "paving",
+        "edge_line": false
+      },
+      "centre_line": "none",
+      "lane_lines": true
+    },
+    {
+      "id": "residential_1_oneway_v3",
+      "name": "residential",
+      "surface": "asphalt",
+      "lane_width": 4,
+      "median": 0,
+      "median_kerb": 0.15,
+      "median_height": 0.15,
+      "median_surface": "grass",
+      "right": {
+        "lanes": 1,
+        "bike_lane": 0,
+        "shoulder": 0,
+        "shoulder_surface": "gravel",
+        "kerb": 0.15,
+        "kerb_height": 0.12,
+        "verge": 0,
+        "pavement": 2,
+        "pavement_surface": "paving",
+        "edge_line": false
+      },
+      "left": {
+        "lanes": 0,
+        "bike_lane": 0,
+        "shoulder": 0,
+        "shoulder_surface": "gravel",
+        "kerb": 0.15,
+        "kerb_height": 0.12,
+        "verge": 0,
+        "pavement": 2,
+        "pavement_surface": "paving",
+        "edge_line": false
+      },
+      "centre_line": "none",
+      "lane_lines": true
+    },
+    {
+      "id": "service_1_oneway",
+      "name": "service",
+      "surface": "asphalt",
+      "lane_width": 3.5,
+      "median": 0,
+      "median_kerb": 0.15,
+      "median_height": 0.15,
+      "median_surface": "grass",
+      "right": {
+        "lanes": 1,
+        "bike_lane": 0,
+        "shoulder": 0,
+        "shoulder_surface": "gravel",
+        "kerb": 0.15,
+        "kerb_height": 0.08,
+        "verge": 0,
+        "pavement": 0,
+        "pavement_surface": "paving",
+        "edge_line": false
+      },
+      "left": {
+        "lanes": 0,
+        "bike_lane": 0,
+        "shoulder": 0,
+        "shoulder_surface": "gravel",
+        "kerb": 0.15,
+        "kerb_height": 0.08,
+        "verge": 0,
+        "pavement": 0,
+        "pavement_surface": "paving",
+        "edge_line": false
+      },
+      "centre_line": "none",
+      "lane_lines": true
+    },
+    {
+      "id": "service_2_oneway",
+      "name": "service",
+      "surface": "paving",
+      "lane_width": 3,
+      "median": 0,
+      "median_kerb": 0.15,
+      "median_height": 0.15,
+      "median_surface": "grass",
+      "right": {
+        "lanes": 2,
+        "bike_lane": 0,
+        "shoulder": 0,
+        "shoulder_surface": "gravel",
+        "kerb": 0.15,
+        "kerb_height": 0.08,
+        "verge": 0,
+        "pavement": 0,
+        "pavement_surface": "paving",
+        "edge_line": false
+      },
+      "left": {
+        "lanes": 0,
+        "bike_lane": 0,
+        "shoulder": 0,
+        "shoulder_surface": "gravel",
+        "kerb": 0.15,
+        "kerb_height": 0.08,
+        "verge": 0,
+        "pavement": 0,
+        "pavement_surface": "paving",
+        "edge_line": false
+      },
+      "centre_line": "none",
+      "lane_lines": true
+    },
+    {
+      "id": "residential_2",
+      "name": "residential",
+      "surface": "asphalt",
+      "lane_width": 2.75,
+      "median": 0,
+      "median_kerb": 0.15,
+      "median_height": 0.15,
+      "median_surface": "grass",
+      "right": {
+        "lanes": 1,
+        "bike_lane": 0,
+        "shoulder": 0,
+        "shoulder_surface": "gravel",
+        "kerb": 0.15,
+        "kerb_height": 0.12,
+        "verge": 0,
+        "pavement": 2,
+        "pavement_surface": "paving",
+        "edge_line": false
+      },
+      "left": {
+        "lanes": 1,
+        "bike_lane": 0,
+        "shoulder": 0,
+        "shoulder_surface": "gravel",
+        "kerb": 0.15,
+        "kerb_height": 0.12,
+        "verge": 0,
+        "pavement": 2,
+        "pavement_surface": "paving",
+        "edge_line": false
+      },
+      "centre_line": "none",
+      "lane_lines": true
+    },
+    {
+      "id": "tertiary_2",
+      "name": "tertiary",
+      "surface": "asphalt",
+      "lane_width": 3.1,
+      "median": 0,
+      "median_kerb": 0.15,
+      "median_height": 0.15,
+      "median_surface": "grass",
+      "right": {
+        "lanes": 1,
+        "bike_lane": 0,
+        "shoulder": 0,
+        "shoulder_surface": "gravel",
+        "kerb": 0.15,
+        "kerb_height": 0.12,
+        "verge": 0,
+        "pavement": 3,
+        "pavement_surface": "paving",
+        "edge_line": false
+      },
+      "left": {
+        "lanes": 1,
+        "bike_lane": 0,
+        "shoulder": 0,
+        "shoulder_surface": "gravel",
+        "kerb": 0.15,
+        "kerb_height": 0.12,
+        "verge": 0,
+        "pavement": 3,
+        "pavement_surface": "paving",
+        "edge_line": false
+      },
+      "centre_line": "dashed",
+      "lane_lines": true
+    },
+    {
+      "id": "residential_1_oneway_v4",
+      "name": "residential",
+      "surface": "asphalt",
+      "lane_width": 4,
+      "median": 0,
+      "median_kerb": 0.15,
+      "median_height": 0.15,
+      "median_surface": "grass",
+      "right": {
+        "lanes": 1,
+        "bike_lane": 0,
+        "shoulder": 0,
+        "shoulder_surface": "gravel",
+        "kerb": 0.15,
+        "kerb_height": 0.12,
+        "verge": 0,
+        "pavement": 2,
+        "pavement_surface": "paving",
+        "edge_line": false
+      },
+      "left": {
+        "lanes": 0,
+        "bike_lane": 0,
+        "shoulder": 0,
+        "shoulder_surface": "gravel",
+        "kerb": 0.15,
+        "kerb_height": 0.12,
+        "verge": 0,
+        "pavement": 0,
+        "pavement_surface": "paving",
+        "edge_line": false
+      },
+      "centre_line": "none",
+      "lane_lines": true
+    },
+    {
+      "id": "residential_1_oneway_v5",
+      "name": "residential",
+      "surface": "asphalt",
+      "lane_width": 5.3,
+      "median": 0,
+      "median_kerb": 0.15,
+      "median_height": 0.15,
+      "median_surface": "grass",
+      "right": {
+        "lanes": 1,
+        "bike_lane": 0,
+        "shoulder": 0,
+        "shoulder_surface": "gravel",
+        "kerb": 0.15,
+        "kerb_height": 0.12,
+        "verge": 0,
+        "pavement": 2,
+        "pavement_surface": "paving",
+        "edge_line": false
+      },
+      "left": {
+        "lanes": 0,
+        "bike_lane": 0,
+        "shoulder": 0,
+        "shoulder_surface": "gravel",
+        "kerb": 0.15,
+        "kerb_height": 0.12,
+        "verge": 0,
+        "pavement": 0,
+        "pavement_surface": "paving",
+        "edge_line": false
+      },
+      "centre_line": "none",
+      "lane_lines": true
+    },
+    {
+      "id": "residential_2_v2",
+      "name": "residential",
+      "surface": "asphalt",
+      "lane_width": 2.9,
+      "median": 0,
+      "median_kerb": 0.15,
+      "median_height": 0.15,
+      "median_surface": "grass",
+      "right": {
+        "lanes": 1,
+        "bike_lane": 0,
+        "shoulder": 0,
+        "shoulder_surface": "gravel",
+        "kerb": 0.15,
+        "kerb_height": 0.12,
+        "verge": 0,
+        "pavement": 2,
+        "pavement_surface": "paving",
+        "edge_line": false
+      },
+      "left": {
+        "lanes": 1,
+        "bike_lane": 0,
+        "shoulder": 0,
+        "shoulder_surface": "gravel",
+        "kerb": 0.15,
+        "kerb_height": 0.12,
+        "verge": 0,
+        "pavement": 2,
+        "pavement_surface": "paving",
+        "edge_line": false
+      },
+      "centre_line": "none",
+      "lane_lines": true
+    },
+    {
+      "id": "secondary_2_oneway",
+      "name": "secondary",
+      "surface": "asphalt",
+      "lane_width": 3.25,
+      "median": 0,
+      "median_kerb": 0.15,
+      "median_height": 0.15,
+      "median_surface": "grass",
+      "right": {
+        "lanes": 2,
+        "bike_lane": 0,
+        "shoulder": 0,
+        "shoulder_surface": "gravel",
+        "kerb": 0.15,
+        "kerb_height": 0.12,
+        "verge": 0,
+        "pavement": 3,
+        "pavement_surface": "paving",
+        "edge_line": false
+      },
+      "left": {
+        "lanes": 0,
+        "bike_lane": 0,
+        "shoulder": 0,
+        "shoulder_surface": "gravel",
+        "kerb": 0.15,
+        "kerb_height": 0.12,
+        "verge": 0,
+        "pavement": 0,
+        "pavement_surface": "paving",
+        "edge_line": false
+      },
+      "centre_line": "dashed",
+      "lane_lines": true
+    },
+    {
+      "id": "tertiary_3_oneway",
+      "name": "tertiary",
+      "surface": "asphalt",
+      "lane_width": 3.1,
+      "median": 0,
+      "median_kerb": 0.15,
+      "median_height": 0.15,
+      "median_surface": "grass",
+      "right": {
+        "lanes": 3,
+        "bike_lane": 0,
+        "shoulder": 0,
+        "shoulder_surface": "gravel",
+        "kerb": 0.15,
+        "kerb_height": 0.12,
+        "verge": 0,
+        "pavement": 3,
+        "pavement_surface": "paving",
+        "edge_line": false
+      },
+      "left": {
+        "lanes": 0,
+        "bike_lane": 0,
+        "shoulder": 0,
+        "shoulder_surface": "gravel",
+        "kerb": 0.15,
+        "kerb_height": 0.12,
+        "verge": 0,
+        "pavement": 0,
+        "pavement_surface": "paving",
+        "edge_line": false
+      },
+      "centre_line": "double",
+      "lane_lines": true
+    },
+    {
+      "id": "secondary_3_oneway",
+      "name": "secondary",
+      "surface": "asphalt",
+      "lane_width": 3.25,
+      "median": 0,
+      "median_kerb": 0.15,
+      "median_height": 0.15,
+      "median_surface": "grass",
+      "right": {
+        "lanes": 3,
+        "bike_lane": 0,
+        "shoulder": 0,
+        "shoulder_surface": "gravel",
+        "kerb": 0.15,
+        "kerb_height": 0.12,
+        "verge": 0,
+        "pavement": 3,
+        "pavement_surface": "paving",
+        "edge_line": false
+      },
+      "left": {
+        "lanes": 0,
+        "bike_lane": 0,
+        "shoulder": 0,
+        "shoulder_surface": "gravel",
+        "kerb": 0.15,
+        "kerb_height": 0.12,
+        "verge": 0,
+        "pavement": 0,
+        "pavement_surface": "paving",
+        "edge_line": false
+      },
+      "centre_line": "double",
+      "lane_lines": true
+    },
+    {
+      "id": "pedestrian_1",
+      "name": "pedestrian",
+      "surface": "gravel",
+      "lane_width": 5,
+      "median": 0,
+      "median_kerb": 0.15,
+      "median_height": 0.15,
+      "median_surface": "grass",
+      "right": {
+        "lanes": 1,
+        "bike_lane": 0,
+        "shoulder": 0.6,
+        "shoulder_surface": "grass",
+        "kerb": 0,
+        "kerb_height": 0.15,
+        "verge": 0,
+        "pavement": 0,
+        "pavement_surface": "paving",
+        "edge_line": false
+      },
+      "left": {
+        "lanes": 0,
+        "bike_lane": 0,
+        "shoulder": 0.6,
+        "shoulder_surface": "grass",
+        "kerb": 0,
+        "kerb_height": 0.15,
+        "verge": 0,
+        "pavement": 0,
+        "pavement_surface": "paving",
+        "edge_line": false
+      },
+      "centre_line": "none",
+      "lane_lines": true
+    },
+    {
+      "id": "service_1",
+      "name": "service",
+      "surface": "asphalt",
+      "lane_width": 3,
+      "median": 0,
+      "median_kerb": 0.15,
+      "median_height": 0.15,
+      "median_surface": "grass",
+      "right": {
+        "lanes": 1,
+        "bike_lane": 0,
+        "shoulder": 0,
+        "shoulder_surface": "gravel",
+        "kerb": 0.15,
+        "kerb_height": 0.08,
+        "verge": 0,
+        "pavement": 0,
+        "pavement_surface": "paving",
+        "edge_line": false
+      },
+      "left": {
+        "lanes": 0,
+        "bike_lane": 0,
+        "shoulder": 0,
+        "shoulder_surface": "gravel",
+        "kerb": 0.15,
+        "kerb_height": 0.08,
+        "verge": 0,
+        "pavement": 0,
+        "pavement_surface": "paving",
+        "edge_line": false
+      },
+      "centre_line": "none",
+      "lane_lines": true
+    },
+    {
+      "id": "service_1_v2",
+      "name": "service",
+      "surface": "concrete",
+      "lane_width": 3,
+      "median": 0,
+      "median_kerb": 0.15,
+      "median_height": 0.15,
+      "median_surface": "grass",
+      "right": {
+        "lanes": 1,
+        "bike_lane": 0,
+        "shoulder": 0,
+        "shoulder_surface": "gravel",
+        "kerb": 0.15,
+        "kerb_height": 0.08,
+        "verge": 0,
+        "pavement": 0,
+        "pavement_surface": "paving",
+        "edge_line": false
+      },
+      "left": {
+        "lanes": 0,
+        "bike_lane": 0,
+        "shoulder": 0,
+        "shoulder_surface": "gravel",
+        "kerb": 0.15,
+        "kerb_height": 0.08,
+        "verge": 0,
+        "pavement": 0,
+        "pavement_surface": "paving",
+        "edge_line": false
+      },
+      "centre_line": "none",
+      "lane_lines": true
+    },
+    {
+      "id": "tertiary_1_oneway",
+      "name": "tertiary",
+      "surface": "asphalt",
+      "lane_width": 6,
+      "median": 0,
+      "median_kerb": 0.15,
+      "median_height": 0.15,
+      "median_surface": "grass",
+      "right": {
+        "lanes": 1,
+        "bike_lane": 0,
+        "shoulder": 0,
+        "shoulder_surface": "gravel",
+        "kerb": 0.15,
+        "kerb_height": 0.12,
+        "verge": 0,
+        "pavement": 3,
+        "pavement_surface": "paving",
+        "edge_line": false
+      },
+      "left": {
+        "lanes": 0,
+        "bike_lane": 0,
+        "shoulder": 0,
+        "shoulder_surface": "gravel",
+        "kerb": 0.15,
+        "kerb_height": 0.12,
+        "verge": 0,
+        "pavement": 3,
+        "pavement_surface": "paving",
+        "edge_line": false
+      },
+      "centre_line": "dashed",
+      "lane_lines": true
+    },
+    {
+      "id": "tertiary_3",
+      "name": "tertiary",
+      "surface": "asphalt",
+      "lane_width": 3.1,
+      "median": 0,
+      "median_kerb": 0.15,
+      "median_height": 0.15,
+      "median_surface": "grass",
+      "right": {
+        "lanes": 1,
+        "bike_lane": 0,
+        "shoulder": 0,
+        "shoulder_surface": "gravel",
+        "kerb": 0.15,
+        "kerb_height": 0.12,
+        "verge": 0,
+        "pavement": 3,
+        "pavement_surface": "paving",
+        "edge_line": false
+      },
+      "left": {
+        "lanes": 2,
+        "bike_lane": 0,
+        "shoulder": 0,
+        "shoulder_surface": "gravel",
+        "kerb": 0.15,
+        "kerb_height": 0.12,
+        "verge": 0,
+        "pavement": 3,
+        "pavement_surface": "paving",
+        "edge_line": false
+      },
+      "centre_line": "double",
+      "lane_lines": true
+    },
+    {
+      "id": "living_street_2",
+      "name": "living street",
+      "surface": "asphalt",
+      "lane_width": 2.75,
+      "median": 0,
+      "median_kerb": 0.15,
+      "median_height": 0.15,
+      "median_surface": "grass",
+      "right": {
+        "lanes": 1,
+        "bike_lane": 0,
+        "shoulder": 0,
+        "shoulder_surface": "gravel",
+        "kerb": 0.15,
+        "kerb_height": 0.08,
+        "verge": 0,
+        "pavement": 2,
+        "pavement_surface": "paving",
+        "edge_line": false
+      },
+      "left": {
+        "lanes": 1,
+        "bike_lane": 0,
+        "shoulder": 0,
+        "shoulder_surface": "gravel",
+        "kerb": 0.15,
+        "kerb_height": 0.08,
+        "verge": 0,
+        "pavement": 2,
+        "pavement_surface": "paving",
+        "edge_line": false
+      },
+      "centre_line": "none",
+      "lane_lines": true
+    },
+    {
+      "id": "living_street_2_v2",
+      "name": "living street",
+      "surface": "asphalt",
+      "lane_width": 2.7,
+      "median": 0,
+      "median_kerb": 0.15,
+      "median_height": 0.15,
+      "median_surface": "grass",
+      "right": {
+        "lanes": 1,
+        "bike_lane": 0,
+        "shoulder": 0,
+        "shoulder_surface": "gravel",
+        "kerb": 0.15,
+        "kerb_height": 0.08,
+        "verge": 0,
+        "pavement": 2,
+        "pavement_surface": "paving",
+        "edge_line": false
+      },
+      "left": {
+        "lanes": 1,
+        "bike_lane": 0,
+        "shoulder": 0,
+        "shoulder_surface": "gravel",
+        "kerb": 0.15,
+        "kerb_height": 0.08,
+        "verge": 0,
+        "pavement": 2,
+        "pavement_surface": "paving",
+        "edge_line": false
+      },
+      "centre_line": "none",
+      "lane_lines": true
+    },
+    {
+      "id": "service_1_v3",
+      "name": "service",
+      "surface": "paving",
+      "lane_width": 3,
+      "median": 0,
+      "median_kerb": 0.15,
+      "median_height": 0.15,
+      "median_surface": "grass",
+      "right": {
+        "lanes": 1,
+        "bike_lane": 0,
+        "shoulder": 0,
+        "shoulder_surface": "gravel",
+        "kerb": 0.15,
+        "kerb_height": 0.08,
+        "verge": 0,
+        "pavement": 0,
+        "pavement_surface": "paving",
+        "edge_line": false
+      },
+      "left": {
+        "lanes": 0,
+        "bike_lane": 0,
+        "shoulder": 0,
+        "shoulder_surface": "gravel",
+        "kerb": 0.15,
+        "kerb_height": 0.08,
+        "verge": 0,
+        "pavement": 0,
+        "pavement_surface": "paving",
+        "edge_line": false
+      },
+      "centre_line": "none",
+      "lane_lines": true
+    },
+    {
+      "id": "pedestrian_1_v2",
+      "name": "pedestrian",
+      "surface": "asphalt",
+      "lane_width": 5,
+      "median": 0,
+      "median_kerb": 0.15,
+      "median_height": 0.15,
+      "median_surface": "grass",
+      "right": {
+        "lanes": 1,
+        "bike_lane": 0,
+        "shoulder": 0,
+        "shoulder_surface": "gravel",
+        "kerb": 0.15,
+        "kerb_height": 0.12,
+        "verge": 0,
+        "pavement": 0,
+        "pavement_surface": "paving",
+        "edge_line": false
+      },
+      "left": {
+        "lanes": 0,
+        "bike_lane": 0,
+        "shoulder": 0,
+        "shoulder_surface": "gravel",
+        "kerb": 0.15,
+        "kerb_height": 0.12,
+        "verge": 0,
+        "pavement": 0,
+        "pavement_surface": "paving",
+        "edge_line": false
+      },
+      "centre_line": "none",
+      "lane_lines": true
+    },
+    {
+      "id": "living_street_2_v3",
+      "name": "living street",
+      "surface": "paving",
+      "lane_width": 2.85,
+      "median": 0,
+      "median_kerb": 0.15,
+      "median_height": 0.15,
+      "median_surface": "grass",
+      "right": {
+        "lanes": 1,
+        "bike_lane": 0,
+        "shoulder": 0,
+        "shoulder_surface": "gravel",
+        "kerb": 0.15,
+        "kerb_height": 0.08,
+        "verge": 0,
+        "pavement": 2,
+        "pavement_surface": "paving",
+        "edge_line": false
+      },
+      "left": {
+        "lanes": 1,
+        "bike_lane": 0,
+        "shoulder": 0,
+        "shoulder_surface": "gravel",
+        "kerb": 0.15,
+        "kerb_height": 0.08,
+        "verge": 0,
+        "pavement": 2,
+        "pavement_surface": "paving",
+        "edge_line": false
+      },
+      "centre_line": "none",
+      "lane_lines": true
+    },
+    {
+      "id": "tertiary_2_v2",
+      "name": "tertiary",
+      "surface": "asphalt",
+      "lane_width": 3.1,
+      "median": 0,
+      "median_kerb": 0.15,
+      "median_height": 0.15,
+      "median_surface": "grass",
+      "right": {
+        "lanes": 1,
+        "bike_lane": 1.5,
+        "shoulder": 0,
+        "shoulder_surface": "gravel",
+        "kerb": 0.15,
+        "kerb_height": 0.12,
+        "verge": 0,
+        "pavement": 3,
+        "pavement_surface": "paving",
+        "edge_line": false
+      },
+      "left": {
+        "lanes": 1,
+        "bike_lane": 1.5,
+        "shoulder": 0,
+        "shoulder_surface": "gravel",
+        "kerb": 0.15,
+        "kerb_height": 0.12,
+        "verge": 0,
+        "pavement": 3,
+        "pavement_surface": "paving",
+        "edge_line": false
+      },
+      "centre_line": "dashed",
+      "lane_lines": true
+    },
+    {
+      "id": "pedestrian_1_v3",
+      "name": "pedestrian",
+      "surface": "paving",
+      "lane_width": 5,
+      "median": 0,
+      "median_kerb": 0.15,
+      "median_height": 0.15,
+      "median_surface": "grass",
+      "right": {
+        "lanes": 1,
+        "bike_lane": 0,
+        "shoulder": 0,
+        "shoulder_surface": "gravel",
+        "kerb": 0.15,
+        "kerb_height": 0.12,
+        "verge": 0,
+        "pavement": 0,
+        "pavement_surface": "paving",
+        "edge_line": false
+      },
+      "left": {
+        "lanes": 0,
+        "bike_lane": 0,
+        "shoulder": 0,
+        "shoulder_surface": "gravel",
+        "kerb": 0.15,
+        "kerb_height": 0.12,
+        "verge": 0,
+        "pavement": 0,
+        "pavement_surface": "paving",
+        "edge_line": false
+      },
+      "centre_line": "none",
+      "lane_lines": true
+    },
+    {
+      "id": "tertiary_4_v2",
+      "name": "tertiary",
+      "surface": "asphalt",
+      "lane_width": 3.1,
+      "median": 0,
+      "median_kerb": 0.15,
+      "median_height": 0.15,
+      "median_surface": "grass",
+      "right": {
+        "lanes": 2,
+        "bike_lane": 0,
+        "shoulder": 0,
+        "shoulder_surface": "gravel",
+        "kerb": 0.15,
+        "kerb_height": 0.12,
+        "verge": 0,
+        "pavement": 3,
+        "pavement_surface": "paving",
+        "edge_line": false
+      },
+      "left": {
+        "lanes": 2,
+        "bike_lane": 0,
+        "shoulder": 0,
+        "shoulder_surface": "gravel",
+        "kerb": 0.15,
+        "kerb_height": 0.12,
+        "verge": 0,
+        "pavement": 3,
+        "pavement_surface": "paving",
+        "edge_line": false
+      },
+      "centre_line": "double",
+      "lane_lines": true
+    },
+    {
+      "id": "tertiary_1_oneway_v2",
+      "name": "tertiary",
+      "surface": "asphalt",
+      "lane_width": 3.1,
+      "median": 0,
+      "median_kerb": 0.15,
+      "median_height": 0.15,
+      "median_surface": "grass",
+      "right": {
+        "lanes": 1,
+        "bike_lane": 0,
+        "shoulder": 0,
+        "shoulder_surface": "gravel",
+        "kerb": 0.15,
+        "kerb_height": 0.12,
+        "verge": 0,
+        "pavement": 3,
+        "pavement_surface": "paving",
+        "edge_line": false
+      },
+      "left": {
+        "lanes": 0,
+        "bike_lane": 0,
+        "shoulder": 0,
+        "shoulder_surface": "gravel",
+        "kerb": 0.15,
+        "kerb_height": 0.12,
+        "verge": 0,
+        "pavement": 0,
+        "pavement_surface": "paving",
+        "edge_line": false
+      },
+      "centre_line": "dashed",
+      "lane_lines": true
+    }
+  ],
+  "nodes": [
+    {
+      "id": "n35969943",
+      "at": [146.38, 29.05],
+      "kind": "auto",
+      "corner_radius": 6
+    },
+    {
+      "id": "n248566203",
+      "at": [72.01, 38.53],
+      "kind": "auto",
+      "corner_radius": 6
+    },
+    {
+      "id": "n302711487",
+      "at": [10.98, 43.17],
+      "kind": "auto",
+      "corner_radius": 6
+    },
+    {
+      "id": "n248463120",
+      "at": [245.67, -5.75],
+      "kind": "auto",
+      "corner_radius": 6
+    },
+    {
+      "id": "n36655260",
+      "at": [-29.08, -15.96],
+      "kind": "auto",
+      "corner_radius": 6
+    },
+    {
+      "id": "n259544739",
+      "at": [-27.76, -6.74],
+      "kind": "auto",
+      "corner_radius": 6
+    },
+    {
+      "id": "n1472189097",
+      "at": [-58.28, -108.61],
+      "kind": "open_end",
+      "corner_radius": 6
+    },
+    {
+      "id": "n11165016186",
+      "at": [48.07, 197.24],
+      "kind": "auto",
+      "corner_radius": 6
+    },
+    {
+      "id": "n248204272",
+      "at": [63.17, 230.92],
+      "kind": "auto",
+      "corner_radius": 6
+    },
+    {
+      "id": "n38434749",
+      "at": [38.57, 173.35],
+      "kind": "auto",
+      "corner_radius": 6
+    },
+    {
+      "id": "n35969937",
+      "at": [34.24, 150.85],
+      "kind": "auto",
+      "corner_radius": 6
+    },
+    {
+      "id": "n248204260",
+      "at": [64.8, 74.97],
+      "kind": "auto",
+      "corner_radius": 6
+    },
+    {
+      "id": "n248204264",
+      "at": [158.14, 40.97],
+      "kind": "auto",
+      "corner_radius": 6
+    },
+    {
+      "id": "n1028562828",
+      "at": [145.49, 152.72],
+      "kind": "auto",
+      "corner_radius": 6
+    },
+    {
+      "id": "n340377781",
+      "at": [91.89, 214.6],
+      "kind": "auto",
+      "corner_radius": 6
+    },
+    {
+      "id": "n248204280",
+      "at": [-106.72, 262.05],
+      "kind": "open_end",
+      "corner_radius": 6
+    },
+    {
+      "id": "n4823158388",
+      "at": [-107.39, 217.19],
+      "kind": "auto",
+      "corner_radius": 6
+    },
+    {
+      "id": "n10737999359",
+      "at": [-107.47, 211.81],
+      "kind": "auto",
+      "corner_radius": 6
+    },
+    {
+      "id": "n10737969565",
+      "at": [-107.49, 210.46],
+      "kind": "auto",
+      "corner_radius": 6
+    },
+    {
+      "id": "n10737969557",
+      "at": [-107.79, 189.47],
+      "kind": "auto",
+      "corner_radius": 6
+    },
+    {
+      "id": "n10737969561",
+      "at": [-107.85, 185.55],
+      "kind": "auto",
+      "corner_radius": 6
+    },
+    {
+      "id": "n4073888044",
+      "at": [-108, 175.29],
+      "kind": "auto",
+      "corner_radius": 6
+    },
+    {
+      "id": "n248204281",
+      "at": [-108.17, 162.81],
+      "kind": "auto",
+      "corner_radius": 6
+    },
+    {
+      "id": "n10737969553",
+      "at": [-151.65, 168.95],
+      "kind": "auto",
+      "corner_radius": 6
+    },
+    {
+      "id": "n10737969573",
+      "at": [-156.3, 170.71],
+      "kind": "auto",
+      "corner_radius": 6
+    },
+    {
+      "id": "n248665496",
+      "at": [-207.1, 190.5],
+      "kind": "auto",
+      "corner_radius": 6
+    },
+    {
+      "id": "n4813455876",
+      "at": [-215.57, 193.65],
+      "kind": "open_end",
+      "corner_radius": 6
+    },
+    {
+      "id": "n248566222",
+      "at": [-20.07, 0.86],
+      "kind": "auto",
+      "corner_radius": 6
+    },
+    {
+      "id": "n3078399217",
+      "at": [-206.45, 222.88],
+      "kind": "auto",
+      "corner_radius": 6
+    },
+    {
+      "id": "n4823158392",
+      "at": [-206.42, 226.8],
+      "kind": "auto",
+      "corner_radius": 6
+    },
+    {
+      "id": "n4813933131",
+      "at": [-206.3, 244.71],
+      "kind": "auto",
+      "corner_radius": 6
+    },
+    {
+      "id": "n10737969579",
+      "at": [-205.83, 261.83],
+      "kind": "open_end",
+      "corner_radius": 6
+    },
+    {
+      "id": "n119830946",
+      "at": [229.78, 26.27],
+      "kind": "auto",
+      "corner_radius": 6
+    },
+    {
+      "id": "n255443832",
+      "at": [261.32, 16.65],
+      "kind": "auto",
+      "corner_radius": 6
+    },
+    {
+      "id": "n2825967921",
+      "at": [233.06, 46.12],
+      "kind": "auto",
+      "corner_radius": 6
+    },
+    {
+      "id": "n248204262",
+      "at": [227.11, 16.5],
+      "kind": "auto",
+      "corner_radius": 6
+    },
+    {
+      "id": "n248204302",
+      "at": [254.5, 6.9],
+      "kind": "auto",
+      "corner_radius": 6
+    },
+    {
+      "id": "n10725223611",
+      "at": [276.4, -16.67],
+      "kind": "open_end",
+      "corner_radius": 6
+    },
+    {
+      "id": "n3224885764",
+      "at": [280.26, -2.14],
+      "kind": "open_end",
+      "corner_radius": 6
+    },
+    {
+      "id": "n1439102819",
+      "at": [91.68, 125],
+      "kind": "auto",
+      "corner_radius": 6
+    },
+    {
+      "id": "n302711494",
+      "at": [-31.27, 57.36],
+      "kind": "auto",
+      "corner_radius": 6
+    },
+    {
+      "id": "n2384110247",
+      "at": [-168.82, 149.64],
+      "kind": "open_end",
+      "corner_radius": 6
+    },
+    {
+      "id": "n1456798380",
+      "at": [-131.95, 137.83],
+      "kind": "auto",
+      "corner_radius": 6
+    },
+    {
+      "id": "n254289158",
+      "at": [-217.5, -178.7],
+      "kind": "auto",
+      "corner_radius": 6
+    },
+    {
+      "id": "n2384110381",
+      "at": [-224.56, -198.85],
+      "kind": "open_end",
+      "corner_radius": 6
+    },
+    {
+      "id": "n1770616974",
+      "at": [-233, 4.72],
+      "kind": "auto",
+      "corner_radius": 6
+    },
+    {
+      "id": "n254289155",
+      "at": [-132.87, 36.86],
+      "kind": "auto",
+      "corner_radius": 6
+    },
+    {
+      "id": "n340377807",
+      "at": [286.93, 201.83],
+      "kind": "open_end",
+      "corner_radius": 6
+    },
+    {
+      "id": "n340377808",
+      "at": [260.16, 249.58],
+      "kind": "open_end",
+      "corner_radius": 6
+    },
+    {
+      "id": "n1849564181",
+      "at": [21.45, 238.83],
+      "kind": "auto",
+      "corner_radius": 6
+    },
+    {
+      "id": "n4818191849",
+      "at": [8, 206.14],
+      "kind": "auto",
+      "corner_radius": 6
+    },
+    {
+      "id": "n1849564183",
+      "at": [-0.49, 185.42],
+      "kind": "auto",
+      "corner_radius": 6
+    },
+    {
+      "id": "n302711578",
+      "at": [-7.97, 115.58],
+      "kind": "auto",
+      "corner_radius": 6
+    },
+    {
+      "id": "n35969936",
+      "at": [34.84, 96.72],
+      "kind": "auto",
+      "corner_radius": 6
+    },
+    {
+      "id": "n334557714",
+      "at": [-112.24, 100.16],
+      "kind": "auto",
+      "corner_radius": 6
+    },
+    {
+      "id": "n302711447",
+      "at": [-180.48, 134.8],
+      "kind": "auto",
+      "corner_radius": 6
+    },
+    {
+      "id": "n32552935",
+      "at": [-279.93, 170.01],
+      "kind": "auto",
+      "corner_radius": 6
+    },
+    {
+      "id": "n11165016189",
+      "at": [72.48, 254.72],
+      "kind": "open_end",
+      "corner_radius": 6
+    },
+    {
+      "id": "n7777484948",
+      "at": [-281.86, 133.65],
+      "kind": "open_end",
+      "corner_radius": 6
+    },
+    {
+      "id": "n1770588817",
+      "at": [-117.82, 41.5],
+      "kind": "auto",
+      "corner_radius": 6
+    },
+    {
+      "id": "n36656891",
+      "at": [-268.92, -150.83],
+      "kind": "auto",
+      "corner_radius": 6
+    },
+    {
+      "id": "n1770588827",
+      "at": [-234.97, -171.66],
+      "kind": "auto",
+      "corner_radius": 6
+    },
+    {
+      "id": "n2384110355",
+      "at": [-98.59, -74.1],
+      "kind": "auto",
+      "corner_radius": 6
+    },
+    {
+      "id": "n1770603574",
+      "at": [-103.63, -91.29],
+      "kind": "open_end",
+      "corner_radius": 6
+    },
+    {
+      "id": "n2986034478",
+      "at": [-76.95, -92.5],
+      "kind": "auto",
+      "corner_radius": 6
+    },
+    {
+      "id": "n2384121783",
+      "at": [-111.6, 9.2],
+      "kind": "auto",
+      "corner_radius": 6
+    },
+    {
+      "id": "n4822888881",
+      "at": [-193.97, 220.65],
+      "kind": "auto",
+      "corner_radius": 6
+    },
+    {
+      "id": "n3078399219",
+      "at": [-163.87, 213.78],
+      "kind": "auto",
+      "corner_radius": 6
+    },
+    {
+      "id": "n2825967915",
+      "at": [160.19, 253.42],
+      "kind": "open_end",
+      "corner_radius": 6
+    },
+    {
+      "id": "n4847717661",
+      "at": [229.98, 137.07],
+      "kind": "auto",
+      "corner_radius": 6
+    },
+    {
+      "id": "n4846304574",
+      "at": [235.66, 87.19],
+      "kind": "auto",
+      "corner_radius": 6
+    },
+    {
+      "id": "n3186699601",
+      "at": [-35.58, 256.76],
+      "kind": "auto",
+      "corner_radius": 6
+    },
+    {
+      "id": "n3186699598",
+      "at": [-35.4, 261],
+      "kind": "auto",
+      "corner_radius": 6
+    },
+    {
+      "id": "n3300646852",
+      "at": [282.54, 167.79],
+      "kind": "open_end",
+      "corner_radius": 6
+    },
+    {
+      "id": "n3300646831",
+      "at": [266.61, 185.5],
+      "kind": "auto",
+      "corner_radius": 6
+    },
+    {
+      "id": "n10737999339",
+      "at": [25.18, 245.51],
+      "kind": "auto",
+      "corner_radius": 6
+    },
+    {
+      "id": "n1849564180",
+      "at": [24.2, 245.87],
+      "kind": "auto",
+      "corner_radius": 6
+    },
+    {
+      "id": "n339262974",
+      "at": [-3.82, 254.01],
+      "kind": "auto",
+      "corner_radius": 6
+    },
+    {
+      "id": "n10737999353",
+      "at": [-6.83, 254.32],
+      "kind": "auto",
+      "corner_radius": 6
+    },
+    {
+      "id": "n10737999331",
+      "at": [-28.67, 256.59],
+      "kind": "auto",
+      "corner_radius": 6
+    },
+    {
+      "id": "n4826785682",
+      "at": [-31.92, 256.49],
+      "kind": "auto",
+      "corner_radius": 6
+    },
+    {
+      "id": "n10737993483",
+      "at": [-75.9, 259.75],
+      "kind": "auto",
+      "corner_radius": 6
+    },
+    {
+      "id": "n10737999309",
+      "at": [-80.89, 260.13],
+      "kind": "auto",
+      "corner_radius": 6
+    },
+    {
+      "id": "n4813455883",
+      "at": [-110.77, 262.34],
+      "kind": "open_end",
+      "corner_radius": 6
+    },
+    {
+      "id": "n1439102822",
+      "at": [87.73, 122.41],
+      "kind": "auto",
+      "corner_radius": 6
+    },
+    {
+      "id": "n3327149331",
+      "at": [91.43, 211.76],
+      "kind": "auto",
+      "corner_radius": 6
+    },
+    {
+      "id": "n4073888049",
+      "at": [57.33, 157.24],
+      "kind": "auto",
+      "corner_radius": 6
+    },
+    {
+      "id": "n340377782",
+      "at": [65.7, 150.46],
+      "kind": "auto",
+      "corner_radius": 6
+    },
+    {
+      "id": "n340377787",
+      "at": [95.31, 95.94],
+      "kind": "auto",
+      "corner_radius": 6
+    },
+    {
+      "id": "n4845684761",
+      "at": [95.55, 76.98],
+      "kind": "auto",
+      "corner_radius": 6
+    },
+    {
+      "id": "n4073888042",
+      "at": [-100.24, 175.28],
+      "kind": "auto",
+      "corner_radius": 6
+    },
+    {
+      "id": "n9797471332",
+      "at": [-97.43, 175.38],
+      "kind": "auto",
+      "corner_radius": 6
+    },
+    {
+      "id": "n4073888043",
+      "at": [-89, 175.24],
+      "kind": "auto",
+      "corner_radius": 6
+    },
+    {
+      "id": "n4073888045",
+      "at": [-80.2, 175.24],
+      "kind": "auto",
+      "corner_radius": 6
+    },
+    {
+      "id": "n4073888050",
+      "at": [-61.16, 156.64],
+      "kind": "auto",
+      "corner_radius": 6
+    },
+    {
+      "id": "n9893951417",
+      "at": [291.97, 223.64],
+      "kind": "open_end",
+      "corner_radius": 6
+    },
+    {
+      "id": "n4808523246",
+      "at": [284.36, 235.44],
+      "kind": "auto",
+      "corner_radius": 6
+    },
+    {
+      "id": "n4818191844",
+      "at": [0.22, 206.59],
+      "kind": "auto",
+      "corner_radius": 6
+    },
+    {
+      "id": "n4818191840",
+      "at": [-9.12, 192.26],
+      "kind": "auto",
+      "corner_radius": 6
+    },
+    {
+      "id": "n4818191845",
+      "at": [-23.55, 204.96],
+      "kind": "auto",
+      "corner_radius": 6
+    },
+    {
+      "id": "n4822888872",
+      "at": [-212, 244.83],
+      "kind": "auto",
+      "corner_radius": 6
+    },
+    {
+      "id": "n3186699599",
+      "at": [-3.08, 258.63],
+      "kind": "auto",
+      "corner_radius": 6
+    },
+    {
+      "id": "n4823158387",
+      "at": [-112.8, 217.26],
+      "kind": "auto",
+      "corner_radius": 6
+    },
+    {
+      "id": "n7274274159",
+      "at": [-198.94, 226.24],
+      "kind": "auto",
+      "corner_radius": 6
+    },
+    {
+      "id": "n4823158389",
+      "at": [-146.12, 217.7],
+      "kind": "auto",
+      "corner_radius": 6
+    },
+    {
+      "id": "n4826785677",
+      "at": [-32.07, 251.85],
+      "kind": "auto",
+      "corner_radius": 6
+    },
+    {
+      "id": "n4826785678",
+      "at": [-48.54, 222.17],
+      "kind": "auto",
+      "corner_radius": 6
+    },
+    {
+      "id": "n4818191838",
+      "at": [-37.65, 176.22],
+      "kind": "auto",
+      "corner_radius": 6
+    },
+    {
+      "id": "n4845684758",
+      "at": [129.36, 84.33],
+      "kind": "auto",
+      "corner_radius": 6
+    },
+    {
+      "id": "n4846304573",
+      "at": [230.25, 87.05],
+      "kind": "auto",
+      "corner_radius": 6
+    },
+    {
+      "id": "n4846304571",
+      "at": [205.91, 63.08],
+      "kind": "auto",
+      "corner_radius": 6
+    },
+    {
+      "id": "n4847716914",
+      "at": [102.82, 243.23],
+      "kind": "auto",
+      "corner_radius": 6
+    },
+    {
+      "id": "n4847717659",
+      "at": [236.42, 139.82],
+      "kind": "auto",
+      "corner_radius": 6
+    },
+    {
+      "id": "n4847717660",
+      "at": [265.3, 152.17],
+      "kind": "auto",
+      "corner_radius": 6
+    },
+    {
+      "id": "n4808523248",
+      "at": [293.65, 205.97],
+      "kind": "auto",
+      "corner_radius": 6
+    },
+    {
+      "id": "n4893694557",
+      "at": [-41.12, -253.92],
+      "kind": "open_end",
+      "corner_radius": 6
+    },
+    {
+      "id": "n4174904499",
+      "at": [103.5, -121.33],
+      "kind": "auto",
+      "corner_radius": 6
+    },
+    {
+      "id": "n4893694569",
+      "at": [277.26, -87.41],
+      "kind": "open_end",
+      "corner_radius": 6
+    },
+    {
+      "id": "n4813933136",
+      "at": [-247.22, 253.18],
+      "kind": "auto",
+      "corner_radius": 6
+    },
+    {
+      "id": "n1645777566",
+      "at": [89.07, 208.14],
+      "kind": "auto",
+      "corner_radius": 6
+    },
+    {
+      "id": "n35970118",
+      "at": [39.49, 3.86],
+      "kind": "auto",
+      "corner_radius": 6
+    },
+    {
+      "id": "n3034620738",
+      "at": [275.84, 37.44],
+      "kind": "open_end",
+      "corner_radius": 6
+    },
+    {
+      "id": "n5658068854",
+      "at": [-272.11, -148.87],
+      "kind": "auto",
+      "corner_radius": 6
+    },
+    {
+      "id": "n10166516158",
+      "at": [-290.04, -161.18],
+      "kind": "open_end",
+      "corner_radius": 6
+    },
+    {
+      "id": "n10166516126",
+      "at": [-281.57, 51.47],
+      "kind": "open_end",
+      "corner_radius": 6
+    },
+    {
+      "id": "n10737969474",
+      "at": [-276.18, 255.41],
+      "kind": "open_end",
+      "corner_radius": 6
+    },
+    {
+      "id": "n10737969471",
+      "at": [-272.49, 264.55],
+      "kind": "auto",
+      "corner_radius": 6
+    },
+    {
+      "id": "n10737969551",
+      "at": [-148.06, 177.34],
+      "kind": "auto",
+      "corner_radius": 6
+    },
+    {
+      "id": "n10737969545",
+      "at": [-143.25, 206.7],
+      "kind": "auto",
+      "corner_radius": 6
+    },
+    {
+      "id": "n10737969555",
+      "at": [-112.9, 189.39],
+      "kind": "auto",
+      "corner_radius": 6
+    },
+    {
+      "id": "n10737969554",
+      "at": [-117.59, 189.43],
+      "kind": "auto",
+      "corner_radius": 6
+    },
+    {
+      "id": "n10737969559",
+      "at": [-113.01, 185.59],
+      "kind": "auto",
+      "corner_radius": 6
+    },
+    {
+      "id": "n10737969558",
+      "at": [-116.91, 185.62],
+      "kind": "auto",
+      "corner_radius": 6
+    },
+    {
+      "id": "n10737969563",
+      "at": [-112.86, 210.48],
+      "kind": "auto",
+      "corner_radius": 6
+    },
+    {
+      "id": "n10737969562",
+      "at": [-136.43, 210.73],
+      "kind": "auto",
+      "corner_radius": 6
+    },
+    {
+      "id": "n10737969571",
+      "at": [-152.44, 179.09],
+      "kind": "auto",
+      "corner_radius": 6
+    },
+    {
+      "id": "n10737969567",
+      "at": [-149.87, 206.48],
+      "kind": "auto",
+      "corner_radius": 6
+    },
+    {
+      "id": "n4823158391",
+      "at": [-165.55, 218.24],
+      "kind": "auto",
+      "corner_radius": 6
+    },
+    {
+      "id": "n10737969577",
+      "at": [-198.27, 261.57],
+      "kind": "auto",
+      "corner_radius": 6
+    },
+    {
+      "id": "n10737969575",
+      "at": [-189.7, 260.23],
+      "kind": "auto",
+      "corner_radius": 6
+    },
+    {
+      "id": "n10737969580",
+      "at": [-168.16, 240.9],
+      "kind": "auto",
+      "corner_radius": 6
+    },
+    {
+      "id": "n10737969585",
+      "at": [-171.57, 263.02],
+      "kind": "open_end",
+      "corner_radius": 6
+    },
+    {
+      "id": "n10737969587",
+      "at": [-145.7, 249.74],
+      "kind": "auto",
+      "corner_radius": 6
+    },
+    {
+      "id": "n10737969589",
+      "at": [-145.19, 261.03],
+      "kind": "open_end",
+      "corner_radius": 6
+    },
+    {
+      "id": "n10737993482",
+      "at": [-75.77, 262.92],
+      "kind": "open_end",
+      "corner_radius": 6
+    },
+    {
+      "id": "n10737999308",
+      "at": [-80.74, 263.3],
+      "kind": "open_end",
+      "corner_radius": 6
+    },
+    {
+      "id": "n10737999329",
+      "at": [-28.64, 260.5],
+      "kind": "auto",
+      "corner_radius": 6
+    },
+    {
+      "id": "n10737999337",
+      "at": [26.74, 250.06],
+      "kind": "auto",
+      "corner_radius": 6
+    },
+    {
+      "id": "n10737999351",
+      "at": [-8.38, 249.37],
+      "kind": "auto",
+      "corner_radius": 6
+    },
+    {
+      "id": "n10737999350",
+      "at": [-9.25, 225.61],
+      "kind": "auto",
+      "corner_radius": 6
+    },
+    {
+      "id": "n10737999357",
+      "at": [-98.24, 211.67],
+      "kind": "auto",
+      "corner_radius": 6
+    },
+    {
+      "id": "n10737999356",
+      "at": [-93.26, 211.56],
+      "kind": "auto",
+      "corner_radius": 6
+    },
+    {
+      "id": "n11165016188",
+      "at": [58.58, 210.37],
+      "kind": "auto",
+      "corner_radius": 6
+    },
+    {
+      "id": "n273751496",
+      "at": [163.3, -238.51],
+      "kind": "auto",
+      "corner_radius": 6
+    }
+  ],
+  "roads": [
+    {
+      "id": "w5173785_0",
+      "from": "n35969943",
+      "to": "n248566203",
+      "type": "secondary_4_oneway",
+      "via": [[120.48, 34.37],[110.77, 35.68],[103.28, 36.24]
+      ],
+      "curve": "straight",
+      "bend_radius": 12,
+      "structure": "ground",
+      "driveway": false
+    },
+    {
+      "id": "w5173785_4",
+      "from": "n248566203",
+      "to": "n302711487",
+      "type": "secondary_4_oneway",
+      "via": [[48.9, 40.28],[37.6, 41.05],[32.59, 41.4]
+      ],
+      "curve": "straight",
+      "bend_radius": 12,
+      "structure": "ground",
+      "driveway": false
+    },
+    {
+      "id": "w5173786_0",
+      "from": "n35969943",
+      "to": "n248463120",
+      "type": "secondary_4",
+      "via": [[227.52, 0.61]
+      ],
+      "curve": "straight",
+      "bend_radius": 12,
+      "structure": "ground",
+      "driveway": false
+    },
+    {
+      "id": "w5214655_0",
+      "from": "n36655260",
+      "to": "n259544739",
+      "type": "tertiary_2_oneway",
+      "via": [],
+      "curve": "straight",
+      "bend_radius": 12,
+      "structure": "ground",
+      "driveway": false
+    },
+    {
+      "id": "w5214656_0",
+      "from": "n36655260",
+      "to": "n1472189097",
+      "type": "tertiary_4",
+      "via": [[-30.55, -20.58],[-40.96, -53.3],[-43.97, -62.87],[-48.77, -78.1],[-53.52, -93.2]
+      ],
+      "curve": "straight",
+      "bend_radius": 12,
+      "structure": "ground",
+      "driveway": false
+    },
+    {
+      "id": "w5365321_0",
+      "from": "n11165016186",
+      "to": "n248204272",
+      "type": "tertiary_2_oneway",
+      "via": [[50.32, 212.92],[53.06, 219.94],[54.97, 224.73]
+      ],
+      "curve": "straight",
+      "bend_radius": 12,
+      "structure": "ground",
+      "driveway": false
+    },
+    {
+      "id": "w5365323_0",
+      "from": "n38434749",
+      "to": "n35969937",
+      "type": "tertiary_2_oneway",
+      "via": [],
+      "curve": "straight",
+      "bend_radius": 12,
+      "structure": "ground",
+      "driveway": false
+    },
+    {
+      "id": "w23021028_0",
+      "from": "n248204260",
+      "to": "n248204264",
+      "type": "residential_1_oneway",
+      "via": [[72.93, 71.5],[79.66, 68.78],[94.33, 63.38]
+      ],
+      "curve": "straight",
+      "bend_radius": 12,
+      "structure": "ground",
+      "driveway": false
+    },
+    {
+      "id": "w23021029_0",
+      "from": "n248204264",
+      "to": "n1028562828",
+      "type": "residential_1_oneway_v2",
+      "via": [[159.29, 46.46],[160.68, 53.07],[161.95, 65.5],[162.7, 76.62],[162.67, 85.04],[162.23, 93.08],[161.78, 98.58],[160.1, 110.04],[159.07, 115.37],[157.8, 120.99],[154.54, 130.8],[148.39, 146.42]
+      ],
+      "curve": "straight",
+      "bend_radius": 12,
+      "structure": "ground",
+      "driveway": false
+    },
+    {
+      "id": "w23021029_13",
+      "from": "n1028562828",
+      "to": "n340377781",
+      "type": "residential_1_oneway_v2",
+      "via": [[142.08, 159.06],[137.68, 166.21],[132.48, 173.69],[125.74, 182.59],[116.52, 193.16],[107.16, 202.79],[99.08, 209.21]
+      ],
+      "curve": "straight",
+      "bend_radius": 12,
+      "structure": "ground",
+      "driveway": false
+    },
+    {
+      "id": "w23021029_21",
+      "from": "n340377781",
+      "to": "n248204272",
+      "type": "residential_1_oneway_v2",
+      "via": [[83.9, 219.39],[73.96, 224.16],[67.48, 227.69]
+      ],
+      "curve": "straight",
+      "bend_radius": 12,
+      "structure": "ground",
+      "driveway": false
+    },
+    {
+      "id": "w23021030_5",
+      "from": "n248204280",
+      "to": "n4823158388",
+      "type": "residential_1_oneway_v3",
+      "via": [[-106.8, 258.11]
+      ],
+      "curve": "straight",
+      "bend_radius": 12,
+      "structure": "ground",
+      "driveway": false
+    },
+    {
+      "id": "w23021030_7",
+      "from": "n4823158388",
+      "to": "n10737999359",
+      "type": "residential_1_oneway_v3",
+      "via": [],
+      "curve": "straight",
+      "bend_radius": 12,
+      "structure": "ground",
+      "driveway": false
+    },
+    {
+      "id": "w23021030_8",
+      "from": "n10737999359",
+      "to": "n10737969565",
+      "type": "residential_1_oneway_v3",
+      "via": [],
+      "curve": "straight",
+      "bend_radius": 12,
+      "structure": "ground",
+      "driveway": false
+    },
+    {
+      "id": "w23021030_9",
+      "from": "n10737969565",
+      "to": "n10737969557",
+      "type": "residential_1_oneway_v3",
+      "via": [],
+      "curve": "straight",
+      "bend_radius": 12,
+      "structure": "ground",
+      "driveway": false
+    },
+    {
+      "id": "w23021030_10",
+      "from": "n10737969557",
+      "to": "n10737969561",
+      "type": "residential_1_oneway_v3",
+      "via": [],
+      "curve": "straight",
+      "bend_radius": 12,
+      "structure": "ground",
+      "driveway": false
+    },
+    {
+      "id": "w23021030_11",
+      "from": "n10737969561",
+      "to": "n4073888044",
+      "type": "residential_1_oneway_v3",
+      "via": [],
+      "curve": "straight",
+      "bend_radius": 12,
+      "structure": "ground",
+      "driveway": false
+    },
+    {
+      "id": "w23021030_12",
+      "from": "n4073888044",
+      "to": "n248204281",
+      "type": "residential_1_oneway_v3",
+      "via": [],
+      "curve": "straight",
+      "bend_radius": 12,
+      "structure": "ground",
+      "driveway": false
+    },
+    {
+      "id": "w23021031_0",
+      "from": "n248204281",
+      "to": "n10737969553",
+      "type": "residential_1_oneway_v3",
+      "via": [[-108.32, 160.84],[-108.79, 159.19],[-109.51, 157.99],[-110.69, 156.63],[-112.75, 155.17],[-115.32, 155.19],[-117.69, 155.95]
+      ],
+      "curve": "straight",
+      "bend_radius": 12,
+      "structure": "ground",
+      "driveway": false
+    },
+    {
+      "id": "w23021031_8",
+      "from": "n10737969553",
+      "to": "n10737969573",
+      "type": "residential_1_oneway_v3",
+      "via": [],
+      "curve": "straight",
+      "bend_radius": 12,
+      "structure": "ground",
+      "driveway": false
+    },
+    {
+      "id": "w23021031_9",
+      "from": "n10737969573",
+      "to": "n248665496",
+      "type": "residential_1_oneway_v3",
+      "via": [],
+      "curve": "straight",
+      "bend_radius": 12,
+      "structure": "ground",
+      "driveway": false
+    },
+    {
+      "id": "w23021031_10",
+      "from": "n248665496",
+      "to": "n4813455876",
+      "type": "residential_1_oneway_v3",
+      "via": [],
+      "curve": "straight",
+      "bend_radius": 12,
+      "structure": "ground",
+      "driveway": false
+    },
+    {
+      "id": "w23040105_0",
+      "from": "n248566203",
+      "to": "n248566222",
+      "type": "service_1_oneway",
+      "via": [[62.73, 30.33],[49.12, 18.02],[36.54, 9.81],[26.21, 5.2],[14.66, 2.45],[6.31, 1.47],[-1.02, 1.24],[-11.55, 1.17]
+      ],
+      "curve": "straight",
+      "bend_radius": 12,
+      "structure": "ground",
+      "driveway": false
+    },
+    {
+      "id": "w23045989_0",
+      "from": "n248665496",
+      "to": "n3078399217",
+      "type": "residential_1_oneway_v3",
+      "via": [[-206.93, 196.01]
+      ],
+      "curve": "straight",
+      "bend_radius": 12,
+      "structure": "ground",
+      "driveway": false
+    },
+    {
+      "id": "w23045989_2",
+      "from": "n3078399217",
+      "to": "n4823158392",
+      "type": "residential_1_oneway_v3",
+      "via": [],
+      "curve": "straight",
+      "bend_radius": 12,
+      "structure": "ground",
+      "driveway": false
+    },
+    {
+      "id": "w23045989_3",
+      "from": "n4823158392",
+      "to": "n4813933131",
+      "type": "residential_1_oneway_v3",
+      "via": [],
+      "curve": "straight",
+      "bend_radius": 12,
+      "structure": "ground",
+      "driveway": false
+    },
+    {
+      "id": "w23045989_4",
+      "from": "n4813933131",
+      "to": "n10737969579",
+      "type": "residential_1_oneway_v3",
+      "via": [],
+      "curve": "straight",
+      "bend_radius": 12,
+      "structure": "ground",
+      "driveway": false
+    },
+    {
+      "id": "w23589329_0",
+      "from": "n119830946",
+      "to": "n255443832",
+      "type": "service_2_oneway",
+      "via": [[253.43, 18.99]
+      ],
+      "curve": "straight",
+      "bend_radius": 12,
+      "structure": "ground",
+      "driveway": true
+    },
+    {
+      "id": "w30904690_0",
+      "from": "n2825967921",
+      "to": "n119830946",
+      "type": "residential_2",
+      "via": [[230.82, 32.57]
+      ],
+      "curve": "straight",
+      "bend_radius": 12,
+      "structure": "ground",
+      "driveway": false
+    },
+    {
+      "id": "w30904690_2",
+      "from": "n119830946",
+      "to": "n248204262",
+      "type": "residential_2",
+      "via": [[228.65, 22.14]
+      ],
+      "curve": "straight",
+      "bend_radius": 12,
+      "structure": "ground",
+      "driveway": false
+    },
+    {
+      "id": "w30904691_0",
+      "from": "n255443832",
+      "to": "n248204302",
+      "type": "tertiary_2",
+      "via": [[257.39, 11.16]
+      ],
+      "curve": "straight",
+      "bend_radius": 12,
+      "structure": "ground",
+      "driveway": false
+    },
+    {
+      "id": "w30904692_0",
+      "from": "n248463120",
+      "to": "n10725223611",
+      "type": "secondary_4",
+      "via": [[269.87, -14.37]
+      ],
+      "curve": "straight",
+      "bend_radius": 12,
+      "structure": "ground",
+      "driveway": false
+    },
+    {
+      "id": "w125871928_0",
+      "from": "n248204262",
+      "to": "n248204302",
+      "type": "residential_1_oneway_v4",
+      "via": [[240.42, 11.84]
+      ],
+      "curve": "straight",
+      "bend_radius": 12,
+      "structure": "ground",
+      "driveway": false
+    },
+    {
+      "id": "w125871929_0",
+      "from": "n248204302",
+      "to": "n3224885764",
+      "type": "residential_1_oneway_v5",
+      "via": [[275.53, -0.71]
+      ],
+      "curve": "straight",
+      "bend_radius": 12,
+      "structure": "ground",
+      "driveway": false
+    },
+    {
+      "id": "w130739019_0",
+      "from": "n1028562828",
+      "to": "n1439102819",
+      "type": "residential_2_v2",
+      "via": [[143.13, 151.42]
+      ],
+      "curve": "straight",
+      "bend_radius": 12,
+      "structure": "ground",
+      "driveway": false
+    },
+    {
+      "id": "w132423423_0",
+      "from": "n259544739",
+      "to": "n302711494",
+      "type": "tertiary_3_oneway",
+      "via": [[-27.34, 6.27],[-27.29, 15.44],[-27.7, 21.58],[-28.05, 26.92],[-29.23, 36.71],[-30.31, 45.65]
+      ],
+      "curve": "straight",
+      "bend_radius": 12,
+      "structure": "ground",
+      "driveway": false
+    },
+    {
+      "id": "w132423425_0",
+      "from": "n302711487",
+      "to": "n302711494",
+      "type": "secondary_3_oneway",
+      "via": [[0.62, 44.66],[-5.7, 45.93],[-11.64, 47.69],[-18.03, 50.51],[-23.75, 53.48],[-27.34, 55.33]
+      ],
+      "curve": "straight",
+      "bend_radius": 12,
+      "structure": "ground",
+      "driveway": false
+    },
+    {
+      "id": "w157921218_1",
+      "from": "n2384110247",
+      "to": "n1456798380",
+      "type": "secondary_3_oneway",
+      "via": [],
+      "curve": "straight",
+      "bend_radius": 12,
+      "structure": "ground",
+      "driveway": false
+    },
+    {
+      "id": "w165518576_0",
+      "from": "n254289158",
+      "to": "n2384110381",
+      "type": "service_1_oneway",
+      "via": [[-220.77, -187.25],[-222.8, -193.15]
+      ],
+      "curve": "straight",
+      "bend_radius": 12,
+      "structure": "ground",
+      "driveway": false
+    },
+    {
+      "id": "w165521175_0",
+      "from": "n1770616974",
+      "to": "n254289155",
+      "type": "service_1",
+      "via": [[-226.83, 6.58]
+      ],
+      "curve": "straight",
+      "bend_radius": 12,
+      "structure": "ground",
+      "driveway": true
+    },
+    {
+      "id": "w174273516_6",
+      "from": "n340377807",
+      "to": "n340377808",
+      "type": "residential_2_v2",
+      "via": [[280.41, 212.23],[276.38, 218.71],[272.13, 225.69],[263.69, 240.88]
+      ],
+      "curve": "straight",
+      "bend_radius": 12,
+      "structure": "ground",
+      "driveway": false
+    },
+    {
+      "id": "w174273651_0",
+      "from": "n1849564181",
+      "to": "n4818191849",
+      "type": "service_1_v2",
+      "via": [],
+      "curve": "straight",
+      "bend_radius": 12,
+      "structure": "ground",
+      "driveway": true
+    },
+    {
+      "id": "w174273651_1",
+      "from": "n4818191849",
+      "to": "n1849564183",
+      "type": "service_1_v2",
+      "via": [],
+      "curve": "straight",
+      "bend_radius": 12,
+      "structure": "ground",
+      "driveway": true
+    },
+    {
+      "id": "w180377635_0",
+      "from": "n248204302",
+      "to": "n248463120",
+      "type": "tertiary_1_oneway",
+      "via": [[250.04, 0.51]
+      ],
+      "curve": "straight",
+      "bend_radius": 12,
+      "structure": "ground",
+      "driveway": false
+    },
+    {
+      "id": "w186127305_0",
+      "from": "n302711578",
+      "to": "n35969936",
+      "type": "secondary_4_oneway",
+      "via": [[-2.26, 114.98],[2.07, 114.34],[6.9, 113.17],[11.69, 111.61],[17.92, 108.5],[26.8, 102.65]
+      ],
+      "curve": "straight",
+      "bend_radius": 12,
+      "structure": "ground",
+      "driveway": false
+    },
+    {
+      "id": "w186127365_0",
+      "from": "n248204260",
+      "to": "n35969943",
+      "type": "secondary_2_oneway",
+      "via": [[82.86, 61.46],[90.84, 56.42],[105.26, 48.89],[113.89, 44.73]
+      ],
+      "curve": "straight",
+      "bend_radius": 12,
+      "structure": "ground",
+      "driveway": false
+    },
+    {
+      "id": "w188188222_0",
+      "from": "n302711494",
+      "to": "n302711578",
+      "type": "secondary_4_oneway",
+      "via": [[-31.68, 67.45],[-31.86, 72.13],[-31.47, 77.4],[-30.96, 81.12],[-30.52, 83.51],[-29.32, 87.46],[-27.46, 91.5],[-26.41, 93.8],[-23.28, 99.04],[-18.94, 103.6],[-14.46, 108.48]
+      ],
+      "curve": "straight",
+      "bend_radius": 12,
+      "structure": "ground",
+      "driveway": false
+    },
+    {
+      "id": "w188190037_0",
+      "from": "n302711487",
+      "to": "n248566222",
+      "type": "tertiary_3_oneway",
+      "via": [[-0.67, 30.19],[-3.41, 26.72],[-10.25, 18.07],[-16.25, 8.42]
+      ],
+      "curve": "straight",
+      "bend_radius": 12,
+      "structure": "ground",
+      "driveway": false
+    },
+    {
+      "id": "w188190037_5",
+      "from": "n248566222",
+      "to": "n36655260",
+      "type": "tertiary_3_oneway",
+      "via": [],
+      "curve": "straight",
+      "bend_radius": 12,
+      "structure": "ground",
+      "driveway": false
+    },
+    {
+      "id": "w189456651_0",
+      "from": "n35969936",
+      "to": "n248204260",
+      "type": "secondary_3_oneway",
+      "via": [[48.76, 86.83],[61.73, 77.23]
+      ],
+      "curve": "straight",
+      "bend_radius": 12,
+      "structure": "ground",
+      "driveway": false
+    },
+    {
+      "id": "w189456656_0",
+      "from": "n302711494",
+      "to": "n334557714",
+      "type": "secondary_3_oneway",
+      "via": [[-39.27, 61.64],[-42.97, 63.58]
+      ],
+      "curve": "straight",
+      "bend_radius": 12,
+      "structure": "ground",
+      "driveway": false
+    },
+    {
+      "id": "w189456659_0",
+      "from": "n35969936",
+      "to": "n302711487",
+      "type": "secondary_4_oneway",
+      "via": [[34.38, 89.92],[32.68, 79.27],[31.09, 72.28],[29.22, 66.08],[27.81, 62.89],[26.31, 59.99],[22.64, 55.01]
+      ],
+      "curve": "straight",
+      "bend_radius": 12,
+      "structure": "ground",
+      "driveway": false
+    },
+    {
+      "id": "w189456660_0",
+      "from": "n302711578",
+      "to": "n38434749",
+      "type": "tertiary_3_oneway",
+      "via": [[4.98, 128.12],[19.43, 143.76],[23.99, 149.07],[27.98, 154.5],[32.19, 161.73]
+      ],
+      "curve": "straight",
+      "bend_radius": 12,
+      "structure": "ground",
+      "driveway": false
+    },
+    {
+      "id": "w229399400_0",
+      "from": "n302711447",
+      "to": "n32552935",
+      "type": "secondary_3_oneway",
+      "via": [],
+      "curve": "straight",
+      "bend_radius": 12,
+      "structure": "ground",
+      "driveway": false
+    },
+    {
+      "id": "w229399401_0",
+      "from": "n1456798380",
+      "to": "n302711578",
+      "type": "secondary_4_oneway",
+      "via": [[-106.97, 130.7],[-90.77, 126.58],[-74.79, 122.69],[-56.02, 119.22],[-34.65, 116.78],[-20.93, 116.16]
+      ],
+      "curve": "straight",
+      "bend_radius": 12,
+      "structure": "ground",
+      "driveway": false
+    },
+    {
+      "id": "w229402043_0",
+      "from": "n248204272",
+      "to": "n11165016189",
+      "type": "tertiary_3",
+      "via": [],
+      "curve": "straight",
+      "bend_radius": 12,
+      "structure": "ground",
+      "driveway": false
+    },
+    {
+      "id": "w229402047_0",
+      "from": "n35969937",
+      "to": "n35969936",
+      "type": "tertiary_3_oneway",
+      "via": [[32.28, 137.48],[32.04, 132.31],[32.07, 127.14],[32.36, 121.47],[32.62, 116.6]
+      ],
+      "curve": "straight",
+      "bend_radius": 12,
+      "structure": "ground",
+      "driveway": false
+    },
+    {
+      "id": "w229873118_1",
+      "from": "n7777484948",
+      "to": "n1770588817",
+      "type": "service_1",
+      "via": [[-238.64, 120.84],[-195.29, 107.99],[-178.34, 104.39],[-150.26, 95.32],[-147.18, 93.41],[-145.08, 90.78],[-143.1, 88.24],[-133.51, 75.89],[-128.71, 66.82],[-126.76, 62.84],[-125.55, 59.84]
+      ],
+      "curve": "straight",
+      "bend_radius": 12,
+      "structure": "ground",
+      "driveway": true
+    },
+    {
+      "id": "w229873139_0",
+      "from": "n36656891",
+      "to": "n1770588827",
+      "type": "service_1",
+      "via": [[-268.44, -151.14],[-240.36, -168.36]
+      ],
+      "curve": "straight",
+      "bend_radius": 12,
+      "structure": "ground",
+      "driveway": true
+    },
+    {
+      "id": "w229873140_0",
+      "from": "n2384110355",
+      "to": "n1770603574",
+      "type": "service_1_oneway",
+      "via": [],
+      "curve": "straight",
+      "bend_radius": 12,
+      "structure": "ground",
+      "driveway": false
+    },
+    {
+      "id": "w234120241_0",
+      "from": "n334557714",
+      "to": "n302711447",
+      "type": "secondary_3_oneway",
+      "via": [[-164.66, 127.76]
+      ],
+      "curve": "straight",
+      "bend_radius": 12,
+      "structure": "ground",
+      "driveway": false
+    },
+    {
+      "id": "w294965317_0",
+      "from": "n2986034478",
+      "to": "n1770603574",
+      "type": "service_1_oneway",
+      "via": [[-82.33, -92.38],[-89.22, -92.02]
+      ],
+      "curve": "straight",
+      "bend_radius": 12,
+      "structure": "ground",
+      "driveway": false
+    },
+    {
+      "id": "w295778764_0",
+      "from": "n2384121783",
+      "to": "n254289158",
+      "type": "service_1_oneway",
+      "via": [[-153.31, -63.28],[-164.43, -82.5],[-189.66, -126.13],[-204, -151.07],[-206.79, -156.11],[-209.46, -161.2],[-211.9, -166.09],[-214.15, -170.87]
+      ],
+      "curve": "straight",
+      "bend_radius": 12,
+      "structure": "ground",
+      "driveway": false
+    },
+    {
+      "id": "w303482119_0",
+      "from": "n4822888881",
+      "to": "n3078399219",
+      "type": "service_1",
+      "via": [[-177.58, 215.78],[-170.45, 214.41]
+      ],
+      "curve": "straight",
+      "bend_radius": 12,
+      "structure": "ground",
+      "driveway": true
+    },
+    {
+      "id": "w312773910_6",
+      "from": "n2825967915",
+      "to": "n4847717661",
+      "type": "residential_1_oneway_v3",
+      "via": [[165.98, 248.11],[171.3, 242.52],[182.34, 230.35],[192.38, 217.77],[201.74, 203.28],[207.6, 192.78],[214.32, 179.2],[221.7, 162.56],[226.77, 148.86]
+      ],
+      "curve": "straight",
+      "bend_radius": 12,
+      "structure": "ground",
+      "driveway": false
+    },
+    {
+      "id": "w312773910_16",
+      "from": "n4847717661",
+      "to": "n4846304574",
+      "type": "residential_1_oneway_v3",
+      "via": [[231.37, 131.96],[233.21, 118.5],[235.22, 100.8]
+      ],
+      "curve": "straight",
+      "bend_radius": 12,
+      "structure": "ground",
+      "driveway": false
+    },
+    {
+      "id": "w312773910_20",
+      "from": "n4846304574",
+      "to": "n2825967921",
+      "type": "residential_1_oneway_v3",
+      "via": [[235.79, 83.33],[235.19, 66.44]
+      ],
+      "curve": "straight",
+      "bend_radius": 12,
+      "structure": "ground",
+      "driveway": false
+    },
+    {
+      "id": "w312781863_0",
+      "from": "n3186699601",
+      "to": "n3186699598",
+      "type": "service_1",
+      "via": [[-35.41, 259.62]
+      ],
+      "curve": "straight",
+      "bend_radius": 12,
+      "structure": "ground",
+      "driveway": true
+    },
+    {
+      "id": "w323269128_1",
+      "from": "n3300646852",
+      "to": "n3300646831",
+      "type": "service_1",
+      "via": [[278.94, 168.19]
+      ],
+      "curve": "straight",
+      "bend_radius": 12,
+      "structure": "ground",
+      "driveway": true
+    },
+    {
+      "id": "w373956559_0",
+      "from": "n248204272",
+      "to": "n10737999339",
+      "type": "residential_1_oneway_v3",
+      "via": [[47.03, 237.05]
+      ],
+      "curve": "straight",
+      "bend_radius": 12,
+      "structure": "ground",
+      "driveway": false
+    },
+    {
+      "id": "w373956559_2",
+      "from": "n10737999339",
+      "to": "n1849564180",
+      "type": "residential_1_oneway_v3",
+      "via": [],
+      "curve": "straight",
+      "bend_radius": 12,
+      "structure": "ground",
+      "driveway": false
+    },
+    {
+      "id": "w373956559_3",
+      "from": "n1849564180",
+      "to": "n339262974",
+      "type": "residential_1_oneway_v3",
+      "via": [[9.2, 251.32]
+      ],
+      "curve": "straight",
+      "bend_radius": 12,
+      "structure": "ground",
+      "driveway": false
+    },
+    {
+      "id": "w373956559_5",
+      "from": "n339262974",
+      "to": "n10737999353",
+      "type": "residential_1_oneway_v3",
+      "via": [],
+      "curve": "straight",
+      "bend_radius": 12,
+      "structure": "ground",
+      "driveway": false
+    },
+    {
+      "id": "w373956559_6",
+      "from": "n10737999353",
+      "to": "n10737999331",
+      "type": "residential_1_oneway_v3",
+      "via": [[-23.34, 256.09]
+      ],
+      "curve": "straight",
+      "bend_radius": 12,
+      "structure": "ground",
+      "driveway": false
+    },
+    {
+      "id": "w373956559_8",
+      "from": "n10737999331",
+      "to": "n4826785682",
+      "type": "residential_1_oneway_v3",
+      "via": [],
+      "curve": "straight",
+      "bend_radius": 12,
+      "structure": "ground",
+      "driveway": false
+    },
+    {
+      "id": "w373956559_9",
+      "from": "n4826785682",
+      "to": "n3186699601",
+      "type": "residential_1_oneway_v3",
+      "via": [],
+      "curve": "straight",
+      "bend_radius": 12,
+      "structure": "ground",
+      "driveway": false
+    },
+    {
+      "id": "w373956559_10",
+      "from": "n3186699601",
+      "to": "n10737993483",
+      "type": "residential_1_oneway_v3",
+      "via": [],
+      "curve": "straight",
+      "bend_radius": 12,
+      "structure": "ground",
+      "driveway": false
+    },
+    {
+      "id": "w373956559_11",
+      "from": "n10737993483",
+      "to": "n10737999309",
+      "type": "residential_1_oneway_v3",
+      "via": [],
+      "curve": "straight",
+      "bend_radius": 12,
+      "structure": "ground",
+      "driveway": false
+    },
+    {
+      "id": "w373956559_12",
+      "from": "n10737999309",
+      "to": "n248204280",
+      "type": "residential_1_oneway_v3",
+      "via": [[-100.53, 261.58]
+      ],
+      "curve": "straight",
+      "bend_radius": 12,
+      "structure": "ground",
+      "driveway": false
+    },
+    {
+      "id": "w373956559_14",
+      "from": "n248204280",
+      "to": "n4813455883",
+      "type": "residential_1_oneway_v3",
+      "via": [],
+      "curve": "straight",
+      "bend_radius": 12,
+      "structure": "ground",
+      "driveway": false
+    },
+    {
+      "id": "w405168744_0",
+      "from": "n1439102819",
+      "to": "n1439102822",
+      "type": "living_street_2",
+      "via": [],
+      "curve": "straight",
+      "bend_radius": 12,
+      "structure": "ground",
+      "driveway": false
+    },
+    {
+      "id": "w405168745_0",
+      "from": "n340377781",
+      "to": "n3327149331",
+      "type": "living_street_2_v2",
+      "via": [],
+      "curve": "straight",
+      "bend_radius": 12,
+      "structure": "ground",
+      "driveway": false
+    },
+    {
+      "id": "w405168746_0",
+      "from": "n4073888049",
+      "to": "n340377782",
+      "type": "living_street_2",
+      "via": [],
+      "curve": "straight",
+      "bend_radius": 12,
+      "structure": "ground",
+      "driveway": false
+    },
+    {
+      "id": "w405168746_1",
+      "from": "n340377782",
+      "to": "n1439102822",
+      "type": "living_street_2",
+      "via": [[74.05, 141.97],[80.21, 134.29],[83.74, 129.29]
+      ],
+      "curve": "straight",
+      "bend_radius": 12,
+      "structure": "ground",
+      "driveway": false
+    },
+    {
+      "id": "w405168746_5",
+      "from": "n1439102822",
+      "to": "n340377787",
+      "type": "living_street_2",
+      "via": [[89.98, 116.5],[92.58, 108],[94.21, 101.4]
+      ],
+      "curve": "straight",
+      "bend_radius": 12,
+      "structure": "ground",
+      "driveway": false
+    },
+    {
+      "id": "w405168746_9",
+      "from": "n340377787",
+      "to": "n4845684761",
+      "type": "living_street_2",
+      "via": [[95.8, 90.19],[95.91, 83.4]
+      ],
+      "curve": "straight",
+      "bend_radius": 12,
+      "structure": "ground",
+      "driveway": false
+    },
+    {
+      "id": "w405168748_0",
+      "from": "n4073888044",
+      "to": "n4073888042",
+      "type": "service_1_v3",
+      "via": [[-101.51, 175.28]
+      ],
+      "curve": "straight",
+      "bend_radius": 12,
+      "structure": "ground",
+      "driveway": true
+    },
+    {
+      "id": "w405168751_0",
+      "from": "n9797471332",
+      "to": "n4073888043",
+      "type": "service_1",
+      "via": [],
+      "curve": "straight",
+      "bend_radius": 12,
+      "structure": "ground",
+      "driveway": true
+    },
+    {
+      "id": "w405168753_0",
+      "from": "n4073888043",
+      "to": "n4073888045",
+      "type": "service_1",
+      "via": [],
+      "curve": "straight",
+      "bend_radius": 12,
+      "structure": "ground",
+      "driveway": true
+    },
+    {
+      "id": "w405168753_1",
+      "from": "n4073888045",
+      "to": "n4073888050",
+      "type": "service_1",
+      "via": [[-73.99, 167.54]
+      ],
+      "curve": "straight",
+      "bend_radius": 12,
+      "structure": "ground",
+      "driveway": true
+    },
+    {
+      "id": "w488564402_2",
+      "from": "n9893951417",
+      "to": "n4808523246",
+      "type": "service_1",
+      "via": [],
+      "curve": "straight",
+      "bend_radius": 12,
+      "structure": "ground",
+      "driveway": true
+    },
+    {
+      "id": "w489588151_0",
+      "from": "n4818191844",
+      "to": "n4818191840",
+      "type": "service_1",
+      "via": [[-4.17, 196.47],[-5.69, 194.23],[-7.39, 192.84]
+      ],
+      "curve": "straight",
+      "bend_radius": 12,
+      "structure": "ground",
+      "driveway": true
+    },
+    {
+      "id": "w489588152_0",
+      "from": "n4818191849",
+      "to": "n4818191844",
+      "type": "service_1",
+      "via": [],
+      "curve": "straight",
+      "bend_radius": 12,
+      "structure": "ground",
+      "driveway": true
+    },
+    {
+      "id": "w489588152_1",
+      "from": "n4818191844",
+      "to": "n4818191845",
+      "type": "service_1",
+      "via": [[-4.07, 206.84],[-7.35, 205.95],[-10.16, 204.86]
+      ],
+      "curve": "straight",
+      "bend_radius": 12,
+      "structure": "ground",
+      "driveway": true
+    },
+    {
+      "id": "w490108737_0",
+      "from": "n4822888872",
+      "to": "n4813933131",
+      "type": "service_1",
+      "via": [[-211.06, 244.82]
+      ],
+      "curve": "straight",
+      "bend_radius": 12,
+      "structure": "ground",
+      "driveway": true
+    },
+    {
+      "id": "w490108746_0",
+      "from": "n3078399217",
+      "to": "n4822888881",
+      "type": "service_1",
+      "via": [[-201.37, 222.63]
+      ],
+      "curve": "straight",
+      "bend_radius": 12,
+      "structure": "ground",
+      "driveway": true
+    },
+    {
+      "id": "w490108747_0",
+      "from": "n1849564180",
+      "to": "n1849564181",
+      "type": "service_1_v2",
+      "via": [[22.65, 241.97]
+      ],
+      "curve": "straight",
+      "bend_radius": 12,
+      "structure": "ground",
+      "driveway": true
+    },
+    {
+      "id": "w490108749_0",
+      "from": "n339262974",
+      "to": "n3186699599",
+      "type": "service_1",
+      "via": [[-3.35, 257.38]
+      ],
+      "curve": "straight",
+      "bend_radius": 12,
+      "structure": "ground",
+      "driveway": true
+    },
+    {
+      "id": "w490133907_0",
+      "from": "n4823158387",
+      "to": "n4823158388",
+      "type": "service_1",
+      "via": [[-111.54, 217.25]
+      ],
+      "curve": "straight",
+      "bend_radius": 12,
+      "structure": "ground",
+      "driveway": true
+    },
+    {
+      "id": "w490133908_0",
+      "from": "n4823158392",
+      "to": "n7274274159",
+      "type": "service_1",
+      "via": [[-200.05, 226.47]
+      ],
+      "curve": "straight",
+      "bend_radius": 12,
+      "structure": "ground",
+      "driveway": true
+    },
+    {
+      "id": "w490133909_0",
+      "from": "n4823158389",
+      "to": "n4823158387",
+      "type": "service_1",
+      "via": [],
+      "curve": "straight",
+      "bend_radius": 12,
+      "structure": "ground",
+      "driveway": true
+    },
+    {
+      "id": "w490494485_0",
+      "from": "n4826785682",
+      "to": "n4826785677",
+      "type": "service_1",
+      "via": [[-32.13, 252.44]
+      ],
+      "curve": "straight",
+      "bend_radius": 12,
+      "structure": "ground",
+      "driveway": true
+    },
+    {
+      "id": "w490494487_0",
+      "from": "n4826785677",
+      "to": "n4826785678",
+      "type": "service_1",
+      "via": [[-33.02, 231.27],[-37.78, 225.95],[-40.33, 223.98],[-43.37, 222.08]
+      ],
+      "curve": "straight",
+      "bend_radius": 12,
+      "structure": "ground",
+      "driveway": true
+    },
+    {
+      "id": "w490494489_0",
+      "from": "n4073888045",
+      "to": "n4818191838",
+      "type": "service_1",
+      "via": [],
+      "curve": "straight",
+      "bend_radius": 12,
+      "structure": "ground",
+      "driveway": true
+    },
+    {
+      "id": "w492573328_0",
+      "from": "n340377787",
+      "to": "n4845684758",
+      "type": "service_1",
+      "via": [[100.73, 92.18],[108.36, 90.22],[116.02, 88.89]
+      ],
+      "curve": "straight",
+      "bend_radius": 12,
+      "structure": "ground",
+      "driveway": true
+    },
+    {
+      "id": "w492643012_0",
+      "from": "n4846304574",
+      "to": "n4846304573",
+      "type": "service_1",
+      "via": [[231.71, 87.09]
+      ],
+      "curve": "straight",
+      "bend_radius": 12,
+      "structure": "ground",
+      "driveway": true
+    },
+    {
+      "id": "w492643013_0",
+      "from": "n4846304573",
+      "to": "n4846304571",
+      "type": "service_1",
+      "via": [[206.08, 86.82]
+      ],
+      "curve": "straight",
+      "bend_radius": 12,
+      "structure": "ground",
+      "driveway": true
+    },
+    {
+      "id": "w492794361_0",
+      "from": "n4847716914",
+      "to": "n11165016189",
+      "type": "service_1",
+      "via": [[98.23, 245.05],[81.31, 251.39]
+      ],
+      "curve": "straight",
+      "bend_radius": 12,
+      "structure": "ground",
+      "driveway": true
+    },
+    {
+      "id": "w492794373_0",
+      "from": "n4847717659",
+      "to": "n4847717660",
+      "type": "service_1",
+      "via": [],
+      "curve": "straight",
+      "bend_radius": 12,
+      "structure": "ground",
+      "driveway": true
+    },
+    {
+      "id": "w492794374_0",
+      "from": "n4847717661",
+      "to": "n4847717659",
+      "type": "service_1",
+      "via": [[235.37, 139.35]
+      ],
+      "curve": "straight",
+      "bend_radius": 12,
+      "structure": "ground",
+      "driveway": true
+    },
+    {
+      "id": "w493337854_0",
+      "from": "n340377807",
+      "to": "n4808523248",
+      "type": "service_1",
+      "via": [[292.65, 205.41]
+      ],
+      "curve": "straight",
+      "bend_radius": 12,
+      "structure": "ground",
+      "driveway": true
+    },
+    {
+      "id": "w497867290_10",
+      "from": "n4893694557",
+      "to": "n4174904499",
+      "type": "pedestrian_1_v2",
+      "via": [[-23.15, -226.81],[-12.85, -214.61],[7.42, -191.76],[13.15, -186.31],[52.72, -154.31],[76.96, -136.86],[92.65, -127.31]
+      ],
+      "curve": "straight",
+      "bend_radius": 12,
+      "structure": "ground",
+      "driveway": false
+    },
+    {
+      "id": "w497867290_18",
+      "from": "n4174904499",
+      "to": "n4893694569",
+      "type": "pedestrian_1_v2",
+      "via": [[114.45, -115.82],[147.63, -101.75],[165.52, -96.01],[186.66, -91.16],[200.73, -89.22],[209.46, -88.13],[220.93, -87.42],[260.66, -86.95],[269.27, -87.17]
+      ],
+      "curve": "straight",
+      "bend_radius": 12,
+      "structure": "ground",
+      "driveway": false
+    },
+    {
+      "id": "w503826351_0",
+      "from": "n4813933136",
+      "to": "n4822888872",
+      "type": "service_1",
+      "via": [[-244.82, 250.88],[-237.16, 246.23],[-232.86, 245.09]
+      ],
+      "curve": "straight",
+      "bend_radius": 12,
+      "structure": "ground",
+      "driveway": true
+    },
+    {
+      "id": "w591503937_0",
+      "from": "n1770588817",
+      "to": "n2384121783",
+      "type": "service_1",
+      "via": [[-111.15, 13.44]
+      ],
+      "curve": "straight",
+      "bend_radius": 12,
+      "structure": "ground",
+      "driveway": true
+    },
+    {
+      "id": "w679188259_0",
+      "from": "n254289155",
+      "to": "n1770588817",
+      "type": "service_1",
+      "via": [],
+      "curve": "straight",
+      "bend_radius": 12,
+      "structure": "ground",
+      "driveway": true
+    },
+    {
+      "id": "w682087413_0",
+      "from": "n1770588827",
+      "to": "n254289158",
+      "type": "service_1",
+      "via": [],
+      "curve": "straight",
+      "bend_radius": 12,
+      "structure": "ground",
+      "driveway": true
+    },
+    {
+      "id": "w762929687_0",
+      "from": "n1645777566",
+      "to": "n340377782",
+      "type": "living_street_2_v3",
+      "via": [[70.76, 162.49]
+      ],
+      "curve": "straight",
+      "bend_radius": 12,
+      "structure": "ground",
+      "driveway": false
+    },
+    {
+      "id": "w766471781_0",
+      "from": "n4174904499",
+      "to": "n35970118",
+      "type": "pedestrian_1_v2",
+      "via": [[64.4, -45.76],[40.12, 2.53]
+      ],
+      "curve": "straight",
+      "bend_radius": 12,
+      "structure": "ground",
+      "driveway": false
+    },
+    {
+      "id": "w826925227_0",
+      "from": "n255443832",
+      "to": "n3034620738",
+      "type": "tertiary_2_v2",
+      "via": [[262.41, 18.21]
+      ],
+      "curve": "straight",
+      "bend_radius": 12,
+      "structure": "ground",
+      "driveway": false
+    },
+    {
+      "id": "w1067017785_0",
+      "from": "n4073888042",
+      "to": "n9797471332",
+      "type": "service_1",
+      "via": [],
+      "curve": "straight",
+      "bend_radius": 12,
+      "structure": "ground",
+      "driveway": true
+    },
+    {
+      "id": "w1095387093_0",
+      "from": "n5658068854",
+      "to": "n36656891",
+      "type": "service_1",
+      "via": [],
+      "curve": "straight",
+      "bend_radius": 12,
+      "structure": "ground",
+      "driveway": true
+    },
+    {
+      "id": "w1111066631_45",
+      "from": "n10166516158",
+      "to": "n10166516126",
+      "type": "pedestrian_1_v3",
+      "via": [[-288.03, -158.69],[-285.06, -154.44],[-277.41, -143.48],[-272.72, -134.47],[-268, -125.43],[-266.81, -123.15],[-264.44, -116.99],[-258.87, -102.59],[-257.17, -97.38],[-253.75, -86.92],[-249.62, -69.04],[-248.15, -51.76],[-247.46, -41.15],[-247.06, -34.94],[-248.67, -15.42],[-252.29, -1.33],[-252.56, -0.25],[-259.53, 17.44],[-260.5, 19.17],[-264.21, 25.78],[-268.91, 34.15]
+      ],
+      "curve": "straight",
+      "bend_radius": 12,
+      "structure": "ground",
+      "driveway": false
+    },
+    {
+      "id": "w1154601687_1",
+      "from": "n10737969474",
+      "to": "n10737969471",
+      "type": "service_1",
+      "via": [[-275.17, 256.06],[-274.55, 256.98]
+      ],
+      "curve": "straight",
+      "bend_radius": 12,
+      "structure": "ground",
+      "driveway": true
+    },
+    {
+      "id": "w1154601729_0",
+      "from": "n10737969551",
+      "to": "n10737969545",
+      "type": "service_1",
+      "via": [[-141.63, 194.75],[-141.53, 196.34],[-141.9, 198.75],[-142.98, 202.36],[-143.09, 204.24]
+      ],
+      "curve": "straight",
+      "bend_radius": 12,
+      "structure": "ground",
+      "driveway": true
+    },
+    {
+      "id": "w1154601730_0",
+      "from": "n10737969553",
+      "to": "n10737969551",
+      "type": "service_1",
+      "via": [[-150.34, 172.4]
+      ],
+      "curve": "straight",
+      "bend_radius": 12,
+      "structure": "ground",
+      "driveway": true
+    },
+    {
+      "id": "w1154601731_0",
+      "from": "n10737969555",
+      "to": "n10737969554",
+      "type": "service_1",
+      "via": [],
+      "curve": "straight",
+      "bend_radius": 12,
+      "structure": "ground",
+      "driveway": true
+    },
+    {
+      "id": "w1154601732_0",
+      "from": "n10737969557",
+      "to": "n10737969555",
+      "type": "service_1",
+      "via": [[-112.01, 189.4]
+      ],
+      "curve": "straight",
+      "bend_radius": 12,
+      "structure": "ground",
+      "driveway": true
+    },
+    {
+      "id": "w1154601733_0",
+      "from": "n10737969559",
+      "to": "n10737969558",
+      "type": "service_1",
+      "via": [],
+      "curve": "straight",
+      "bend_radius": 12,
+      "structure": "ground",
+      "driveway": true
+    },
+    {
+      "id": "w1154601734_0",
+      "from": "n10737969561",
+      "to": "n10737969559",
+      "type": "service_1",
+      "via": [[-112.07, 185.59]
+      ],
+      "curve": "straight",
+      "bend_radius": 12,
+      "structure": "ground",
+      "driveway": true
+    },
+    {
+      "id": "w1154601735_0",
+      "from": "n10737969563",
+      "to": "n10737969562",
+      "type": "service_1",
+      "via": [],
+      "curve": "straight",
+      "bend_radius": 12,
+      "structure": "ground",
+      "driveway": true
+    },
+    {
+      "id": "w1154601736_0",
+      "from": "n10737969565",
+      "to": "n10737969563",
+      "type": "service_1",
+      "via": [[-111.66, 210.48]
+      ],
+      "curve": "straight",
+      "bend_radius": 12,
+      "structure": "ground",
+      "driveway": true
+    },
+    {
+      "id": "w1154601739_0",
+      "from": "n10737969571",
+      "to": "n10737969567",
+      "type": "service_1",
+      "via": [[-146.95, 192.36],[-146.64, 195.03],[-146.73, 197.56]
+      ],
+      "curve": "straight",
+      "bend_radius": 12,
+      "structure": "ground",
+      "driveway": true
+    },
+    {
+      "id": "w1154601740_0",
+      "from": "n10737969573",
+      "to": "n10737969571",
+      "type": "service_1",
+      "via": [[-154.75, 174.13]
+      ],
+      "curve": "straight",
+      "bend_radius": 12,
+      "structure": "ground",
+      "driveway": true
+    },
+    {
+      "id": "w1154601742_0",
+      "from": "n7274274159",
+      "to": "n4823158391",
+      "type": "service_1",
+      "via": [[-172.8, 219.07]
+      ],
+      "curve": "straight",
+      "bend_radius": 12,
+      "structure": "ground",
+      "driveway": true
+    },
+    {
+      "id": "w1154601743_0",
+      "from": "n10737969577",
+      "to": "n10737969575",
+      "type": "service_1",
+      "via": [[-194.37, 261.04]
+      ],
+      "curve": "straight",
+      "bend_radius": 12,
+      "structure": "ground",
+      "driveway": true
+    },
+    {
+      "id": "w1154601744_0",
+      "from": "n10737969579",
+      "to": "n10737969577",
+      "type": "service_1",
+      "via": [[-202.95, 261.71],[-199.32, 261.59]
+      ],
+      "curve": "straight",
+      "bend_radius": 12,
+      "structure": "ground",
+      "driveway": true
+    },
+    {
+      "id": "w1154601745_0",
+      "from": "n10737969585",
+      "to": "n10737969580",
+      "type": "service_1",
+      "via": [[-172.16, 245.49],[-171.72, 243.82],[-171, 242.8]
+      ],
+      "curve": "straight",
+      "bend_radius": 12,
+      "structure": "ground",
+      "driveway": true
+    },
+    {
+      "id": "w1154601747_0",
+      "from": "n10737969589",
+      "to": "n10737969587",
+      "type": "service_1",
+      "via": [],
+      "curve": "straight",
+      "bend_radius": 12,
+      "structure": "ground",
+      "driveway": true
+    },
+    {
+      "id": "w1154604908_0",
+      "from": "n10737993483",
+      "to": "n10737993482",
+      "type": "service_1",
+      "via": [],
+      "curve": "straight",
+      "bend_radius": 12,
+      "structure": "ground",
+      "driveway": true
+    },
+    {
+      "id": "w1154604917_0",
+      "from": "n10737999309",
+      "to": "n10737999308",
+      "type": "service_1",
+      "via": [],
+      "curve": "straight",
+      "bend_radius": 12,
+      "structure": "ground",
+      "driveway": true
+    },
+    {
+      "id": "w1154604935_0",
+      "from": "n10737999331",
+      "to": "n10737999329",
+      "type": "service_1",
+      "via": [[-28.65, 259.14]
+      ],
+      "curve": "straight",
+      "bend_radius": 12,
+      "structure": "ground",
+      "driveway": true
+    },
+    {
+      "id": "w1154604940_0",
+      "from": "n10737999339",
+      "to": "n10737999337",
+      "type": "service_1",
+      "via": [[26.34, 248.88]
+      ],
+      "curve": "straight",
+      "bend_radius": 12,
+      "structure": "ground",
+      "driveway": true
+    },
+    {
+      "id": "w1154604946_0",
+      "from": "n10737999351",
+      "to": "n10737999350",
+      "type": "service_1",
+      "via": [],
+      "curve": "straight",
+      "bend_radius": 12,
+      "structure": "ground",
+      "driveway": true
+    },
+    {
+      "id": "w1154604947_0",
+      "from": "n10737999353",
+      "to": "n10737999351",
+      "type": "service_1",
+      "via": [[-8.31, 250.22]
+      ],
+      "curve": "straight",
+      "bend_radius": 12,
+      "structure": "ground",
+      "driveway": true
+    },
+    {
+      "id": "w1154604952_0",
+      "from": "n10737999357",
+      "to": "n10737999356",
+      "type": "service_1",
+      "via": [],
+      "curve": "straight",
+      "bend_radius": 12,
+      "structure": "ground",
+      "driveway": true
+    },
+    {
+      "id": "w1154604953_0",
+      "from": "n10737999359",
+      "to": "n10737999357",
+      "type": "service_1",
+      "via": [[-101.27, 211.72]
+      ],
+      "curve": "straight",
+      "bend_radius": 12,
+      "structure": "ground",
+      "driveway": true
+    },
+    {
+      "id": "w1204666787_0",
+      "from": "n38434749",
+      "to": "n11165016186",
+      "type": "tertiary_4_v2",
+      "via": [],
+      "curve": "straight",
+      "bend_radius": 12,
+      "structure": "ground",
+      "driveway": false
+    },
+    {
+      "id": "w1204666788_0",
+      "from": "n11165016188",
+      "to": "n11165016186",
+      "type": "tertiary_2_oneway",
+      "via": [],
+      "curve": "straight",
+      "bend_radius": 12,
+      "structure": "ground",
+      "driveway": false
+    },
+    {
+      "id": "w1204666804_0",
+      "from": "n248204272",
+      "to": "n11165016188",
+      "type": "tertiary_1_oneway_v2",
+      "via": [[62.96, 221.71],[61.07, 216.8]
+      ],
+      "curve": "straight",
+      "bend_radius": 12,
+      "structure": "ground",
+      "driveway": false
+    },
+    {
+      "id": "w1229368941_0",
+      "from": "n4174904499",
+      "to": "n273751496",
+      "type": "pedestrian_1",
+      "via": [[106.32, -126.96],[111.71, -137.75]
+      ],
+      "curve": "straight",
+      "bend_radius": 12,
+      "structure": "ground",
+      "driveway": false
+    },
+    {
+      "id": "w1349634702_0",
+      "from": "n248204264",
+      "to": "n248204262",
+      "type": "residential_1_oneway",
+      "via": [],
+      "curve": "straight",
+      "bend_radius": 12,
+      "structure": "ground",
+      "driveway": false
+    }
+  ],
+  "tracks": [
+    {
+      "id": "w27343794_1",
+      "points": [[-176.04, 144.46],[-161.86, 139.44]
+      ],
+      "gauge": 1.435,
+      "width": 3,
+      "structure": "ground"
+    },
+    {
+      "id": "w27343795_0",
+      "points": [[-161.86, 139.44],[-63.27, 105.29],[-50.12, 100.76],[-41.04, 97.5],[-32.16, 93.79],[-27.46, 91.5],[-21.39, 88.52],[-4.54, 79.62],[3.48, 75.96],[16.53, 70.93]
+      ],
+      "gauge": 1.435,
+      "width": 3,
+      "structure": "ground"
+    },
+    {
+      "id": "w27568842_0",
+      "points": [[-161.86, 139.44],[-158.19, 138.07],[-154.5, 136.56],[-150.43, 134.58],[-138.67, 127.64],[-132.64, 124.33],[-126.52, 121.03],[-120.16, 118.3],[-113.13, 115.52],[-70.43, 100.61],[-60.84, 97.18],[-57.08, 95.47],[-53.5, 93.33],[-49.59, 90.06],[-46.75, 86.76],[-44.4, 82.71],[-42.54, 77.83],[-41.28, 72.3],[-39.27, 61.64],[-36.35, 44.66],[-35.8, 37.16],[-35.52, 29.3],[-35.46, 27.54],[-36.4, 18.36],[-37.38, 13.05],[-38.58, 7.87],[-40.08, 2.49]
+      ],
+      "gauge": 1.435,
+      "width": 3,
+      "structure": "ground"
+    },
+    {
+      "id": "w48363327_0",
+      "points": [[-66.56, 95.94],[-104.48, 109.26],[-116.13, 113.43],[-124.13, 116.72],[-133.64, 120.95],[-150.46, 129.47],[-159.7, 133.93],[-167.16, 137.29],[-175.42, 140.73],[-185.64, 144.48]
+      ],
+      "gauge": 1.435,
+      "width": 3,
+      "structure": "ground"
+    },
+    {
+      "id": "w48363334_0",
+      "points": [[6, 70.46],[2.28, 71.54],[-1.54, 72.14],[-5.18, 72.13],[-8.15, 71.69],[-10.88, 70.74],[-13.47, 69.4],[-15.96, 67.7],[-17.94, 65.81],[-19.68, 63.4],[-21, 60.76],[-23.75, 53.48],[-25.62, 47.74],[-29.23, 36.71],[-40.08, 2.49]
+      ],
+      "gauge": 1.435,
+      "width": 3,
+      "structure": "ground"
+    },
+    {
+      "id": "w132867020_39",
+      "points": [[267.53, -21.44],[242.14, -12.4],[141.86, 22.65],[103.28, 36.24],[63.92, 50.1],[38.92, 59],[27.81, 62.89],[6, 70.46]
+      ],
+      "gauge": 1.435,
+      "width": 3,
+      "structure": "ground"
+    },
+    {
+      "id": "w229873145_0",
+      "points": [[-43.24, 5.13],[-35.52, 29.3],[-33.01, 36.97],[-30.31, 45.65],[-27.34, 55.33],[-26.22, 58.96],[-24.54, 62.73],[-22.49, 66.09],[-20.38, 68.69],[-17.95, 70.81],[-15.69, 72.52],[-13.09, 73.92],[-9.43, 75.17],[-7.64, 75.41],[-5.67, 75.67],[1.22, 75.24],[6.6, 73.99],[11.54, 72.63],[16.53, 70.93]
+      ],
+      "gauge": 1.435,
+      "width": 3,
+      "structure": "ground"
+    },
+    {
+      "id": "w462094772_0",
+      "points": [[-43.24, 5.13],[-42.09, 9.18],[-40.92, 13.57],[-39.92, 19.1],[-38.82, 27.28],[-39.04, 37.39],[-39.71, 45.26],[-41.27, 54.79],[-42.97, 63.58],[-44.54, 72.66],[-45.55, 76.2],[-47, 80.06],[-48.98, 83.57],[-51.62, 86.99],[-55.22, 90.36],[-58.36, 92.53],[-62.07, 94.22],[-66.56, 95.94]
+      ],
+      "gauge": 1.435,
+      "width": 3,
+      "structure": "ground"
+    },
+    {
+      "id": "w462094774_0",
+      "points": [[-40.08, 2.49],[-41.65, -2.52],[-60, -60.55],[-64.8, -75.41]
+      ],
+      "gauge": 1.435,
+      "width": 3,
+      "structure": "ground"
+    },
+    {
+      "id": "w462094775_0",
+      "points": [[6, 70.46],[-7.64, 75.41],[-30.52, 83.51],[-49.59, 90.06],[-66.56, 95.94]
+      ],
+      "gauge": 1.435,
+      "width": 3,
+      "structure": "ground"
+    },
+    {
+      "id": "w462094777_0",
+      "points": [[16.53, 70.93],[29.22, 66.08],[40.04, 62.06],[51.11, 57.88],[58.08, 55.44],[65.37, 53.09],[75, 50.68],[85.97, 48.36],[95.11, 47.05],[113.89, 44.73],[119.18, 44.08],[134.71, 40.52],[147.42, 36.95],[250.04, 0.51],[272.26, -7.12]
+      ],
+      "gauge": 1.435,
+      "width": 3,
+      "structure": "ground"
+    },
+    {
+      "id": "w468825868_0",
+      "points": [[-68.53, -74.43],[-63.66, -59.29],[-50.1, -17.2],[-45.3, -1.29],[-43.24, 5.13]
+      ],
+      "gauge": 1.435,
+      "width": 3,
+      "structure": "ground"
+    },
+    {
+      "id": "w468825870_0",
+      "points": [[-64.8, -75.41],[-70.38, -92.85]
+      ],
+      "gauge": 1.435,
+      "width": 3,
+      "structure": "ground"
+    },
+    {
+      "id": "w468825871_1",
+      "points": [[-74.38, -92.66],[-68.53, -74.43]
+      ],
+      "gauge": 1.435,
+      "width": 3,
+      "structure": "ground"
+    }
+  ],
+  "areas": [
+    {
+      "id": "w130738875",
+      "kind": "car_park",
+      "outline": [[132.57, 85.32],[131.83, 95.89],[117.99, 94.5],[116.16, 91.27]
+      ],
+      "height": 0.12,
+      "kerb": 0.15,
+      "join": 2,
+      "over_roads": false,
+      "open_to_road": false,
+      "bays": false
+    },
+    {
+      "id": "w278193390",
+      "kind": "car_park",
+      "outline": [[32.04, 176.11],[30.74, 179.44],[40.96, 205.19],[44.33, 207.01]
+      ],
+      "height": 0.12,
+      "kerb": 0.15,
+      "join": 2.5,
+      "over_roads": false,
+      "open_to_road": true,
+      "bays": false
+    },
+    {
+      "id": "w311295092",
+      "kind": "square",
+      "outline": [[-261.03, -183.3],[-262.2, -184.44],[-257.56, -190.3],[-256.79, -191.27],[-247.08, -201.89],[-241.53, -213.58],[-237.69, -200.21],[-245.3, -187.76],[-234.97, -171.66],[-218.41, -144.24],[-223.95, -142.67],[-225.42, -142.27],[-226.88, -141.87],[-235.1, -139.58],[-237.09, -144.36],[-238.01, -147.57],[-237.38, -147.78],[-238.45, -151.56],[-264.23, -144.19],[-268.44, -151.14],[-272.16, -157.1],[-252.97, -176.38],[-255.84, -179.01],[-256.11, -178.64],[-258.55, -180.97]
+      ],
+      "surface": "asphalt",
+      "height": 0.12,
+      "kerb": 0.15,
+      "join": 2,
+      "over_roads": false,
+      "open_to_road": false,
+      "bays": false
+    },
+    {
+      "id": "w312794597",
+      "kind": "car_park",
+      "outline": [[49.1, 246.78],[47.08, 242.13],[37.7, 245.67],[39.71, 250.25]
+      ],
+      "height": 0.12,
+      "kerb": 0.15,
+      "join": 2.5,
+      "over_roads": false,
+      "open_to_road": true,
+      "bays": false
+    },
+    {
+      "id": "w489588145",
+      "kind": "car_park",
+      "outline": [[7.51, 195.98],[5.55, 196.74],[6.63, 198.82],[1.11, 200.96],[-2.36, 193.74],[-4.05, 191.88],[-5.7, 190.69],[-7.26, 189.85],[-7.98, 189.73],[-8.12, 183.49],[-7.11, 176.96],[-2.53, 177.58],[2.25, 177.68],[4.04, 181.7],[5.17, 182.63],[5.8, 184.86],[3.93, 185.52]
+      ],
+      "height": 0.12,
+      "kerb": 0.15,
+      "join": 2,
+      "over_roads": false,
+      "open_to_road": false,
+      "bays": false
+    },
+    {
+      "id": "w492573317",
+      "kind": "car_park",
+      "outline": [[95.72, 117.18],[98.51, 109.88],[100.23, 104.27],[101.4, 96.93],[97.08, 97.18],[95.53, 105.5],[93.66, 110.96],[92.15, 115.53]
+      ],
+      "height": 0.12,
+      "kerb": 0.15,
+      "join": 2,
+      "over_roads": false,
+      "open_to_road": false,
+      "bays": false
+    },
+    {
+      "id": "w492573319",
+      "kind": "car_park",
+      "outline": [[67.43, 150.39],[69.28, 153.95],[73.2, 152.24],[81.71, 141.41],[87.46, 133.45],[83.73, 131.46],[77.88, 139.65],[73.07, 145.1]
+      ],
+      "height": 0.12,
+      "kerb": 0.15,
+      "join": 2,
+      "over_roads": false,
+      "open_to_road": false,
+      "bays": false
+    },
+    {
+      "id": "w679131253",
+      "kind": "car_park",
+      "outline": [[-209.98, -139.63],[-204.05, -142.75],[-115.16, 11.32],[-121.02, 14.72],[-124.12, 9.35]
+      ],
+      "height": 0.12,
+      "kerb": 0.15,
+      "join": 2,
+      "over_roads": false,
+      "open_to_road": false,
+      "bays": true
+    },
+    {
+      "id": "w760031949",
+      "kind": "car_park",
+      "outline": [[226.73, 24.76],[230.31, 41.78],[232.87, 63.79],[233.69, 78.01],[232.64, 78.35],[228.39, 59.75],[225.13, 47.53],[218.11, 27.78]
+      ],
+      "height": 0.12,
+      "kerb": 0.15,
+      "join": 2.5,
+      "over_roads": false,
+      "open_to_road": true,
+      "bays": false
+    },
+    {
+      "id": "w1170968775",
+      "kind": "car_park",
+      "outline": [[-204.21, 232.59],[-203.97, 244.05],[-203.92, 246.94],[-200.5, 248.21],[-200.54, 245.42],[-200.71, 234.1]
+      ],
+      "surface": "paving",
+      "height": 0.12,
+      "kerb": 0.15,
+      "join": 2.5,
+      "over_roads": false,
+      "open_to_road": true,
+      "bays": false
+    },
+    {
+      "id": "w1170968776",
+      "kind": "car_park",
+      "outline": [[-203.84, 250.39],[-203.79, 252.77],[-200.4, 254.34],[-200.44, 251.93]
+      ],
+      "surface": "paving",
+      "height": 0.12,
+      "kerb": 0.15,
+      "join": 2.5,
+      "over_roads": false,
+      "open_to_road": true,
+      "bays": false
+    },
+    {
+      "id": "w1170968777",
+      "kind": "car_park",
+      "outline": [[-203.76, 254.24],[-203.71, 256.64],[-200.34, 258.15],[-200.38, 255.98]
+      ],
+      "surface": "paving",
+      "height": 0.12,
+      "kerb": 0.15,
+      "join": 2.5,
+      "over_roads": false,
+      "open_to_road": true,
+      "bays": false
+    },
+    {
+      "id": "w1170968783",
+      "kind": "car_park",
+      "outline": [[-200.39, 185.57],[-198.79, 183.31],[-131.57, 157.37],[-128.69, 158.01]
+      ],
+      "surface": "asphalt",
+      "height": 0.12,
+      "kerb": 0.15,
+      "join": 2.5,
+      "over_roads": false,
+      "open_to_road": true,
+      "bays": false
+    },
+    {
+      "id": "w1172180858",
+      "kind": "car_park",
+      "outline": [[-153.11, -85.22],[-141.27, -64.92],[-137.69, -58.46],[-132.65, -49.33],[-110.71, -11.4],[-101.96, 3.58],[-103.68, 4.5],[-108.02, 7.09],[-118.41, -11.11],[-159.25, -81.75]
+      ],
+      "height": 0.12,
+      "kerb": 0.15,
+      "join": 2,
+      "over_roads": false,
+      "open_to_road": false,
+      "bays": true
+    }
+  ],
+  "crossings": [
+    {
+      "at": [36.54, 9.81],
+      "width": 4,
+      "stripes": true
+    },
+    {
+      "at": [48.76, 86.83],
+      "width": 4,
+      "stripes": true
+    },
+    {
+      "at": [4.98, 128.12],
+      "width": 4,
+      "stripes": true
+    },
+    {
+      "at": [32.62, 116.6],
+      "width": 4,
+      "stripes": true
+    },
+    {
+      "at": [32.59, 41.4],
+      "width": 4,
+      "stripes": true
+    },
+    {
+      "at": [-0.67, 30.19],
+      "width": 4,
+      "stripes": true
+    },
+    {
+      "at": [-29.23, 36.71],
+      "width": 4,
+      "stripes": true
+    },
+    {
+      "at": [269.87, -14.37],
+      "width": 4,
+      "stripes": true
+    },
+    {
+      "at": [-109.51, 157.99],
+      "width": 4,
+      "stripes": true
+    },
+    {
+      "at": [47.03, 237.05],
+      "width": 4,
+      "stripes": true
+    },
+    {
+      "at": [-82.33, -92.38],
+      "width": 4,
+      "stripes": true
+    },
+    {
+      "at": [257.39, 11.16],
+      "width": 4,
+      "stripes": true
+    },
+    {
+      "at": [275.53, -0.71],
+      "width": 4,
+      "stripes": true
+    },
+    {
+      "at": [53.06, 219.94],
+      "width": 4,
+      "stripes": true
+    },
+    {
+      "at": [73.96, 224.16],
+      "width": 4,
+      "stripes": true
+    },
+    {
+      "at": [228.65, 22.14],
+      "width": 4,
+      "stripes": false
+    },
+    {
+      "at": [-215.57, 193.65],
+      "width": 4,
+      "stripes": true
+    },
+    {
+      "at": [-206.93, 196.01],
+      "width": 4,
+      "stripes": true
+    },
+    {
+      "at": [-106.8, 258.11],
+      "width": 4,
+      "stripes": false
+    },
+    {
+      "at": [-30.55, -20.58],
+      "width": 4,
+      "stripes": true
+    },
+    {
+      "at": [61.07, 216.8],
+      "width": 4,
+      "stripes": true
+    }
+  ],
+  "kerb_drops": []
+}

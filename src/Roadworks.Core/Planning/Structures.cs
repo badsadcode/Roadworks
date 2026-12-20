@@ -18,34 +18,50 @@ internal static class Structures
     /// </summary>
     public sealed record Cut(P2 A, P2 B, List<P2> Points);
 
-    private sealed record Part(Chain Chain, Structure Kind, double Rise);
+    private sealed record Part(Chain Chain, Structure Kind, double Rise, bool Track);
+
+    /// <summary>A stretch of a chain that is all ground, all bridge or all tunnel.</summary>
+    private sealed record Run(double From, double To, Structure Kind, double Rise);
 
     private static bool IsCut(Node n) => n.Id == "cut" && n.Kind == NodeKind.OpenEnd;
     private static Node Stop(Chain c, double s) => new() { Id = "cut", At = c.PointAt(s), Kind = NodeKind.OpenEnd };
 
-    public static (List<Layer> Layers, List<Cut> Cuts) Split(Recipe recipe, List<Chain> chains, Func<double, double, double> ground, bool flat, List<string> remarks)
+    /// <param name="deck">The height of a bridge's surface near a spot, where the caller knows it; null, or null there: worked out here.</param>
+    public static (List<Layer> Layers, List<Cut> Cuts) Split(Recipe recipe, List<Chain> roads, List<Chain> tracks, Func<double, double, double> ground, Func<double, double, double?>? deck, bool flat, List<string> remarks)
     {
         var cuts = new List<Cut>();
-        int index = chains.Count;
+        int index = roads.Count + tracks.Count;
+        var chains = roads.Select(c => (Chain: c, Track: false, Runs: RunsOf(c, roads, false, remarks))).Concat(tracks.Select(c => (Chain: c, Track: true, Runs: RunsOf(c, tracks, true, remarks)))).ToList();
+        Align(chains);
         var parts = new List<Part>();
-        foreach (var c in chains) parts.AddRange(CutUp(c, chains, cuts, ref index, remarks));
+        foreach (var (c, track, runs) in chains) parts.AddRange(CutUp(c, track, runs, cuts, ref index));
+        static List<Chain> Of(IEnumerable<Part> parts, bool track) => parts.Where(p => p.Track == track).Select(p => p.Chain).ToList();
+        var onGround = parts.Where(p => p.Kind == Structure.Ground).ToList();
         var layers = new List<Layer>
         {
             new()
             {
-                Name = "ground", Kind = LayerKind.Ground, Height = ground, Flat = flat,
-                Chains = parts.Where(p => p.Kind == Structure.Ground).Select(p => p.Chain).ToList(),
+                Name = "ground", Kind = LayerKind.Ground, Height = ground, Flat = flat, Chains = Of(onGround, false), Tracks = new(Of(onGround, true)),
                 Areas = recipe.Areas, Crossings = recipe.Crossings, KerbDrops = recipe.KerbDrops, Driveways = ChainBuilder.Build(recipe, true),
             },
         };
         int n = 0;
-        foreach (var group in Connected(parts.Where(p => p.Kind == Structure.Bridge).ToList()))
-            layers.Add(new() { Name = $"bridge_{++n}", Kind = LayerKind.Bridge, Chains = group.Select(p => p.Chain).ToList(), Height = new Profile(group, 1, ground).At });
+        var bridges = parts.Where(p => p.Kind == Structure.Bridge).ToList();
+        var pairs = SideBySide(bridges);
+        foreach (var group in Connected(bridges, pairs))
+        {
+            var mine = pairs.Where(p => group.Contains(p.A)).Select(p => (p.A.Chain, p.B.Chain)).ToList();
+            layers.Add(new()
+            {
+                Name = $"bridge_{++n}", Kind = LayerKind.Bridge, Chains = Of(group, false), Tracks = new(Of(group, true)), Pairs = mine,
+                Height = new Profile(group, 1, ground, deck, mine.Count > 0).At,
+            });
+        }
         n = 0;
-        foreach (var group in Connected(parts.Where(p => p.Kind == Structure.Tunnel).ToList()))
+        foreach (var group in Connected(parts.Where(p => p.Kind == Structure.Tunnel).ToList(), []))
         {
             n++;
-            var height = new Profile(group, -1, ground);
+            var height = new Profile(group, -1, ground, null, false);
             // a tunnel begins as an open cutting and gets its ceiling where it is deep enough
             var open = new List<Part>();
             var closed = new List<Part>();
@@ -63,12 +79,126 @@ internal static class Structures
                 }
             }
             int k = 0;
-            foreach (var g in Connected(open)) layers.Add(new() { Name = $"cutting_{n}_{++k}", Kind = LayerKind.Trench, Chains = g.Select(p => p.Chain).ToList(), Height = height.At });
+            foreach (var g in Connected(open, [])) layers.Add(new() { Name = $"cutting_{n}_{++k}", Kind = LayerKind.Trench, Chains = g.Select(p => p.Chain).ToList(), Height = height.At });
             k = 0;
-            foreach (var g in Connected(closed)) layers.Add(new() { Name = $"tunnel_{n}_{++k}", Kind = LayerKind.Tunnel, Chains = g.Select(p => p.Chain).ToList(), Height = height.At });
+            foreach (var g in Connected(closed, [])) layers.Add(new() { Name = $"tunnel_{n}_{++k}", Kind = LayerKind.Tunnel, Chains = g.Select(p => p.Chain).ToList(), Height = height.At });
         }
         foreach (var l in layers) l.SeamPoints = cuts.SelectMany(c => c.Points).ToList();
         return (layers, cuts);
+    }
+
+    // ---- bridges that run side by side (D20)
+
+    /// <summary>Edges closer than this belong on one deck, metres.</summary>
+    internal const double SameDeck = 2.2;
+    /// <summary>Two bridges that begin within this distance of each other, along the road, begin on one line.</summary>
+    private const double SameStart = 15;
+
+    private static int LevelAt(Chain c, double s) => c.SectionAt(s).Road.Layer ?? 1;
+
+    /// <summary>How far out everything beside the chain goes, from its middle.</summary>
+    private static double Reach(Chain c, double s, bool right) => c.Half(s) + c.Edge(s, right).Outermost;
+
+    /// <summary>The nearest place on another chain, and the gap between what lies beside the two; null when they do not run alongside there.</summary>
+    internal static (double At, double Gap)? Beside(Chain a, double s, Chain b)
+    {
+        P2 p = a.PointAt(s), d = a.DirectionAt(s);
+        double least = double.MaxValue, at = 0;
+        int segment = 0;
+        for (int i = 0; i + 1 < b.Points.Count; i++)
+        {
+            double far = p.ToSegment(b.Points[i], b.Points[i + 1], out double t);
+            if (far >= least) continue;
+            least = far; segment = i; at = b.At[i] + t * (b.At[i + 1] - b.At[i]);
+        }
+        P2 e = (b.Points[segment + 1] - b.Points[segment]).Unit(), to = b.PointAt(at) - p;
+        if (Math.Abs(P2.Dot(d, e)) < 0.95 || (least > 0.5 && Math.Abs(P2.Dot(to, d)) > 0.3 * least)) return null;
+        double gap = least - Reach(a, s, P2.Cross(d, to) > 0) - Reach(b, at, P2.Cross(e, -to) > 0);
+        return (at, gap);
+    }
+
+    private static (P2 Min, P2 Max) Box(Chain c) => (new(c.Points.Min(p => p.X), c.Points.Min(p => p.Z)), new(c.Points.Max(p => p.X), c.Points.Max(p => p.Z)));
+    private static bool CloseBy((P2 Min, P2 Max) a, (P2 Min, P2 Max) b, double room) => a.Min.X < b.Max.X + room && b.Min.X < a.Max.X + room && a.Min.Z < b.Max.Z + room && b.Min.Z < a.Max.Z + room;
+
+    private static List<(Part A, Part B)> SideBySide(List<Part> bridges)
+    {
+        var pairs = new List<(Part, Part)>();
+        var boxes = bridges.Select(p => Box(p.Chain)).ToList();
+        for (int i = 0; i < bridges.Count; i++)
+            for (int j = 0; j < bridges.Count; j++)
+            {
+                var (a, b) = (bridges[i].Chain, bridges[j].Chain);
+                // every pair once, from the shorter one
+                if (i == j || a.Length > b.Length || (a.Length == b.Length && i > j) || !CloseBy(boxes[i], boxes[j], 60)) continue;
+                int n = Math.Max(2, (int)Math.Ceiling(a.Length / 2));
+                double along = Enumerable.Range(0, n).Count(k => (k + 0.5) / n * a.Length is var s && Beside(a, s, b) is { } q && q.Gap < SameDeck && LevelAt(a, s) == LevelAt(b, q.At)) * a.Length / n;
+                if (along >= Math.Min(12, a.Length / 2)) pairs.Add((bridges[i], bridges[j]));
+            }
+        return pairs;
+    }
+
+    /// <summary>
+    /// Bridges side by side that begin at about the same place are cut along one line, so that their common deck has one
+    /// straight end: the line of the widest road, which the others then follow.
+    /// </summary>
+    private static void Align(List<(Chain Chain, bool Track, List<Run> Runs)> chains)
+    {
+        var ends = new List<(int Chain, int Run, bool Up)>(); // Up: the bridge follows after it
+        for (int c = 0; c < chains.Count; c++)
+            for (int i = 0; i + 1 < chains[c].Runs.Count; i++)
+                switch (chains[c].Runs[i].Kind, chains[c].Runs[i + 1].Kind)
+                {
+                    case (Structure.Ground, Structure.Bridge): ends.Add((c, i, true)); break;
+                    case (Structure.Bridge, Structure.Ground): ends.Add((c, i, false)); break;
+                }
+        double AtOf((int Chain, int Run, bool Up) e) => chains[e.Chain].Runs[e.Run].To;
+        // the widest first; a track never leads a road
+        ends = ends.OrderBy(e => chains[e.Chain].Track).ThenByDescending(e => Math.Round(chains[e.Chain].Chain.Half(AtOf(e)), 3)).ThenBy(e => e.Chain).ThenBy(e => e.Run).ToList();
+        var done = new HashSet<(int, int)>();
+        foreach (var first in ends)
+        {
+            if (!done.Add((first.Chain, first.Run))) continue;
+            var lead = chains[first.Chain].Chain;
+            P2 at = lead.PointAt(AtOf(first)), across = lead.Across(AtOf(first)).Unit(), way = new(across.Z, -across.X);
+            // neighbours of neighbours as well
+            var group = new List<(int Chain, int Run, bool Up)> { first };
+            for (int g = 0; g < group.Count; g++)
+                foreach (var e in ends)
+                {
+                    var (c, _, runs) = chains[e.Chain];
+                    var other = chains[group[g].Chain].Chain;
+                    double mine = AtOf(e), its = AtOf(group[g]);
+                    if (done.Contains((e.Chain, e.Run)) || c == other || P2.Distance(c.PointAt(mine), other.PointAt(its)) > 40) continue;
+                    if (LevelAt(c, mine + (e.Up ? 0.01 : -0.01)) != LevelAt(other, its + (group[g].Up ? 0.01 : -0.01))) continue;
+                    // both must go up the same way
+                    if (P2.Dot(c.DirectionAt(mine) * (e.Up ? 1 : -1), other.DirectionAt(its) * (group[g].Up ? 1 : -1)) < 0.95) continue;
+                    if ((Beside(c, mine, other) ?? Beside(other, its, c)) is not { Gap: < SameDeck }) continue;
+                    if (OnLine(c, mine) is not { } s || s < runs[e.Run].From + 6 || s > runs[e.Run + 1].To - 6) continue;
+                    done.Add((e.Chain, e.Run));
+                    group.Add(e);
+                    (runs[e.Run], runs[e.Run + 1]) = (runs[e.Run] with { To = s }, runs[e.Run + 1] with { From = s });
+                    // cut at a slant, so that the cut lies on the line; not when a bend is so near that the slant would reach past it
+                    double dot = P2.Dot(across, c.DirectionAt(s).Right), reach = Math.Max(Reach(c, s, true), Reach(c, s, false)) + 0.5;
+                    double bend = c.At.Where(q => Math.Abs(q - s) > 1e-6).Min(q => Math.Abs(q - s));
+                    if (Math.Abs(dot) > 0.9 && reach * Math.Sqrt(Math.Max(0, 1 / (dot * dot) - 1)) < 0.7 * bend) c.Slant(s, across * (1 / dot));
+                }
+
+            // where a chain crosses the line, near a place
+            double? OnLine(Chain c, double near)
+            {
+                double? best = null;
+                for (int k = 0; k + 1 < c.Points.Count; k++)
+                {
+                    double p = P2.Dot(c.Points[k] - at, way), q = P2.Dot(c.Points[k + 1] - at, way);
+                    if (p > 0 == q > 0) continue;
+                    double s = c.At[k] + p / (p - q) * (c.At[k + 1] - c.At[k]);
+                    // a place hardly off a point of the line is that point: a stretch of a millimetre is no use to anybody
+                    if (s - c.At[k] < 0.02) s = c.At[k]; else if (c.At[k + 1] - s < 0.02) s = c.At[k + 1];
+                    if (Math.Abs(s - near) < SameStart && (best == null || Math.Abs(s - near) < Math.Abs(best.Value - near))) best = s;
+                }
+                return best;
+            }
+        }
     }
 
     private static Cut LineAt(Chain c, double s)
@@ -96,11 +226,11 @@ internal static class Structures
         return new(c.Beside(s, -Out(false)), c.Beside(s, Out(true)), at.Select(o => c.Beside(s, o)).ToList());
     }
 
-    private static List<Part> CutUp(Chain c, List<Chain> all, List<Cut> cuts, ref int index, List<string> remarks)
+    /// <summary>What becomes of a chain: which stretches stay on the ground, which are bridges and tunnels.</summary>
+    private static List<Run> RunsOf(Chain c, List<Chain> all, bool track, List<string> remarks)
     {
-        if (c.Sections.All(s => s.Road.Structure == Structure.Ground)) return [new(c, Structure.Ground, 0)];
-        var runs = new List<(double From, double To, Structure Kind, double Rise)>();
-        foreach (var s in c.Sections) runs.Add((s.Start, s.End, s.Road.Structure, s.Road.Structure == Structure.Ground ? 0 : s.Road.Rise ?? 6.5));
+        if (c.Sections.All(s => s.Road.Structure == Structure.Ground)) return [new(0, c.Length, Structure.Ground, 0)];
+        var runs = c.Sections.Select(s => new Run(s.Start, s.End, s.Road.Structure, s.Road.Structure == Structure.Ground ? 0 : s.Road.Rise ?? 6.5)).ToList();
         Merge();
         // at a junction with roads on the ground, the first metres stay on the ground as well
         for (int i = 0; i < runs.Count; i++)
@@ -110,32 +240,22 @@ internal static class Structures
             double a = i == 0 ? Keep(c.From, true) : 0, b = i == runs.Count - 1 ? Keep(c.To, false) : 0;
             if (to - from - a - b < 12)
             {
-                remarks.Add($"Road \"{c.SectionAt((from + to) / 2).Road.Id}\" is too short to be a {kind.ToString().ToLowerInvariant()}; it stays on the ground.");
-                runs[i] = (from, to, Structure.Ground, 0);
+                remarks.Add($"{(track ? "Track" : "Road")} \"{c.SectionAt((from + to) / 2).Road.Id}\" is too short to be a {kind.ToString().ToLowerInvariant()}; it stays on the ground.");
+                runs[i] = new(from, to, Structure.Ground, 0);
                 continue;
             }
-            runs[i] = (from + a, to - b, kind, rise);
-            if (b > 0) runs.Insert(i + 1, (to - b, to, Structure.Ground, 0));
-            if (a > 0) runs.Insert(i++, (from, from + a, Structure.Ground, 0));
+            runs[i] = new(from + a, to - b, kind, rise);
+            if (b > 0) runs.Insert(i + 1, new(to - b, to, Structure.Ground, 0));
+            if (a > 0) runs.Insert(i++, new(from, from + a, Structure.Ground, 0));
         }
         Merge();
-        if (runs.Count == 1) return [new(c, runs[0].Kind, runs[0].Rise)];
-        var parts = new List<Part>();
-        var before = c.From;
-        for (int i = 0; i < runs.Count; i++)
-        {
-            var after = i == runs.Count - 1 ? c.To : Stop(c, runs[i].To);
-            parts.Add(new(c.Slice(index++, runs[i].From, runs[i].To, before, after), runs[i].Kind, runs[i].Rise));
-            if (i + 1 < runs.Count) cuts.Add(LineAt(c, runs[i].To));
-            before = after;
-        }
-        return parts;
+        return runs;
 
         void Merge()
         {
             for (int i = 0; i + 1 < runs.Count;)
                 if (runs[i].Kind != runs[i + 1].Kind) i++;
-                else { runs[i] = (runs[i].From, runs[i + 1].To, runs[i].Kind, Math.Max(runs[i].Rise, runs[i + 1].Rise)); runs.RemoveAt(i + 1); }
+                else { runs[i] = new(runs[i].From, runs[i + 1].To, runs[i].Kind, Math.Max(runs[i].Rise, runs[i + 1].Rise)); runs.RemoveAt(i + 1); }
         }
 
         double Keep(Node n, bool atStart)
@@ -155,13 +275,28 @@ internal static class Structures
         }
     }
 
-    /// <summary>Groups of parts that hang together at junctions of their own.</summary>
-    private static List<List<Part>> Connected(List<Part> parts)
+    private static List<Part> CutUp(Chain c, bool track, List<Run> runs, List<Cut> cuts, ref int index)
+    {
+        if (runs.Count == 1) return [new(c, runs[0].Kind, runs[0].Rise, track)];
+        var parts = new List<Part>();
+        var before = c.From;
+        for (int i = 0; i < runs.Count; i++)
+        {
+            var after = i == runs.Count - 1 ? c.To : Stop(c, runs[i].To);
+            parts.Add(new(c.Slice(index++, runs[i].From, runs[i].To, before, after), runs[i].Kind, runs[i].Rise, track));
+            if (i + 1 < runs.Count) cuts.Add(LineAt(c, runs[i].To));
+            before = after;
+        }
+        return parts;
+    }
+
+    /// <summary>Groups of parts that hang together at junctions of their own, or lie side by side.</summary>
+    private static List<List<Part>> Connected(List<Part> parts, List<(Part A, Part B)> pairs)
     {
         var groups = new List<List<Part>>();
         foreach (var p in parts)
         {
-            var mine = groups.Where(g => g.Any(q => Ends(q).Intersect(Ends(p)).Any())).ToList();
+            var mine = groups.Where(g => g.Any(q => Ends(q).Intersect(Ends(p)).Any() || pairs.Contains((p, q)) || pairs.Contains((q, p)))).ToList();
             groups.RemoveAll(mine.Contains);
             groups.Add(mine.SelectMany(g => g).Append(p).ToList());
         }
@@ -173,6 +308,8 @@ internal static class Structures
     /// How high a bridge or tunnel is: the straight line between the ground at its ends, plus the rise, which grows
     /// smoothly from nothing at the ends to all of it at the middle. With more than two ends every one pulls as strongly
     /// as it is near, so that a junction on a bridge has one height for all its roads.
+    /// Where the caller knows how high the deck is, that counts instead. The only thing added is what brings the deck to
+    /// the ground's height at its ends, where the two may differ a little (D21).
     /// </summary>
     private sealed class Profile
     {
@@ -182,16 +319,31 @@ internal static class Structures
         private readonly List<Chain> _chains;
         private readonly double _rise, _middle;
         private readonly Func<double, double, double> _ground;
+        private readonly bool _shared;
+        /// <summary>The deck's own height along each chain, at even distances, for chains where it is known.</summary>
+        private readonly Dictionary<Chain, double[]> _known = [];
+        /// <summary>For each end: how much higher the ground is than the known deck, over which length that fades, and whether the bridge meets the ground there.</summary>
+        private readonly List<(double Off, double Over, bool Meets)> _fade = [];
 
-        public Profile(List<Part> parts, int sign, Func<double, double, double> ground)
+        /// <param name="shared">Several roads side by side on one deck: between them the height runs over from one to the other.</param>
+        public Profile(List<Part> parts, int sign, Func<double, double, double> ground, Func<double, double, double?>? deck, bool shared)
         {
             _ground = ground;
+            _shared = shared;
             _chains = parts.Select(p => p.Chain).ToList();
             _rise = parts.Max(p => p.Rise) * sign;
+            if (deck != null) foreach (var c in _chains) if (Ask(c, deck) is { } h) _known[c] = h;
             var ends = new List<Node>();
             foreach (var c in _chains)
                 foreach (var (n, cut, s) in new[] { (c.From, c.CutStart, 0.0), (c.To, c.CutEnd, c.Length) })
-                    if (cut) { ends.Add(n); var p = c.PointAt(s); _ends.Add(ground(p.X, p.Z)); }
+                {
+                    if (!cut) continue;
+                    ends.Add(n);
+                    var p = c.PointAt(s);
+                    _ends.Add(ground(p.X, p.Z));
+                    // where only the map ends, a bridge whose height is known stays up
+                    _fade.Add((_known.ContainsKey(c) && IsCut(n) ? _ends[^1] - Known(c, s) : 0, 1, IsCut(n) || !_known.ContainsKey(c)));
+                }
             // distance along the roads from every end to every node
             foreach (var c in _chains) _far[c] = (new double[ends.Count], new double[ends.Count]);
             for (int e = 0; e < ends.Count; e++)
@@ -214,14 +366,58 @@ internal static class Structures
                     P2 a = c.Points[i], b = c.Points[i + 1], m = new(room, room);
                     _grid.Add(new P2(Math.Min(a.X, b.X), Math.Min(a.Z, b.Z)) - m, new P2(Math.Max(a.X, b.X), Math.Max(a.Z, b.Z)) + m, (c, i));
                 }
+            // the difference fades slowly enough to be no hump: four centimetres a metre at most, where there is room
+            for (int e = 0; e < _fade.Count; e++)
+            {
+                double room = double.PositiveInfinity;
+                for (int o = 0; o < ends.Count; o++)
+                    foreach (var c in _chains)
+                        if (o != e && (c.From == ends[o] || c.To == ends[o])) room = Math.Min(room, c.From == ends[o] ? _far[c].Start[e] : _far[c].End[e]);
+                _fade[e] = _fade[e] with { Over = Math.Max(1, Math.Min(Math.Max(10, Math.Abs(_fade[e].Off) * 1.5 / 0.04), room / 2)) };
+            }
             _middle = _ends.Count == 0 ? 1 : Math.Max(1, _chains.Max(c => Enumerable.Range(0, 41).Max(i => Enumerable.Range(0, _ends.Count).Min(e => Far(c, c.Length * i / 40, e)))));
+        }
+
+        /// <summary>Asks for the deck's height every metre. Gaps are bridged in a straight line; null when nothing at all is known.</summary>
+        private static double[]? Ask(Chain c, Func<double, double, double?> deck)
+        {
+            int n = Math.Max(1, (int)Math.Ceiling(c.Length)), last = -1;
+            var h = new double[n + 1];
+            for (int i = 0; i <= n; i++)
+            {
+                var p = c.PointAt(c.Length * i / n);
+                if (deck(p.X, p.Z) is not { } y || !double.IsFinite(y)) continue;
+                h[i] = y;
+                for (int k = last + 1; k < i; k++) h[k] = last < 0 ? y : h[last] + (y - h[last]) * (k - last) / (i - last);
+                last = i;
+            }
+            if (last < 0) return null;
+            for (int k = last + 1; k <= n; k++) h[k] = h[last];
+            return h;
+        }
+
+        private double Known(Chain c, double s)
+        {
+            var h = _known[c];
+            double at = Math.Clamp(s / c.Length, 0, 1) * (h.Length - 1);
+            int i = Math.Min((int)at, h.Length - 2);
+            return h[i] + (h[i + 1] - h[i]) * (at - i);
         }
 
         private double Far(Chain c, double s, int e) => Math.Min(_far[c].Start[e] + s, _far[c].End[e] + c.Length - s);
 
+        private bool Floats(Chain c) => _far[c].Start.All(double.IsInfinity);
+
         private double Along(Chain c, double s)
         {
-            if (_ends.Count == 0) { var p = c.PointAt(s); return _ground(p.X, p.Z) + _rise; }
+            if (_known.ContainsKey(c))
+            {
+                double h = Known(c, s);
+                for (int e = 0; e < _ends.Count; e++)
+                    if (_fade[e].Off != 0 && 1 - Far(c, s, e) / _fade[e].Over is > 0 and var u) h += _fade[e].Off * u * u * (3 - 2 * u);
+                return h;
+            }
+            if (Floats(c)) { var p = c.PointAt(s); return _ground(p.X, p.Z) + _rise; }
             double sum = 0, weight = 0, near = double.PositiveInfinity;
             for (int e = 0; e < _ends.Count; e++)
             {
@@ -237,21 +433,32 @@ internal static class Structures
         public double At(double x, double z)
         {
             var p = new P2(x, z);
-            Chain? chain = null;
-            double least = double.MaxValue, s = 0;
+            var found = new List<(Chain Chain, double Far, double S)>();
             void Try(Chain c, int i)
             {
-                double d = p.ToSegment(c.Points[i], c.Points[i + 1], out double t);
-                if (d >= least) return;
-                least = d; chain = c; s = c.At[i] + t * (c.At[i + 1] - c.At[i]);
+                double d = p.ToSegment(c.Points[i], c.Points[i + 1], out double t), s = c.At[i] + t * (c.At[i + 1] - c.At[i]);
+                int k = found.FindIndex(f => f.Chain == c);
+                if (k < 0) found.Add((c, d, s)); else if (d < found[k].Far) found[k] = (c, d, s);
             }
             foreach (var (c, i) in _grid.In(p, p)) Try(c, i);
-            if (chain == null) foreach (var c in _chains) for (int i = 0; i + 1 < c.Points.Count; i++) Try(c, i);
-            double h = Along(chain!, s);
-            // a deck is level across, the ground is not: near its ends the deck leans into the ground's slope
-            for (int e = 0; e < _ends.Count; e++)
-                if (1 - Far(chain!, s, e) / 15 is > 0 and var lean) { var c = chain!.PointAt(s); h += (_ground(x, z) - _ground(c.X, c.Z)) * lean; }
-            return h;
+            if (found.Count == 0) foreach (var c in _chains) for (int i = 0; i + 1 < c.Points.Count; i++) Try(c, i);
+            // a road whose height the game does not know follows a neighbour whose height it does
+            if (_known.Count > 0 && found.Any(f => _known.ContainsKey(f.Chain))) found.RemoveAll(f => !_known.ContainsKey(f.Chain));
+            // and one that comes down to the ground nowhere follows a neighbour that does
+            else if (_shared && found.Any(f => !Floats(f.Chain))) found.RemoveAll(f => Floats(f.Chain));
+            if (!_shared || found.Count == 1) { var (c, _, s) = found.MinBy(f => f.Far); return Of(c, s); }
+            double sum = 0, weight = 0;
+            foreach (var (c, d, s) in found) { double w = 1 / (d * d + 0.25); sum += w * Of(c, s); weight += w; }
+            return sum / weight;
+
+            double Of(Chain chain, double s)
+            {
+                double h = Along(chain, s);
+                // a deck is level across, the ground is not: near its ends the deck leans into the ground's slope
+                for (int e = 0; e < _ends.Count; e++)
+                    if (_fade[e].Meets && 1 - Far(chain, s, e) / 15 is > 0 and var lean) { var c = chain.PointAt(s); h += (_ground(x, z) - _ground(c.X, c.Z)) * lean; }
+                return h;
+            }
         }
 
         /// <summary>Cuts a tunnel's road into open and covered stretches.</summary>
@@ -319,6 +526,16 @@ internal static class Structures
         // points that two sheets share must not move any more
         var shared = cuts.Count == 0 ? [] : plans.SelectMany(p => p.Vertices.Where(v => cuts.Any(c => v.ToP2().ToSegment(c.A, c.B, out _) < 0.06)).Distinct()).GroupBy(v => v).Where(g => g.Count() > 1).Select(g => g.Key).ToHashSet();
         foreach (var p in plans) PlanRepair.Run(p, shared.Contains);
+        // matching can merge a bed's point into a raised one beside it: the bed stays low
+        foreach (var p in plans) Lower(p);
+    }
+
+    /// <summary>Everything comes down to a track's bed: no step beside the rails.</summary>
+    private static void Lower(Plan plan)
+    {
+        var lift = (List<double>)plan.Lift;
+        for (int t = 0; t < plan.Triangles.Count; t++)
+            if (plan.Owner[t].Kind == Kind.Track) { var (a, b, c) = plan.Triangles[t]; lift[a] = lift[b] = lift[c] = 0; }
     }
 
     /// <summary>Drops vertices that no triangle uses any more.</summary>

@@ -1,7 +1,7 @@
 # Roadworks
 
 Points, lines and road types in; **game-ready roads without gaps** out. Roads, bends, junctions of any shape, roundabouts,
-kerbs, pavements, bike lanes, medians, squares, car parks, crossings, bridges and tunnels, drawn by hand in a small editor or
+kerbs, pavements, bike lanes, medians, squares, car parks, crossings, tram tracks, bridges and tunnels, drawn by hand in a small editor or
 read from OpenStreetMap. A [Bad Ideas Works](https://github.com/badsadcode) library in C#, made for Baltic Drive and MIST, tied to neither.
 
 ![Central Warsaw](docs/pictures/warsaw_srodmiescie.png)
@@ -12,7 +12,7 @@ Other road tools make a surface per road and then try to fit them together. Road
 sheet of paper, so that every spot belongs to exactly one thing, and only then builds it. There is nothing to fit. One page
 about the idea: [docs/CONCEPT.md](docs/CONCEPT.md).
 
-**Status:** the library, the editor and the map import work. Roadworks is not in any of the games yet: [docs/ROADMAP.md](docs/ROADMAP.md).
+**Status:** the library, the editor and the map import work. MIST tries it out in two parts of Warsaw: [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ## The editor
 
@@ -42,7 +42,8 @@ a GLB (surfaces by material and layer, collision), a coarser GLB for the distanc
 and a manifest. `roadworks help` lists the rest. Recipes are plain JSON: [docs/RECIPE_FORMAT.md](docs/RECIPE_FORMAT.md). Real places:
 [docs/OSM.md](docs/OSM.md).
 
-In a game: reference `src/Roadworks.Core` and call `Roadbuilder.Build(recipe, options, (x, z) => height)`.
+In a game: reference `src/Roadworks.Core` and call `Roadbuilder.Build(recipe, options, (x, z) => height)`, with the heights of
+bridge decks as a fourth argument if the game knows them.
 
 ## What it makes
 
@@ -50,6 +51,10 @@ In a game: reference `src/Roadworks.Core` and call `Roadbuilder.Build(recipe, op
 
 The same spots in MIST today and from Roadworks: [docs/pictures/mist_and_roadworks.jpg](docs/pictures/mist_and_roadworks.jpg).
 Beside NoorRoads: [docs/pictures/noorroads_and_roadworks.png](docs/pictures/noorroads_and_roadworks.png).
+
+![Rondo Dmowskiego with its tram tracks](docs/pictures/rondo_dmowskiego.png)
+
+*Rondo Dmowskiego: rails in the asphalt, a bed of their own across the island. Map data © OpenStreetMap contributors.*
 
 ## Numbers
 
