@@ -81,3 +81,9 @@ and drawn. `roadworks torture <first seed> <count>` runs as many as you like.
 
 Uses [NetTopologySuite](https://github.com/NetTopologySuite/NetTopologySuite) (BSD-3) and, for the editor,
 [Avalonia](https://avaloniaui.net) (MIT). Why things are the way they are: [docs/DECISIONS.md](docs/DECISIONS.md).
+
+## Licence
+
+[MIT](LICENSE), © 2026 Bad Ideas Works. The real places in `samples/places` and the pictures of Warsaw are made from
+OpenStreetMap data, © OpenStreetMap contributors, under the [ODbL](https://opendatacommons.org/licenses/odbl/); anything you make from
+map data yourself needs that credit line too.

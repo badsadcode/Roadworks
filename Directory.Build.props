@@ -8,6 +8,7 @@
     <Authors>Bad Ideas Works</Authors>
     <Product>Roadworks</Product>
     <Version>0.2.0</Version>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <InvariantGlobalization>true</InvariantGlobalization>
   </PropertyGroup>
 </Project>
