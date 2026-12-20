@@ -68,7 +68,9 @@ public static class ResultCheck
         foreach (var (a, b) in rim)
         {
             grid.Along(v[a], v[b], 10, near);
-            foreach (int w in near) if (w != a && w != b) Say("Crack: a vertex lies on an outer edge it does not belong to", w);
+            // the tip of the triangle standing on this edge may be close to it: that triangle fills what is between them
+            var (p, q, r) = plan.Triangles[edges[(a, b)]];
+            foreach (int w in near) if (w != a && w != b && w != p && w != q && w != r) Say("Crack: a vertex lies on an outer edge it does not belong to", w);
         }
         // no two triangles anywhere on the same ground, measured by another library's hands: the area of all triangles
         // together must be the area of the shape they cover
@@ -162,9 +164,9 @@ public static class ResultCheck
                 foreach (var (other, points) in ends)
                 {
                     if (layer == other) continue;
-                    int cracks = points.SelectMany(e => new[] { e.U, e.V }).Distinct().Count(q =>
-                        !edges.Any(e => e.U == q || e.V == q) && edges.Any(e => q.ToP2().ToSegment(e.U.ToP2(), e.V.ToP2(), out double t) < 0.03 && t is > 0 and < 1));
-                    if (cracks > 0) bad.Add(FormattableString.Invariant($"{layer} and {other} do not end on the same points at ({seam.A.X:0.0}, {seam.A.Z:0.0}): {cracks} differ."));
+                    var cracks = points.SelectMany(e => new[] { e.U, e.V }).Distinct().Where(q =>
+                        !edges.Any(e => e.U == q || e.V == q) && edges.Any(e => q.ToP2().ToSegment(e.U.ToP2(), e.V.ToP2(), out double t) < 0.03 && t is > 0 and < 1)).ToList();
+                    if (cracks.Count > 0) bad.Add($"{layer} has no corner where {other} has one, at {string.Join(" ", cracks.Take(3).Select(q => q.ToP2()))}.");
                 }
         }
     }

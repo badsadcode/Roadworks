@@ -285,7 +285,10 @@ internal static class Structures
     public static void Weld(List<Cut> cuts, List<Plan> plans)
     {
         foreach (var cut in cuts)
+        // a later match can change the edge an earlier one was made on, so the seam is gone over until nothing is left
+        for (int sweep = 0; sweep < 4; sweep++)
         {
+            bool rest = false;
             var sides = plans.Select(p => new Seam(p, cut)).Where(s => s.Points.Count > 0).ToList();
             for (int i = 0; i < sides.Count; i++)
                 for (int j = i + 1; j < sides.Count; j++)
@@ -299,11 +302,23 @@ internal static class Structures
                         if (!Agree(a, p, b, q, a.At(p), b.At(q))) continue;
                         taken.Add(p); taken.Add(~q);
                     }
-                    foreach (int p in a.Points.Where(p => !taken.Contains(p)).ToList()) if (!b.Insert(a, p) && !a.Merge(p)) b.Insert(a, p, 0.0035);
-                    foreach (int q in b.Points.Where(q => !taken.Contains(~q) && !a.Has(b, q)).ToList()) if (!a.Insert(b, q) && !b.Merge(q)) a.Insert(b, q, 0.0035);
+                    foreach (int p in a.Points.Where(p => !taken.Contains(p) && b.Beside(a.At(p))).ToList())
+                    {
+                        rest = true;
+                        if (!b.Insert(a, p) && !a.Merge(p) && !b.Insert(a, p, Any) && !b.Fill(a, p)) a.Merge(p, Any);
+                    }
+                    foreach (int q in b.Points.Where(q => !taken.Contains(~q) && !a.Has(b, q) && a.Beside(b.At(q))).ToList())
+                    {
+                        rest = true;
+                        if (!a.Insert(b, q) && !b.Merge(q) && !a.Insert(b, q, Any) && !a.Fill(b, q)) b.Merge(q, Any);
+                    }
                 }
+            if (!rest) break;
         }
         foreach (var p in plans) Tidy(p);
+        // points that two sheets share must not move any more
+        var shared = cuts.Count == 0 ? [] : plans.SelectMany(p => p.Vertices.Where(v => cuts.Any(c => v.ToP2().ToSegment(c.A, c.B, out _) < 0.06)).Distinct()).GroupBy(v => v).Where(g => g.Count() > 1).Select(g => g.Key).ToHashSet();
+        foreach (var p in plans) PlanRepair.Run(p, shared.Contains);
     }
 
     /// <summary>Drops vertices that no triangle uses any more.</summary>
@@ -327,14 +342,18 @@ internal static class Structures
 
     /// <summary>How far a point may lie from the seam, or from its partner on the other side, metres.</summary>
     private const double Near = 0.035;
+    /// <summary>As a last resort a triangle may become this thin; <see cref="PlanRepair"/> sees to it afterwards.</summary>
+    private const double Any = 0.0002;
 
     /// <summary>Puts a point of each side in one common place: one of the two, or between them, wherever no triangle of either side suffers.</summary>
     private static bool Agree(Seam a, int p, Seam b, int q, P2 first, P2 second)
     {
+        // rather no thin triangle beside the seam; but a thin one is better than two points that do not meet
+        foreach (double thin in new[] { 0.011, 0.0035 })
         foreach (var at in new[] { first, second, (first + second) * 0.5 })
         {
             var m = Mm.From(at);
-            if (!a.CanMove(p, m) || !b.CanMove(q, m)) continue;
+            if (!a.CanMove(p, m, thin) || !b.CanMove(q, m, thin)) continue;
             a.Move(p, m, a.Height(p), a.Lift(p));
             b.Move(q, m, a.Height(p), a.Lift(p));
             return true;
@@ -375,6 +394,8 @@ internal static class Structures
         }
 
         public P2 At(int v) => _v[v].ToP2();
+        /// <summary>Whether a spot lies on one of this side's edges, between its ends.</summary>
+        public bool Beside(P2 p) => _edges.Any(e => Edge(e.T, e.I) is var (u, v) && p.ToSegment(At(u), At(v), out double t) < Near && t is > 0 and < 1);
         public bool Has(Seam other, int q) => Points.Any(p => _v[p] == other._v[q]);
 
         private (int, int) Edge(int t, int i)
@@ -412,7 +433,7 @@ internal static class Structures
         /// Takes out a point that the other side can do nothing with, because it is a few centimetres from a better one:
         /// the edge between the two shrinks to nothing, and the triangle on it goes.
         /// </summary>
-        public bool Merge(int gone)
+        public bool Merge(int gone, double thin = 0.004)
         {
             foreach (var (t, i) in _edges.OrderBy(e => Edge(e.T, e.I) is var (u, v) ? P2.Distance(At(u), At(v)) : 0).ToList())
             {
@@ -425,7 +446,7 @@ internal static class Structures
                 {
                     var (a, b, c) = _tri[q];
                     if (q == t || (a != gone && b != gone && c != gone)) continue;
-                    fine = Fine(_v[a == gone ? stay : a], _v[b == gone ? stay : b], _v[c == gone ? stay : c], 0.004);
+                    fine = Fine(_v[a == gone ? stay : a], _v[b == gone ? stay : b], _v[c == gone ? stay : c], thin);
                 }
                 if (!fine) continue;
                 // its two other neighbours now border each other
@@ -445,6 +466,30 @@ internal static class Structures
                 }
                 _tri.RemoveAt(last); _owner.RemoveAt(last); _across.RemoveRange(3 * last, 3);
                 Points.Remove(gone);
+                _edges.Clear();
+                _edges.AddRange(AllEdges());
+                return true;
+            }
+            return false;
+        }
+
+        /// <summary>When the other side's point lies a little outside this side's edge: one more triangle fills the notch.</summary>
+        public bool Fill(Seam other, int theirs)
+        {
+            P2 p = other.At(theirs);
+            foreach (var (t, i) in _edges)
+            {
+                var (u, v) = Edge(t, i);
+                if (p.ToSegment(At(u), At(v), out double at) > Near || at is <= 0 or >= 1 || !Fine(_v[v], _v[u], other._v[theirs], Any)) continue;
+                int m = _v.Count, n = _tri.Count;
+                _v.Add(other._v[theirs]);
+                _height.Add(other._height[theirs]);
+                _lift.Add(_lift[u] + (_lift[v] - _lift[u]) * at);
+                _tri.Add((v, u, m));
+                _owner.Add(_owner[t]);
+                _across.AddRange([-1, -1, t]);
+                _across[3 * t + i] = n;
+                Points.Add(m);
                 _edges.Clear();
                 _edges.AddRange(AllEdges());
                 return true;
