@@ -145,6 +145,7 @@ internal sealed class MarkingMesher
     private const float Above = 0.006f;
     private readonly Plan _plan;
     private readonly Grid<int> _grid = new(8);
+    private List<P2> _clipped = [], _other = [];
 
     /// <param name="plan">The ground.</param>
     /// <param name="everywhere">Whether things are laid on all of it, not only where vehicles drive.</param>
@@ -221,10 +222,11 @@ internal sealed class MarkingMesher
         foreach (int t in _grid.In(min, max))
         {
             var (a, b, c) = _plan.Triangles[t];
-            var shape = quad.ToList();
             P2 p = _plan.Vertices[a].ToP2(), q = _plan.Vertices[b].ToP2(), r = _plan.Vertices[c].ToP2();
-            Clip(ref shape, p, q); Clip(ref shape, q, r); Clip(ref shape, r, p);
-            if (shape.Count > 2 && P2.Area(shape) > 1e-6) cut.Add((t, shape));
+            _clipped.Clear();
+            _clipped.AddRange(quad);
+            Clip(p, q); Clip(q, r); Clip(r, p);
+            if (_clipped.Count > 2 && P2.Area(_clipped) > 1e-6) cut.Add((t, _clipped.ToList()));
         }
         if (cut.Count == 0) return;
         double covered = cut.Sum(s => P2.Area(s.Shape)), whole = P2.Area(quad);
@@ -260,13 +262,14 @@ internal sealed class MarkingMesher
             part.Normals.Add(normal);
             part.Uv.Add(new Vector2((float)p.X, (float)p.Z));
         }
-        for (int i = 1; i + 1 < shape.Count; i++) part.Indices.AddRange([first, first + i + 1, first + i]);
+        for (int i = 1; i + 1 < shape.Count; i++) part.Add(first, first + i + 1, first + i);
     }
 
     /// <summary>Keeps what lies to the right of a→b.</summary>
-    private static void Clip(ref List<P2> shape, P2 a, P2 b)
+    private void Clip(P2 a, P2 b)
     {
-        var result = new List<P2>(shape.Count + 1);
+        var (shape, result) = (_clipped, _other);
+        result.Clear();
         var d = b - a;
         for (int i = 0; i < shape.Count; i++)
         {
@@ -275,6 +278,6 @@ internal sealed class MarkingMesher
             if (sp >= 0) result.Add(p);
             if (sp > 0 && sq < 0 || sp < 0 && sq > 0) result.Add(P2.Lerp(p, q, sp / (sp - sq)));
         }
-        shape = result;
+        (_clipped, _other) = (result, shape);
     }
 }

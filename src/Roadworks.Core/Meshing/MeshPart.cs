@@ -20,6 +20,7 @@ public sealed class MeshPart(string material, string layer = "ground")
     public List<Vector2> Uv { get; } = [];
     public List<int> Indices { get; } = [];
     public int Triangles => Indices.Count / 3;
+    internal void Add(int a, int b, int c) { Indices.Add(a); Indices.Add(b); Indices.Add(c); }
 }
 
 /// <summary>Colours for materials, for files and pictures; games put their own textures on the material's name.</summary>

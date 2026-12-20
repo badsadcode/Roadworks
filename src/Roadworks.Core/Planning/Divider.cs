@@ -28,7 +28,13 @@ internal static class Divider
     public static Result Divide(IReadOnlyList<Claim> claims, int road, double deviation, bool dropKerbs, Func<P2, P2, double> bendsAt, Func<Ground, List<Ground>, P2, Ground> decide, IReadOnlyList<(P2, P2)> pins, IReadOnlyList<P2> nails)
     {
         if (claims.Count > Tag.Claims) throw new InvalidOperationException("Too many kinds of ground in one plan.");
-        var sheet = new Arrangement();
+        var sheet = Arrangement.Borrow();
+        try { return Divide(sheet, claims, road, deviation, dropKerbs, bendsAt, decide, pins, nails); }
+        finally { Arrangement.Return(sheet); }
+    }
+
+    private static Result Divide(Arrangement sheet, IReadOnlyList<Claim> claims, int road, double deviation, bool dropKerbs, Func<P2, P2, double> bendsAt, Func<Ground, List<Ground>, P2, Ground> decide, IReadOnlyList<(P2, P2)> pins, IReadOnlyList<P2> nails)
+    {
         sheet.Nail(nails);
         // the carriageway first: where vertices are merged, the earlier one keeps its place
         sheet.Add(claims[road].Shape, road);
@@ -39,8 +45,8 @@ internal static class Divider
         // ---- who owns what
         var lines = sheet.Lines;
         var (tri, map) = Triangulate(sheet.Points, lines.Select(l => (l.U, l.V)).ToList());
-        var tags = new Dictionary<(int, int), Tag>(lines.Count);
-        foreach (var (u, v, tag) in lines) tags[(map[u], map[v])] = tag;
+        var tags = new Dictionary<long, Tag>(lines.Count);
+        foreach (var (u, v, tag) in lines) tags[CellKey.Of(map[u], map[v])] = tag;
 
         var labels = new List<Ground> { default };
         var open = new List<bool> { false };
@@ -86,8 +92,8 @@ internal static class Divider
                 {
                     // t lies to the right of its own edge a→b; u to the left
                     int a = tri.Corner(t, (i + 1) % 3), b = tri.Corner(t, (i + 2) % 3);
-                    if (tags.TryGetValue((a, b), out var tag)) w -= tag;
-                    else if (tags.TryGetValue((b, a), out tag)) w += tag;
+                    if (tags.TryGetValue(CellKey.Of(a, b), out var tag)) w -= tag;
+                    else if (tags.TryGetValue(CellKey.Of(b, a), out tag)) w += tag;
                 }
                 wind[u] = w;
                 if (!read.TryGetValue(w, out int l)) read[w] = l = Read(w);
@@ -106,6 +112,7 @@ internal static class Divider
                 if (u < t || owner[u] == owner[t]) continue;
                 graph.Add(tri.Corner(t, (i + 1) % 3), tri.Corner(t, (i + 2) % 3), owner[t], owner[u]);
             }
+        Triangulation.Return(tri);
         graph.Simplify(deviation, nails.Select(Mm.From).ToHashSet());
         graph.Pin(pins);
         graph.Split(bendsAt);
@@ -123,6 +130,7 @@ internal static class Divider
             end.Thicken(0.02);
             // in a narrow strip a splinter can be unavoidable with the points there are; one more, opposite it, helps
             if (round == 3 || !graph.Widen(Splinters(end, map2))) break;
+            Triangulation.Return(end);
         }
         var belongs = Flood(end, final, map2);
 
@@ -148,6 +156,7 @@ internal static class Divider
         for (int t = 0; t < end.TriangleCount; t++)
             if (place[t] >= 0)
                 for (int i = 0; i < 3; i++) across.Add(end.Neighbour(t, i) is >= 0 and var u ? place[u] : -1);
+        Triangulation.Return(end);
         return new(verts, triangles, grounds, across);
     }
 
@@ -167,7 +176,7 @@ internal static class Divider
             max = new(Math.Max(max.X, p.X), Math.Max(max.Z, p.Z));
         }
         foreach (var (u, v) in lines) { Use(u); Use(v); }
-        var tri = new Triangulation(min, max);
+        var tri = Triangulation.Borrow(min, max);
         // rows of 20 m, back and forth: neighbours in the list are neighbours on the ground, which keeps searching short
         long Row(int i) => (points[i].Z - min.Z) / 20_000;
         foreach (int i in used.OrderBy(Row).ThenBy(i => Row(i) % 2 == 0 ? points[i].X : -points[i].X).ThenBy(i => points[i].Z))
@@ -304,13 +313,13 @@ internal static class Divider
     /// <summary>The owner of every triangle, read from the lines around it.</summary>
     private static int[] Flood(Triangulation tri, List<(int U, int V, int Right, int Left)> lines, int[] map)
     {
-        var sides = new Dictionary<(int, int), int>(lines.Count * 2);
-        foreach (var (u, v, right, left) in lines) { sides[(map[u], map[v])] = right; sides[(map[v], map[u])] = left; }
+        var sides = new Dictionary<long, int>(lines.Count * 2);
+        foreach (var (u, v, right, left) in lines) { sides[CellKey.Of(map[u], map[v])] = right; sides[CellKey.Of(map[v], map[u])] = left; }
         int n = tri.TriangleCount;
         var owner = new int[n];
         Array.Fill(owner, -1);
         var todo = new Stack<int>();
-        int Side(int t, int i) => sides[(tri.Corner(t, (i + 1) % 3), tri.Corner(t, (i + 2) % 3))];
+        int Side(int t, int i) => sides[CellKey.Of(tri.Corner(t, (i + 1) % 3), tri.Corner(t, (i + 2) % 3))];
         for (int s = 0; s < n; s++)
         {
             if (owner[s] >= 0) continue;

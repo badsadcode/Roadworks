@@ -525,39 +525,3 @@ internal readonly record struct KerbLine(P2 A, P2 B, double HA, double HB, doubl
 
 /// <summary>A stretch of kerb that is lowered to a height.</summary>
 internal sealed record Drop(Chain Chain, bool Right, double From, double To, double Height);
-
-/// <summary>Things with a box, found by place.</summary>
-internal sealed class Grid<T>(double cell)
-{
-    private readonly Dictionary<(int, int), List<int>> _cells = [];
-    private readonly List<(T Item, P2 Min, P2 Max)> _items = [];
-
-    private int Of(double v) => (int)Math.Floor(v / cell);
-
-    public void Add(P2 min, P2 max, T item)
-    {
-        int i = _items.Count;
-        _items.Add((item, min, max));
-        for (int x = Of(min.X); x <= Of(max.X); x++)
-            for (int z = Of(min.Z); z <= Of(max.Z); z++)
-                if (_cells.TryGetValue((x, z), out var l)) l.Add(i); else _cells[(x, z)] = [i];
-    }
-
-    /// <summary>Everything whose box touches this one, each thing once, in a fixed order. Several threads may ask at once.</summary>
-    public List<T> In(P2 min, P2 max)
-    {
-        var result = new List<T>();
-        int x0 = Of(min.X), x1 = Of(max.X), z0 = Of(min.Z), z1 = Of(max.Z);
-        var seen = x0 == x1 && z0 == z1 ? null : new HashSet<int>();
-        for (int x = x0; x <= x1; x++)
-            for (int z = z0; z <= z1; z++)
-                if (_cells.TryGetValue((x, z), out var l))
-                    foreach (int i in l)
-                    {
-                        if (seen != null && !seen.Add(i)) continue;
-                        var (item, a, b) = _items[i];
-                        if (a.X <= max.X && b.X >= min.X && a.Z <= max.Z && b.Z >= min.Z) result.Add(item);
-                    }
-        return result;
-    }
-}

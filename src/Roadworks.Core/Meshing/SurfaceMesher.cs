@@ -23,7 +23,7 @@ internal sealed class SurfaceMesher
     private readonly List<Structures.Cut> _cuts;
     private readonly Dictionary<string, MeshPart> _parts = [];
     private readonly Tracks _tracks;
-    private readonly Dictionary<(string, int, Level, Vector3, int), int> _made = [];
+    private readonly Dictionary<(MeshPart, int, Level, Vector3, int), int> _made = [];
 
     public SurfaceMesher(Plan plan, BuildOptions options, LayerKind kind, string layer, List<Structures.Cut> cuts, Func<double, double, double> ground, Tracks tracks)
     {
@@ -66,11 +66,11 @@ internal sealed class SurfaceMesher
 
     private int Vertex(string material, int v, Level level, Vector3 normal, Vector2 uv, bool share, int track = -1)
     {
-        if (share && _made.TryGetValue((material, v, level, normal, track), out int i)) return i;
         var part = Part(material);
+        if (share && _made.TryGetValue((part, v, level, normal, track), out int i)) return i;
         i = part.Positions.Count;
         part.Positions.Add(Point(v, level)); part.Normals.Add(normal); part.Uv.Add(uv);
-        if (share) _made[(material, v, level, normal, track)] = i;
+        if (share) _made[(part, v, level, normal, track)] = i;
         return i;
     }
 
@@ -110,7 +110,7 @@ internal sealed class SurfaceMesher
                 return Vertex(name, v, level, Vector3.Normalize(normals[v * Levels + (int)level]), uv, true, track?.Chain ?? -1);
             }
             int i = Make(a), j = Make(b), k = Make(c);
-            Part(name).Indices.AddRange(down ? [i, j, k] : [i, k, j]); // the plan turns right seen from above; upward faces turn left
+            if (down) Part(name).Add(i, j, k); else Part(name).Add(i, k, j); // the plan turns right seen from above; upward faces turn left
         }
     }
 
@@ -161,40 +161,56 @@ internal sealed class SurfaceMesher
             var f = new Vector3((float)d.Z, 0, (float)-d.X);
             return w.Inward ? -f : f;
         }
-        var starts = walls.ToLookup(w => (w.A, w.Top, w.Bottom));
-        var ends = walls.ToLookup(w => (w.B, w.Top, w.Bottom));
-        Vector3 Soft(Wall w, IEnumerable<Wall> others)
+        // for every vertex the walls that start and those that end there, in order
+        int n = _plan.Vertices.Count;
+        int[] starts = new int[n], ends = new int[n], nextStart = new int[walls.Count], nextEnd = new int[walls.Count];
+        Array.Fill(starts, -1); Array.Fill(ends, -1);
+        for (int i = walls.Count - 1; i >= 0; i--)
+        {
+            nextStart[i] = starts[walls[i].A]; starts[walls[i].A] = i;
+            nextEnd[i] = ends[walls[i].B]; ends[walls[i].B] = i;
+        }
+        Vector3 Soft(Wall w, int first, int[] next)
         {
             Vector3 f = Facing(w), sum = f;
-            foreach (var o in others) if (Vector3.Dot(Facing(o), f) is > 0.82f and var _) sum += Facing(o);
+            for (int i = first; i >= 0; i = next[i])
+                if (walls[i].Top == w.Top && walls[i].Bottom == w.Bottom && Facing(walls[i]) is var o && Vector3.Dot(o, f) > 0.82f) sum += o;
             return Vector3.Normalize(sum);
         }
+        List<int> left = [], right = [];
         foreach (var w in walls)
         {
-            Vector3 na = Soft(w, ends[(w.A, w.Top, w.Bottom)]), nb = Soft(w, starts[(w.B, w.Top, w.Bottom)]);
+            Vector3 na = Soft(w, ends[w.A], nextEnd), nb = Soft(w, starts[w.B], nextStart);
             P2 d = (_plan.Vertices[w.B].ToP2() - _plan.Vertices[w.A].ToP2()).Unit();
-            List<int> left = Column(w.A, na), right = Column(w.B, nb);
-            var into = Part(w.Material).Indices;
+            Column(w.A, na, left); Column(w.B, nb, right);
+            var into = Part(w.Material);
             // climb both sides at once, always stepping on the side that is further behind
             for (int i = 0, j = 0; i + 1 < left.Count || j + 1 < right.Count;)
             {
                 bool step = j + 1 >= right.Count || (i + 1 < left.Count && (i + 1.0) / left.Count <= (j + 1.0) / right.Count);
                 int p = left[i], q = right[j], r = step ? left[++i] : right[++j];
-                into.AddRange(w.Inward ? [p, q, r] : [p, r, q]);
+                if (w.Inward) into.Add(p, q, r); else into.Add(p, r, q);
             }
 
             // the levels used at a vertex between the wall's foot and its top, from below
-            List<int> Column(int v, Vector3 normal)
+            void Column(int v, Vector3 normal, List<int> column)
             {
-                float lo = _height[v * Levels + (int)w.Bottom], hi = _height[v * Levels + (int)w.Top];
-                var levels = new List<Level> { w.Bottom };
-                if (hi > lo)
+                column.Clear();
+                float top = _height[v * Levels + (int)w.Top], last = _height[v * Levels + (int)w.Bottom];
+                void Add(Level l) => column.Add(Vertex(w.Material, v, l, normal, new Vector2((float)P2.Dot(_plan.Vertices[v].ToP2(), d), _height[v * Levels + (int)l]), false));
+                Add(w.Bottom);
+                if (!(top > last)) return;
+                while (true)
                 {
-                    foreach (var l in Enumerable.Range(0, Levels).Where(l => _used[v * Levels + l]).OrderBy(l => _height[v * Levels + l]))
-                        if (_height[v * Levels + l] is var h && h > lo && h < hi && h > _height[v * Levels + (int)levels[^1]]) levels.Add((Level)l);
-                    levels.Add(w.Top);
+                    // the lowest one above the last
+                    int next = -1;
+                    for (int l = 0; l < Levels; l++)
+                        if (_used[v * Levels + l] && _height[v * Levels + l] is var h && h > last && h < top && (next < 0 || h < _height[v * Levels + next])) next = l;
+                    if (next < 0) break;
+                    Add((Level)next);
+                    last = _height[v * Levels + next];
                 }
-                return levels.Select(l => Vertex(w.Material, v, l, normal, new Vector2((float)P2.Dot(_plan.Vertices[v].ToP2(), d), _height[v * Levels + (int)l]), false)).ToList();
+                Add(w.Top);
             }
         }
     }

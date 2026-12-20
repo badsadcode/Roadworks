@@ -46,7 +46,18 @@ public sealed record RoadworksResult(IReadOnlyList<BuiltLayer> Layers, IReadOnly
 public static class Roadbuilder
 {
     /// <summary>Goes into manifests; kept equal to the project's version.</summary>
-    public const string Version = "0.3.1";
+    public const string Version = "0.4.0";
+
+    /// <summary>
+    /// Building keeps its working memory, to be used again: that is what makes it quick and lets a game run on meanwhile.
+    /// Call this when nothing will be built for a while. The next builds make it anew.
+    /// </summary>
+    public static void ForgetMemory()
+    {
+        Geometry.Reused.Workshop.Forget();
+        Arrangement.Forget();
+        Triangulation.Forget();
+    }
 
     /// <param name="recipe">What to build.</param>
     /// <param name="options">How fine; null for close-up quality.</param>

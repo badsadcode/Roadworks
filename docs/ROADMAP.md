@@ -10,7 +10,8 @@ The order was agreed with Tom (December 2026). Steps 1 to 6 are built in this re
 | 4. A real Warsaw neighbourhood | built, and in MIST as a test in two parts of Warsaw |
 | 5. Bridges and tunnels | built |
 | 6. Tram tracks, shared decks, deck heights from the game | built (0.3); MIST's own session puts it into the game |
-| Then: all of Poland | **in Baltic Drive's map build**, not here: see below |
+| 7. Small pieces quickly and with little garbage | built (0.4), so that MIST can make all of Poland while it is played |
+| Then: all of Poland | **in the games**, not here: see below |
 
 ## Putting it into the games
 Their own sessions do this; nothing here touches them.
@@ -19,8 +20,9 @@ Their own sessions do this; nothing here touches them.
   a hole at a bridge's start, the road follows the deck (D21, D22). `roadworks seams` measures how well that went.
 - Pass the game's terrain as the height function. It should be smooth along roads; Roadworks follows it to 3 cm.
 - Take the terrain away at `openings`, and let the skirt hide the rest of the seam.
-- Build in pieces of up to a few hundred roads, in the background or beforehand. Roads that leave a piece end in `open_end`
-  nodes. **Pieces of a whole country need one more thing**: both pieces must cut a road at the same point *and direction*,
+- Build in pieces of up to a few hundred roads, in the background or beforehand, several at once. MIST's way needs no cuts: give every square the
+  whole roads that come within 60 m of it, and trim the triangles to the square. Results depend on what is near only, so neighbours fit.
+- Or cut: roads that leave a piece end in `open_end` nodes. **Pieces of a whole country need one more thing**: both pieces must cut a road at the same point *and direction*,
   so cut in the middle of a straight stretch, away from junctions.
 
 ## Known to be missing or rough

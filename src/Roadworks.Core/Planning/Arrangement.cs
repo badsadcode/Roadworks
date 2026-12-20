@@ -1,4 +1,6 @@
+using System.Runtime.InteropServices;
 using Roadworks.Geometry;
+using Roadworks.Geometry.Reused;
 
 namespace Roadworks.Planning;
 
@@ -8,6 +10,7 @@ namespace Roadworks.Planning;
 /// clean drawing: no crossings, nothing smaller than <see cref="Reach"/> (D3).
 /// Every line remembers whose outline it is (its tag), and when lines fall on top of each other the tags add up, so
 /// ownership of the ground can be read from the drawing without measuring anything.
+/// Sheets are wiped and used again (D23): take one with <see cref="Borrow"/> and give it back with <see cref="Return"/>.
 /// </summary>
 internal sealed class Arrangement
 {
@@ -18,10 +21,21 @@ internal sealed class Arrangement
     /// <summary>Lines from vertex U to vertex V (U &lt; V). Tag: the sum of 8^layer, plus when the layer lies to the right of U→V.</summary>
     public List<(int U, int V, Tag Tag)> Lines { get; private set; } = [];
 
+    private static readonly Pool<Arrangement> Wiped = new(() => new(), 8);
     private readonly PointGrid _grid;
     private readonly Dictionary<Mm, int> _index = [];
 
-    public Arrangement() => _grid = new PointGrid(Points, 1000);
+    private Arrangement() => _grid = new PointGrid(Points, 1000);
+
+    public static Arrangement Borrow() => Wiped.Borrow();
+
+    public static void Forget() => Wiped.Forget();
+
+    public static void Return(Arrangement sheet)
+    {
+        sheet.Points.Clear(); sheet.Lines.Clear(); sheet._grid.Clear(); sheet._index.Clear();
+        Wiped.Return(sheet);
+    }
 
     private int Vertex(Mm p)
     {
@@ -50,104 +64,139 @@ internal sealed class Arrangement
         }
     }
 
-    private void Merge(List<(int U, int V, Tag Tag)> lines)
+    private List<(int U, int V, Tag Tag)> _next = [];
+    private readonly Dictionary<long, int> _sum = [];
+
+    /// <summary>Takes the lines in <see cref="_next"/>, those that are the same as one.</summary>
+    private void Merge()
     {
-        var sum = new Dictionary<(int, int), int>(lines.Count);
-        var result = new List<(int U, int V, Tag Tag)>(lines.Count);
-        foreach (var (a, b, t) in lines)
+        _sum.Clear();
+        Lines.Clear();
+        foreach (var (a, b, t) in _next)
         {
             if (a == b) continue;
             var (u, v, tag) = a < b ? (a, b, t) : (b, a, -t);
-            if (sum.TryGetValue((u, v), out int i)) result[i] = (u, v, result[i].Tag + tag);
-            else { sum[(u, v)] = result.Count; result.Add((u, v, tag)); }
+            ref int at = ref CollectionsMarshal.GetValueRefOrAddDefault(_sum, CellKey.Of(u, v), out bool known);
+            if (known) Lines[at] = (u, v, Lines[at].Tag + tag);
+            else { at = Lines.Count; Lines.Add((u, v, tag)); }
         }
-        result.RemoveAll(l => l.Tag == default); // an outline going there and back encloses nothing
-        Lines = result;
+        Lines.RemoveAll(l => l.Tag == default); // an outline going there and back encloses nothing
+        _next.Clear();
+    }
+
+    // ---- where lines are to be cut: for every line a chain of vertices
+
+    private readonly Pile<int> _firstCut = new();
+    private readonly Pile<(int Vertex, int Next)> _cuts = new();
+    private readonly Pile<bool> _moved = new(), _fresh = new();
+    private readonly HashSet<long> _old = [];
+    private readonly List<int> _found = [], _stands = [];
+    private int _placed;
+
+    private void Cut(int line, int vertex)
+    {
+        for (int i = _firstCut[line]; i >= 0; i = _cuts[i].Next) if (_cuts[i].Vertex == vertex) return;
+        _firstCut[line] = _cuts.Add((vertex, _firstCut[line]));
+    }
+
+    /// <summary>Vertices that have a neighbour within reach move onto it; kept ones never move again.</summary>
+    private void Place()
+    {
+        for (; _placed < Points.Count; _placed++)
+        {
+            int near = _grid.Nearest(Points[_placed], Reach);
+            if (near < 0) { _grid.Add(_placed); near = _placed; }
+            _stands.Add(near);
+        }
     }
 
     /// <summary>Makes the drawing clean. Throws when it does not settle.</summary>
     public void Settle()
     {
-        // vertices that have a neighbour within reach move onto it; kept ones never move again
-        int placed = 0;
-        var stands = new List<int>();
-        void Place()
-        {
-            for (; placed < Points.Count; placed++)
-            {
-                int near = _grid.Nearest(Points[placed], Reach);
-                if (near < 0) { _grid.Add(placed); near = placed; }
-                stands.Add(near);
-            }
-        }
+        _placed = 0;
+        _stands.Clear(); _next.Clear();
         Place();
-        Merge(Lines.Select(l => (stands[l.U], stands[l.V], l.Tag)).ToList());
+        foreach (var (u, v, tag) in Lines) _next.Add((_stands[u], _stands[v], tag));
+        Merge();
+        _fresh.Fill(Lines.Count, true); // after the first pass only lines that are new can cross something
 
-        var found = new List<int>();
-        HashSet<(int, int)>? fresh = null; // after the first pass only lines that are new can cross something
         for (int pass = 0; ; pass++)
         {
             if (pass == 60) throw new InvalidOperationException("The plan's outlines do not settle.");
-            var cuts = new Dictionary<int, List<int>>();
-            void Cut(int line, int vertex)
-            {
-                if (!cuts.TryGetValue(line, out var l)) cuts[line] = l = [];
-                if (!l.Contains(vertex)) l.Add(vertex);
-            }
+            _cuts.Clear();
+            _firstCut.Fill(Lines.Count, -1);
             // vertices on lines
             for (int i = 0; i < Lines.Count; i++)
             {
                 var (u, v, _) = Lines[i];
-                _grid.Along(Points[u], Points[v], Reach, found);
-                found.RemoveAll(w => !Within(w, u, v));
-                if (found.Count > 1 && !AllShorter(found, u, v)) found.RemoveRange(1, found.Count - 1);
-                foreach (int w in found) Cut(i, w);
+                _grid.Along(Points[u], Points[v], Reach, _found);
+                int kept = 0;
+                for (int k = 0; k < _found.Count; k++) if (Within(_found[k], u, v)) _found[kept++] = _found[k];
+                _found.RemoveRange(kept, _found.Count - kept);
+                if (kept > 1)
+                {
+                    int first = _found[0];
+                    Order(_found, u, v);
+                    if (!AllShorter(_found, u, v)) { _found.Clear(); _found.Add(first); }
+                }
+                foreach (int w in _found) Cut(i, w);
             }
             // crossings; those on a line cut above wait for the next pass, when that line has moved
-            var moved = cuts.Keys.ToHashSet();
-            foreach (var (i, j) in Pairs(fresh))
-            {
-                if (moved.Contains(i) || moved.Contains(j)) continue;
-                var a = Lines[i]; var b = Lines[j];
-                if (a.U == b.U || a.U == b.V || a.V == b.U || a.V == b.V) continue;
-                Mm p = Points[a.U], q = Points[a.V], r = Points[b.U], s = Points[b.V];
-                if (Exact.Orient(p, q, r) * Exact.Orient(p, q, s) >= 0 || Exact.Orient(r, s, p) * Exact.Orient(r, s, q) >= 0) continue;
-                Mm x = Crossing(p, q, r, s);
-                int w = _grid.Nearest(x, Reach);
-                if (w < 0)
-                {
-                    w = Vertex(x);
-                    Place();
-                }
-                else if (!(Ends(w, a) || Within(w, a.U, a.V)) || !(Ends(w, b) || Within(w, b.U, b.V)))
-                {
-                    // the vertex nearby is no use to both lines: the crossing gets its own after all
-                    w = Vertex(x);
-                    if (w == stands.Count) { stands.Add(w); _grid.Add(w); placed++; }
-                }
-                if (!Ends(w, a)) Cut(i, w);
-                if (!Ends(w, b)) Cut(j, w);
-            }
-            if (cuts.Count == 0) return;
-            var next = new List<(int, int, Tag)>(Lines.Count + cuts.Count * 2);
+            _moved.Fill(Lines.Count, false);
+            for (int i = 0; i < Lines.Count; i++) _moved[i] = _firstCut[i] >= 0;
+            Crossings();
+            if (_cuts.Count == 0) return;
+            _old.Clear();
             for (int i = 0; i < Lines.Count; i++)
             {
                 var (u, v, tag) = Lines[i];
-                if (!cuts.TryGetValue(i, out var at)) { next.Add((u, v, tag)); continue; }
-                Mm p = Points[u], q = Points[v];
-                int from = u;
-                foreach (int w in at.OrderBy(w => (Points[w].X - p.X) * (q.X - p.X) + (Points[w].Z - p.Z) * (q.Z - p.Z)).ThenBy(w => w))
+                if (_firstCut[i] < 0)
                 {
-                    next.Add((from, w, tag));
+                    // checked are only the lines that stay as they are: a piece of one line can be the same as another that was just cut
+                    _old.Add(CellKey.Of(u, v));
+                    _next.Add((u, v, tag));
+                    continue;
+                }
+                _found.Clear();
+                for (int k = _firstCut[i]; k >= 0; k = _cuts[k].Next) _found.Add(_cuts[k].Vertex);
+                Order(_found, u, v);
+                int from = u;
+                foreach (int w in _found)
+                {
+                    _next.Add((from, w, tag));
                     from = w;
                 }
-                next.Add((from, v, tag));
+                _next.Add((from, v, tag));
             }
-            // checked are only the lines that stay as they are: a piece of one line can be the same as another that was just cut
-            var old = Lines.Where((_, i) => !cuts.ContainsKey(i)).Select(l => (l.U, l.V)).ToHashSet();
-            Merge(next);
-            fresh = Lines.Select(l => (l.U, l.V)).Where(l => !old.Contains(l)).ToHashSet();
+            Merge();
+            _fresh.Fill(Lines.Count, false);
+            for (int i = 0; i < Lines.Count; i++) _fresh[i] = !_old.Contains(CellKey.Of(Lines[i].U, Lines[i].V));
         }
+    }
+
+    /// <summary>Looks at two lines whose boxes meet, and cuts both where they cross.</summary>
+    private void Meet(int i, int j)
+    {
+        if (_moved[i] || _moved[j]) return;
+        var a = Lines[i]; var b = Lines[j];
+        if (a.U == b.U || a.U == b.V || a.V == b.U || a.V == b.V) return;
+        Mm p = Points[a.U], q = Points[a.V], r = Points[b.U], s = Points[b.V];
+        if (Exact.Orient(p, q, r) * Exact.Orient(p, q, s) >= 0 || Exact.Orient(r, s, p) * Exact.Orient(r, s, q) >= 0) return;
+        Mm x = Crossing(p, q, r, s);
+        int w = _grid.Nearest(x, Reach);
+        if (w < 0)
+        {
+            w = Vertex(x);
+            Place();
+        }
+        else if (!(Ends(w, a) || Within(w, a.U, a.V)) || !(Ends(w, b) || Within(w, b.U, b.V)))
+        {
+            // the vertex nearby is no use to both lines: the crossing gets its own after all
+            w = Vertex(x);
+            if (w == _stands.Count) { _stands.Add(w); _grid.Add(w); _placed++; }
+        }
+        if (!Ends(w, a)) Cut(i, w);
+        if (!Ends(w, b)) Cut(j, w);
     }
 
     private static bool Ends(int w, (int U, int V, Tag Tag) line) => w == line.U || w == line.V;
@@ -163,18 +212,31 @@ internal sealed class Arrangement
         return Square(u, w) < l && Square(w, v) < l;
     }
 
-    /// <summary>The same for several cuts at once: between two vertices on the two sides of a short line, a piece could be longer again.</summary>
-    private bool AllShorter(List<int> cuts, int u, int v)
+    /// <summary>Puts vertices beside a line in the order in which it passes them.</summary>
+    private void Order(List<int> cuts, int u, int v)
     {
         Mm p = Points[u], q = Points[v];
+        for (int i = 1; i < cuts.Count; i++)
+        {
+            int w = cuts[i], j = i;
+            long along = Along(w);
+            for (; j > 0 && Along(cuts[j - 1]) is var before && (before > along || (before == along && cuts[j - 1] > w)); j--) cuts[j] = cuts[j - 1];
+            cuts[j] = w;
+        }
+        long Along(int w) => (Points[w].X - p.X) * (q.X - p.X) + (Points[w].Z - p.Z) * (q.Z - p.Z);
+    }
+
+    /// <summary>The same for several cuts at once, in order: between two vertices on the two sides of a short line, a piece could be longer again.</summary>
+    private bool AllShorter(List<int> cuts, int u, int v)
+    {
         long l = Square(u, v);
         int from = u;
-        foreach (int w in cuts.OrderBy(w => (Points[w].X - p.X) * (q.X - p.X) + (Points[w].Z - p.Z) * (q.Z - p.Z)).ThenBy(w => w).Append(v))
+        foreach (int w in cuts)
         {
             if (Square(from, w) >= l) return false;
             from = w;
         }
-        return true;
+        return Square(from, v) < l;
     }
 
     private long Square(int a, int b)
@@ -190,38 +252,44 @@ internal sealed class Arrangement
         return new Mm(p.X + (long)Math.Round(ax * t), p.Z + (long)Math.Round(az * t));
     }
 
-    /// <summary>Pairs of lines whose boxes meet, always in the same order. A pair may come twice, which does no harm.</summary>
-    private List<(int, int)> Pairs(HashSet<(int, int)>? only)
+    private readonly Pile<(long X0, long X1, long Z0, long Z1)> _box = new();
+    private readonly Dictionary<long, (int First, int Last)> _cells = [];
+    private readonly Pile<(int Line, int Next)> _inCell = new();
+
+    /// <summary>Meets all lines whose boxes do, if one of the two is fresh, always in the same order. Two can meet twice, which does no harm.</summary>
+    private void Crossings()
     {
         int n = Lines.Count;
-        var take = new bool[n];
-        for (int i = 0; i < n; i++) take[i] = only == null || only.Contains((Lines[i].U, Lines[i].V));
-        var box = new (long X0, long X1, long Z0, long Z1)[n];
+        _box.Clear(); _cells.Clear(); _inCell.Clear();
         for (int i = 0; i < n; i++)
         {
             Mm p = Points[Lines[i].U], q = Points[Lines[i].V];
-            box[i] = (Math.Min(p.X, q.X), Math.Max(p.X, q.X), Math.Min(p.Z, q.Z), Math.Max(p.Z, q.Z));
+            _box.Add((Math.Min(p.X, q.X), Math.Max(p.X, q.X), Math.Min(p.Z, q.Z), Math.Max(p.Z, q.Z)));
         }
         const long cell = 8000;
-        var cells = new Dictionary<(long, long), List<int>>();
-        var pairs = new List<(int, int)>();
         for (int i = 0; i < n; i++)
         {
-            var b = box[i];
-            foreach (var key in PointGrid.Cells(Points[Lines[i].U], Points[Lines[i].V], 2, cell))
+            var b = _box[i];
+            foreach (var (x, z) in PointGrid.Cells(Points[Lines[i].U], Points[Lines[i].V], 2, cell))
             {
-                if (!cells.TryGetValue(key, out var list)) { cells[key] = [i]; continue; }
-                foreach (int j in list)
+                int me = _inCell.Add((i, -1));
+                ref var ends = ref CollectionsMarshal.GetValueRefOrAddDefault(_cells, CellKey.Of(x, z), out bool known);
+                if (!known) { ends = (me, me); continue; }
+                int last = ends.Last;
+                for (int k = ends.First; ; k = _inCell[k].Next)
                 {
-                    if (!take[i] && !take[j]) continue;
-                    var c = box[j];
-                    if (b.X1 < c.X0 || c.X1 < b.X0 || b.Z1 < c.Z0 || c.Z1 < b.Z0) continue;
-                    pairs.Add((j, i));
+                    int j = _inCell[k].Line;
+                    if (_fresh[i] || _fresh[j])
+                    {
+                        ref readonly var c = ref _box[j];
+                        if (!(b.X1 < c.X0 || c.X1 < b.X0 || b.Z1 < c.Z0 || c.Z1 < b.Z0)) Meet(j, i);
+                    }
+                    if (k == last) break;
                 }
-                list.Add(i);
+                _inCell[last].Next = me;
+                ends.Last = me;
             }
         }
-        return pairs;
     }
 }
 
@@ -249,86 +317,6 @@ internal readonly record struct Tag(Int128 Low, Int128 High)
             if (d > 3) d -= 8;
             rest = (rest - d) >> 3;
             has[i] = d > 0;
-        }
-    }
-}
-
-/// <summary>Finds vertices near a spot or along a line.</summary>
-internal sealed class PointGrid(IReadOnlyList<Mm> points, long cell)
-{
-    private readonly Dictionary<(long, long), List<int>> _cells = [];
-
-    private static long Floor(long v, long c) => v >= 0 ? v / c : -((-v + c - 1) / c);
-
-    public void Add(int i)
-    {
-        var key = (Floor(points[i].X, cell), Floor(points[i].Z, cell));
-        if (_cells.TryGetValue(key, out var l)) l.Add(i); else _cells[key] = [i];
-    }
-
-    public void Remove(int i) => _cells[(Floor(points[i].X, cell), Floor(points[i].Z, cell))].Remove(i);
-
-    /// <summary>The nearest vertex closer than <paramref name="reach"/>, or -1.</summary>
-    public int Nearest(Mm p, long reach)
-    {
-        int best = -1;
-        long bestD = reach * reach;
-        for (long x = Floor(p.X - reach, cell); x <= Floor(p.X + reach, cell); x++)
-            for (long z = Floor(p.Z - reach, cell); z <= Floor(p.Z + reach, cell); z++)
-                if (_cells.TryGetValue((x, z), out var l))
-                    foreach (int i in l)
-                    {
-                        long dx = points[i].X - p.X, dz = points[i].Z - p.Z, d = dx * dx + dz * dz;
-                        if (d < bestD || (d == bestD && best >= 0 && i < best)) { best = i; bestD = d; }
-                    }
-        return best;
-    }
-
-    /// <summary>Vertices beside the line from a to b, closer than <paramref name="reach"/>.</summary>
-    public void Along(Mm a, Mm b, long reach, List<int> found)
-    {
-        found.Clear();
-        double dx = b.X - a.X, dz = b.Z - a.Z, l2 = dx * dx + dz * dz;
-        if (l2 == 0) return;
-        foreach (var key in Cells(a, b, reach, cell))
-            if (_cells.TryGetValue(key, out var l))
-                foreach (int i in l)
-                {
-                    double px = points[i].X - a.X, pz = points[i].Z - a.Z, t = px * dx + pz * dz;
-                    if (t <= 0 || t >= l2) continue;
-                    double c = px * dz - pz * dx;
-                    if (c * c < (double)reach * reach * l2) found.Add(i);
-                }
-    }
-
-    /// <summary>Vertices in the cells a box touches.</summary>
-    public IEnumerable<int> In(Mm min, Mm max)
-    {
-        for (long x = Floor(min.X, cell); x <= Floor(max.X, cell); x++)
-            for (long z = Floor(min.Z, cell); z <= Floor(max.Z, cell); z++)
-                if (_cells.TryGetValue((x, z), out var l))
-                    foreach (int i in l) yield return i;
-    }
-
-    /// <summary>The cells a line passes through, with some room on both sides.</summary>
-    public static IEnumerable<(long, long)> Cells(Mm a, Mm b, long room, long cell)
-    {
-        if (a.X > b.X) (a, b) = (b, a);
-        double slope = b.X == a.X ? 0 : (double)(b.Z - a.Z) / (b.X - a.X);
-        long x0 = Floor(a.X - room, cell), x1 = Floor(b.X + room, cell);
-        for (long x = x0; x <= x1; x++)
-        {
-            double from = Math.Max(a.X, x * cell - room), to = Math.Min(b.X, (x + 1) * cell + room);
-            double z0, z1;
-            if (b.X == a.X) { z0 = Math.Min(a.Z, b.Z); z1 = Math.Max(a.Z, b.Z); }
-            else
-            {
-                // the first and last column may lie beside the line's end: take the end itself
-                from = Math.Min(from, b.X); to = Math.Max(to, a.X);
-                double p = a.Z + (from - a.X) * slope, q = a.Z + (to - a.X) * slope;
-                z0 = Math.Min(p, q); z1 = Math.Max(p, q);
-            }
-            for (long z = Floor((long)Math.Floor(z0) - room, cell); z <= Floor((long)Math.Ceiling(z1) + room, cell); z++) yield return (x, z);
         }
     }
 }

@@ -11,8 +11,9 @@ internal sealed class Outlines(IReadOnlyList<Mm> source)
     private sealed class Edge
     {
         public int U, V, Right, Left;
-        /// <summary>Vertices taken out between U and V, in order: the line must stay close to them.</summary>
-        public List<int> Gone = [];
+        /// <summary>Vertices taken out between U and V: the line must stay close to them.</summary>
+        public List<int> Gone = None;
+        private static readonly List<int> None = [];
         public bool Dead;
     }
 
@@ -20,6 +21,7 @@ internal sealed class Outlines(IReadOnlyList<Mm> source)
     private readonly Dictionary<int, List<Edge>> _at = [];
     private readonly List<Edge> _edges = [];
     private PointGrid _grid = null!;
+    private readonly List<int> _found = [];
 
     public IReadOnlyList<Mm> Points => _points;
 
@@ -35,9 +37,9 @@ internal sealed class Outlines(IReadOnlyList<Mm> source)
     private void Hang(int v, Edge e) { if (_at.TryGetValue(v, out var l)) l.Add(e); else _at[v] = [e]; }
 
     /// <summary>Walks through v when it is in the middle of a line: a → v → c. False where lines meet.</summary>
-    private bool Middle(int v, out int a, out int c, out List<int> gone, out int right, out int left)
+    private bool Middle(int v, out int a, out int c, out int right, out int left)
     {
-        a = c = right = left = -1; gone = [];
+        a = c = right = left = -1;
         var l = _at[v];
         if (l.Count != 2) return false;
         Edge p = l[0], q = l[1];
@@ -46,12 +48,7 @@ internal sealed class Outlines(IReadOnlyList<Mm> source)
         if (a == c) return false;
         bool pf = p.V == v, qf = q.U == v;
         right = pf ? p.Right : p.Left; left = pf ? p.Left : p.Right;
-        if (right != (qf ? q.Right : q.Left) || left != (qf ? q.Left : q.Right)) return false;
-        gone = new List<int>(p.Gone.Count + q.Gone.Count + 1);
-        if (pf) gone.AddRange(p.Gone); else gone.AddRange(Enumerable.Reverse(p.Gone));
-        gone.Add(v);
-        if (qf) gone.AddRange(q.Gone); else gone.AddRange(Enumerable.Reverse(q.Gone));
-        return true;
+        return right == (qf ? q.Right : q.Left) && left == (qf ? q.Left : q.Right);
     }
 
     /// <summary>Takes out vertices, least important first, as long as no line strays further than <paramref name="deviation"/>.</summary>
@@ -65,10 +62,11 @@ internal sealed class Outlines(IReadOnlyList<Mm> source)
         void Judge(int v)
         {
             latest.Remove(v);
-            if (stay.Contains(_points[v]) || !Middle(v, out int a, out int c, out var gone, out _, out _)) return;
+            if (stay.Contains(_points[v]) || !Middle(v, out int a, out int c, out _, out _)) return;
             P2 p = _points[a].ToP2(), q = _points[c].ToP2();
             double off = 0;
-            foreach (int g in gone) off = Math.Max(off, _points[g].ToP2().ToSegment(p, q, out _));
+            foreach (var e in _at[v]) foreach (int g in e.Gone) off = Math.Max(off, _points[g].ToP2().ToSegment(p, q, out _));
+            off = Math.Max(off, _points[v].ToP2().ToSegment(p, q, out _));
             if (off > deviation) return;
             latest[v] = off;
             queue.Enqueue(v, (off, v));
@@ -78,10 +76,12 @@ internal sealed class Outlines(IReadOnlyList<Mm> source)
         {
             if (!latest.TryGetValue(v, out double off) || off != key.Item1) continue;
             latest.Remove(v);
-            if (!Middle(v, out int a, out int c, out var gone, out int right, out int left)) continue;
-            if (_at[a].Any(e => e.U == c || e.V == c) || !Clear(a, v, c)) continue;
+            if (!Middle(v, out int a, out int c, out int right, out int left)) continue;
+            if (_at[a].Exists(e => e.U == c || e.V == c) || !Clear(a, v, c)) continue;
+            var gone = new List<int>(_at[v][0].Gone.Count + _at[v][1].Gone.Count + 1) { v };
             foreach (var e in _at[v])
             {
+                gone.AddRange(e.Gone);
                 e.Dead = true;
                 _at[e.U == v ? e.V : e.U].Remove(e);
             }
@@ -113,19 +113,21 @@ internal sealed class Outlines(IReadOnlyList<Mm> source)
     }
 
     /// <summary>A long thin sweep (the usual case) is searched along its line, not through its whole box.</summary>
-    private IEnumerable<int> Near(Mm p, Mm m, Mm q)
+    private List<int> Near(Mm p, Mm m, Mm q)
     {
         const long room = Arrangement.Reach;
         double dx = q.X - p.X, dz = q.Z - p.Z, l = Math.Sqrt(dx * dx + dz * dz);
         // the swept triangle can also reach past the ends of the line from p to q, where a search along it would not look
         double ahead = (m.X - p.X) * dx + (m.Z - p.Z) * dz;
         if (l < 4000 || ahead < 0 || ahead > l * l)
-            return _grid.In(new Mm(Math.Min(p.X, Math.Min(m.X, q.X)) - room, Math.Min(p.Z, Math.Min(m.Z, q.Z)) - room),
-                new Mm(Math.Max(p.X, Math.Max(m.X, q.X)) + room, Math.Max(p.Z, Math.Max(m.Z, q.Z)) + room));
+        {
+            _grid.In(new Mm(Math.Min(p.X, Math.Min(m.X, q.X)) - room, Math.Min(p.Z, Math.Min(m.Z, q.Z)) - room),
+                new Mm(Math.Max(p.X, Math.Max(m.X, q.X)) + room, Math.Max(p.Z, Math.Max(m.Z, q.Z)) + room), _found);
+            return _found;
+        }
         double off = Math.Abs((m.X - p.X) * dz - (m.Z - p.Z) * dx) / l;
-        var found = new List<int>();
-        _grid.Along(p, q, (long)off + 2 * room, found);
-        return found;
+        _grid.Along(p, q, (long)off + 2 * room, _found);
+        return _found;
     }
 
     /// <summary>

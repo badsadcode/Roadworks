@@ -55,7 +55,7 @@ internal sealed class Tracks
         Node At(P2 p)
         {
             P2 m = new(0.1, 0.1);
-            var n = nodes.In(p - m, p + m).OrderBy(n => P2.Distance(n.At, p)).FirstOrDefault();
+            var n = nodes.In(p - m, p + m).ToList().OrderBy(n => P2.Distance(n.At, p)).FirstOrDefault();
             if (n != null) return n;
             n = new() { Id = "t" + r.Nodes.Count, At = p, Kind = NodeKind.OpenEnd, CornerRadius = 0.5 };
             r.Nodes.Add(n);

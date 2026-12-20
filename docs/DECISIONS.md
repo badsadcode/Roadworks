@@ -38,6 +38,7 @@ Uniting and growing shapes is a library's job. Both candidates were built in and
 - **NetTopologySuite** (BSD-3 licence, maintained: commits this month, no known security warnings) is used in
   `Geometry/Shapes.cs` only, so it can be swapped in one file.
 - Once in 5000 networks it gave up with an error (seed 2002821); `Shapes.cs` then tries again on rounded coordinates.
+- Since 0.4 its steps are done by our own code, with the library as judge and as fallback (D23).
 
 The promise of no gaps does not depend on it. If a library returned nonsense, the plan would be nonsense without holes.
 
@@ -181,3 +182,20 @@ is known at a seam, it keeps its height, and `Planning/Approach.cs` gives the ro
 
 `roadworks seams <recipe> <heights>` measures it from the finished surface, with a game's real heights: the steepest metre and the step at every
 seam, on the middle and both edges. With MIST's: from 482 % and 8 cm before to nothing over 12 % that is not in the data itself, and 4 mm.
+
+## D23: Memory is used again instead of thrown away (0.4)
+A game that builds all of Poland live makes a piece of 256 m whenever somebody walks on. One piece threw away 1070 MB, and the whole game
+stops while that is cleared up; several pieces at once were no quicker than one after the other. Measured, not guessed: 850 MB
+were NetTopologySuite's little objects for points and edges, 74 the sheet of outlines, 42 the search for the nearest kerb. Now:
+- **`Geometry/Reused` does the library's sums itself**, in its steps, its order and its arithmetic, on arrays that are kept. The
+  results are the same to the last bit, so nothing that was tested before had to be judged anew. Another, simpler method would have
+  been shorter, and every road in every game would have moved a little. Where our version meets something odd it asks the library.
+- About 360 times a piece the library's first method fails by a rounding error, throws an exception and starts again with a sturdier one. Ours
+  does the same without the exceptions.
+- Sheets, triangulations and workshops are lent out and given back (`Pool`). A few large ones, and many that stay small; the one given back last goes out first. What
+  is kept came to 235 MB after 16 pieces at once; `Roadbuilder.ForgetMemory()` lets go of it.
+- Search grids answer without making lists.
+- **Not done:** leaving out meshes outside a wanted rectangle. Meshes are 16 of the 200 ms, so it would gain little for one more way to be wrong.
+
+`roadworks pieces <map>` measures it, `GarbageTests` holds the limit, `ReusedTests` compares with the library, and `roadworks prints` gives a fingerprint of
+everything that comes out, to compare two versions of the program.

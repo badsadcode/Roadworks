@@ -87,44 +87,52 @@ internal sealed class Planner
         // the strips beside it, from the inside out; each is united on its own, several at a time, in a fixed order
         var strips = new[] { (Rim.Layer.Shoulder, Kind.Shoulder), (Rim.Layer.Kerb, Kind.Kerb), (Rim.Layer.Verge, Kind.Verge), (Rim.Layer.Pavement, Kind.Pavement), (Rim.Layer.Parapet, Kind.Parapet) }
             .SelectMany(l => Rim.Strips(l.Item1).OrderBy(q => q.Key).Select(q => (Kind: l.Item2, Surface: q.Key, Pieces: q.Value))).ToList();
-        var rim = Shapes.Each(strips, q =>
+        // strips, driveways and parking know nothing of each other: all three at the same time
+        List<Claim> rim = [], drives = [], beside = [], behind = [];
+        List<P2[]> parked = [];
+        var ways = new SortedDictionary<Surface, List<P2[]>>();
+        Shapes.Together(() => rim = Strips(), () => drives = Driveways(), Parking);
+        var everything = roadPieces.Concat(strips.SelectMany(q => q.Pieces)).Concat(ways.SelectMany(w => w.Value)).Concat(parked).ToList();
+
+        List<Claim> Strips() => Shapes.Each(strips, q =>
         {
             // a slit of pavement between two verges is too narrow to be anything; slits further out are closed below
             if (q.Kind == Kind.Verge) q.Pieces.AddRange(Shapes.Pockets(q.Pieces, 0.25, 0));
             return new Claim(new(q.Kind, q.Kind is Kind.Kerb or Kind.Parapet ? Surface.Concrete : q.Surface), Shapes.Union(q.Pieces));
         }).ToList();
-        var everything = roadPieces.Concat(strips.SelectMany(q => q.Pieces)).ToList();
 
         // driveways: under the streets and their pavements, over everything else
-        var ways = new SortedDictionary<Surface, List<P2[]>>();
-        foreach (var c in layer.Driveways)
-            foreach (var q in c.Sections)
-            {
-                if (!ways.TryGetValue(q.Type.Surface, out var l)) ways[q.Type.Surface] = l = [];
-                c.Strip(l, q.Start, q.End, c.Half, t => -c.Half(t));
-            }
-        var drives = ways.Select(w =>
+        List<Claim> Driveways()
         {
-            w.Value.AddRange(Shapes.Pockets([.. w.Value], 1.5, 1));
-            everything.AddRange(w.Value);
-            return new Claim(new(Kind.Carriageway, w.Key), Shapes.Union(w.Value));
-        }).ToList();
+            foreach (var c in layer.Driveways)
+                foreach (var q in c.Sections)
+                {
+                    if (!ways.TryGetValue(q.Type.Surface, out var l)) ways[q.Type.Surface] = l = [];
+                    c.Strip(l, q.Start, q.End, c.Half, t => -c.Half(t));
+                }
+            return ways.Select(w =>
+            {
+                w.Value.AddRange(Shapes.Pockets([.. w.Value], 1.5, 1));
+                return new Claim(new(Kind.Carriageway, w.Key), Shapes.Union(w.Value));
+            }).ToList();
+        }
 
         // parking beside a street: no kerb in front of it, kerb and pavement behind it
-        var beside = new List<Claim>();
-        var roadsNear = Boxes(Areas.Any(a => a.Area.OpenToRoad) ? roadPieces : []);
-        var behind = new List<Claim>();
-        foreach (var g in Areas.Where(a => a.Area is { Kind: AreaKind.CarPark, OpenToRoad: true }).GroupBy(a => GroundOf(a.Area)).OrderBy(g => g.Key.Surface))
+        void Parking()
         {
-            var shape = Shapes.Union(Shapes.Each(g.ToList(), a => Grown(a.Area, a.Shape, roadsNear)));
-            beside.Add(new(g.Key, shape));
-            double kerb = g.Max(a => a.Area.Kerb);
-            if (kerb == 0) continue;
-            var rim1 = Shapes.Grow(shape, kerb);
-            AddKerbLines(shape, _height);
-            beside.Add(new(new(Kind.Kerb, Surface.Concrete), rim1));
-            behind.Add(new(new(Kind.Pavement, Surface.Paving), Shapes.Grow(shape, kerb + 1.8)));
-            everything.AddRange(behind[^1].Shape.Rings.Where(r => P2.Area(r) > 0).Select(r => r.ToArray()));
+            var roadsNear = Boxes(Areas.Any(a => a.Area.OpenToRoad) ? roadPieces : []);
+            foreach (var g in Areas.Where(a => a.Area is { Kind: AreaKind.CarPark, OpenToRoad: true }).GroupBy(a => GroundOf(a.Area)).OrderBy(g => g.Key.Surface))
+            {
+                var shape = Shapes.Union(Shapes.Each(g.ToList(), a => Grown(a.Area, a.Shape, roadsNear)));
+                beside.Add(new(g.Key, shape));
+                double kerb = g.Max(a => a.Area.Kerb);
+                if (kerb == 0) continue;
+                var rim1 = Shapes.Grow(shape, kerb);
+                AddKerbLines(shape, _height);
+                beside.Add(new(new(Kind.Kerb, Surface.Concrete), rim1));
+                behind.Add(new(new(Kind.Pavement, Surface.Paving), Shapes.Grow(shape, kerb + 1.8)));
+                parked.AddRange(behind[^1].Shape.Rings.Where(r => P2.Area(r) > 0).Select(r => r.ToArray()));
+            }
         }
         Areas.RemoveAll(a => a.Area is { Kind: AreaKind.CarPark, OpenToRoad: true });
 
@@ -157,7 +165,7 @@ internal sealed class Planner
             }
         }
         var paved = Boxed(Areas.Where(a => a.Area.Kind == AreaKind.Square).Select(a => a.Shape));
-        var (beds, bedPieces) = layer.Tracks.Beds(id => tracks[id], p => paved.In(p, p).Any(r => Shapes.Holds(r, p)), pins);
+        var (beds, bedPieces) = layer.Tracks.Beds(id => tracks[id], p => paved.In(p, p).ToList().Exists(r => Shapes.Holds(r, p)), pins);
         everything.AddRange(bedPieces);
         claims.AddRange(beside);
         claims.AddRange(rim.Where(c => c.Ground.Kind is Kind.Shoulder or Kind.Kerb));
@@ -239,7 +247,7 @@ internal sealed class Planner
     {
         if (area.Join <= 0 || shape.IsEmpty) return shape;
         var corners = shape.Rings.SelectMany(r => r).ToList();
-        var near = streets.In(new P2(corners.Min(p => p.X) - 8, corners.Min(p => p.Z) - 8), new P2(corners.Max(p => p.X) + 8, corners.Max(p => p.Z) + 8));
+        var near = streets.In(new P2(corners.Min(p => p.X) - 8, corners.Min(p => p.Z) - 8), new P2(corners.Max(p => p.X) + 8, corners.Max(p => p.Z) + 8)).ToList();
         if (near.Count == 0) return shape;
         var own = shape.Rings.Where(r => P2.Area(r) > 0).Select(r => r.ToArray()).ToList();
         // only gaps that touch the area: the streets' own corners are none of its business

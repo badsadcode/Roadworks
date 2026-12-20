@@ -66,7 +66,7 @@ public static class ResultCheck
         }
         // the outer edge: closed rings that no vertex touches from the side (a crack would show as a vertex on an edge)
         var rim = edges.Keys.Where(e => !edges.ContainsKey((e.Item2, e.Item1))).OrderBy(e => e).ToList();
-        var grid = new PointGrid(v, 1000);
+        var grid = new PointGrid(v.ToList(), 1000);
         for (int i = 0; i < v.Count; i++) grid.Add(i);
         var near = new List<int>();
         foreach (var (a, b) in rim)

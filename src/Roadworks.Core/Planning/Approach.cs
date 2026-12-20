@@ -153,7 +153,7 @@ internal sealed class Approach
     {
         var p = new P2(x, z);
         double ground = _ground(x, z);
-        var near = _near.In(p, p);
+        var near = _near.In(p, p).ToList();
         if (near.Count == 0) return ground;
         // the nearest place on each chain nearby
         var spots = new List<(Chain Chain, double S, double Far, double Right)>();

@@ -30,6 +30,10 @@ public static class Program
               builds with a game's own heights and says where a road onto a bridge is too steep or has a step
           roadworks bench [recipe.json]
               triangles and times; only meaningful with nothing else running
+          roadworks pieces <map.osm.json or recipe.json>
+              builds a map in pieces of 256 m, several at once: times and how much memory is thrown away
+          roadworks prints <folder or map> ...
+              a fingerprint of everything that comes out, to see whether a change of the program changed a result
 
         Exit codes: 0 fine, 1 something is wrong with the recipe or the result, 2 wrong use.
         """;
@@ -79,6 +83,8 @@ public static class Program
                 case ("seams", 2): SeamCheck.Print(RecipeFile.Load(words[1]), new HeightFile(words[2]), 0.12); return 0;
                 case ("bench", 0): return Bench.Run();
                 case ("bench", 1): return Bench.RunFile(words[1]);
+                case ("pieces", 1): return Pieces.Print(words[1]);
+                case ("prints", > 0): return Pieces.Prints(words.Skip(1).ToArray());
                 case ("help", _): Console.WriteLine(Help); return words.Count > 0 || options.Count > 0 ? 0 : 2;
                 default: return Wrong("Unknown command, or the wrong number of words after it.");
             }

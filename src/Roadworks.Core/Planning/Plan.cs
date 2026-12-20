@@ -24,14 +24,22 @@ public readonly record struct Ground(Kind Kind, Surface Surface, int Track = 0)
     /// <summary>Whether vehicles drive on it.</summary>
     public bool Driven => Kind is Kind.Carriageway or Kind.BikeLane or Kind.CarPark;
     /// <summary>The material's name: the kind and what it is made of, e.g. "carriageway_asphalt".</summary>
-    public string Name => Kind switch
+    public string Name => Names[(int)Kind, (int)Surface];
+    private static readonly string[,] Names = AllNames();
+    private static string[,] AllNames()
+    {
+        var names = new string[Enum.GetValues<Kind>().Length, Enum.GetValues<Surface>().Length];
+        foreach (var k in Enum.GetValues<Kind>()) foreach (var s in Enum.GetValues<Surface>()) names[(int)k, (int)s] = NameOf(k, s);
+        return names;
+    }
+    private static string NameOf(Kind kind, Surface surface) => kind switch
     {
         Kind.Outside => "outside",
         Kind.Kerb => "kerb",
         Kind.Parapet => "parapet",
-        Kind.CarPark => "car_park_" + Surface.ToString().ToLowerInvariant(),
-        Kind.BikeLane => "bike_lane_" + Surface.ToString().ToLowerInvariant(),
-        _ => Kind.ToString().ToLowerInvariant() + "_" + Surface.ToString().ToLowerInvariant(),
+        Kind.CarPark => "car_park_" + surface.ToString().ToLowerInvariant(),
+        Kind.BikeLane => "bike_lane_" + surface.ToString().ToLowerInvariant(),
+        _ => kind.ToString().ToLowerInvariant() + "_" + surface.ToString().ToLowerInvariant(),
     };
 }
 

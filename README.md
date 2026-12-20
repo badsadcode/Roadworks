@@ -74,6 +74,15 @@ Ryzen 9 5950X, nothing else running, 20 December 2026 (`roadworks bench`):
 | Real: round MIST's starting place, 208 roads, 5.4 km | 556 in all, with parking and crossings | | 1.0 s |
 | Real: Warsaw Śródmieście, 1661 roads, 36 km | 764 in all, with 630 areas | | 11.7 s |
 
+The times in this table are 0.3's; 0.4 takes about a third, but the table has not been measured anew.
+
+| A city in pieces of 256 m (`roadworks pieces`; Śródmieście, 16 pieces, .NET 10) | 0.3.1 | 0.4 |
+|---|---|---|
+| Memory thrown away per piece | 1073 MB | 45 to 52 MB |
+| One piece at a time, each | 0.66 s | 0.20 s |
+| All 16, eight at once | 11.1 s | 0.9 s |
+| Everything stopped meanwhile, eight at once | 8.7 s | 0.25 s |
+
 NoorRoads takes about 1000 per 100 m for the surface alone. Longer straight streets cost nothing extra, except dashes.
 Building is something for loading time or a background thread, not for a single frame.
 
@@ -84,7 +93,8 @@ version: none flipped, none thinner than 3 mm, no edge used wrongly, nothing cov
 tunnels on the same points, the same recipe the same bytes. Real pieces of Warsaw are checked too. A failing seed is printed
 and drawn. `roadworks torture <first seed> <count>` runs as many as you like.
 
-Uses [NetTopologySuite](https://github.com/NetTopologySuite/NetTopologySuite) (BSD-3) and, for the editor,
+Uses [NetTopologySuite](https://github.com/NetTopologySuite/NetTopologySuite) (BSD-3; `Geometry/Reused` follows its code, see the
+[notice there](src/Roadworks.Core/Geometry/Reused/README.md)) and, for the editor,
 [Avalonia](https://avaloniaui.net) (MIT). Why things are the way they are: [docs/DECISIONS.md](docs/DECISIONS.md).
 
 ## Licence

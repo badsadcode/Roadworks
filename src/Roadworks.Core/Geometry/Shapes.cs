@@ -2,6 +2,7 @@ using NetTopologySuite.Geometries;
 using NetTopologySuite.Operation.Buffer;
 using NetTopologySuite.Operation.Overlay;
 using NetTopologySuite.Operation.OverlayNG;
+using Roadworks.Geometry.Reused;
 
 namespace Roadworks.Geometry;
 
@@ -24,6 +25,9 @@ internal static class Shapes
         Parallel.For(0, items.Count, new ParallelOptions { MaxDegreeOfParallelism = Math.Clamp(Environment.ProcessorCount / 2, 1, 8) }, i => results[i] = make(items[i]));
         return results;
     }
+
+    /// <summary>Does several things that do not need each other at the same time.</summary>
+    public static void Together(params Action[] things) => Each(things, t => { t(); return 0; });
 
     // ---- pieces
 
@@ -119,12 +123,12 @@ internal static class Shapes
     /// <summary>The angle between curve points that keeps within <see cref="CurveTolerance"/>.</summary>
     public static double Step(double radius) => radius <= CurveTolerance * 2 ? Math.PI / 4 : Math.Min(Math.PI / 4, 2 * Math.Acos(1 - CurveTolerance / radius));
 
-    // ---- sums (NetTopologySuite's; nothing else in Roadworks knows it, so it can be swapped here)
+    // ---- sums (our own with reused memory first; where that gives up, NetTopologySuite's, which nothing else in Roadworks knows)
 
     public static Region Union(IEnumerable<P2[]> pieces)
     {
         var all = pieces as IReadOnlyList<P2[]> ?? pieces.ToList();
-        if (all.Count < 300) return Union(all.Select(p => (NetTopologySuite.Geometries.Geometry)ToPolygon(p)).ToArray());
+        if (all.Count < 300) return UnionOf(all);
         // a whole town: neighbourhoods first, several at a time, then those together
         var tiles = new SortedDictionary<(int, int), List<P2[]>>();
         foreach (var p in all)
@@ -132,11 +136,13 @@ internal static class Shapes
             var key = ((int)Math.Floor(p[0].X / 150), (int)Math.Floor(p[0].Z / 150));
             if (tiles.TryGetValue(key, out var l)) l.Add(p); else tiles[key] = [p];
         }
-        var parts = Each(tiles.Values.ToList(), t => Union(t.Select(p => (NetTopologySuite.Geometries.Geometry)ToPolygon(p)).ToArray()));
-        return Union(parts);
+        return Union(Each(tiles.Values.ToList(), UnionOf));
     }
 
-    public static Region Union(params Region[] regions) => Union(regions.Where(r => !r.IsEmpty).Select(To).ToArray());
+    private static Region UnionOf(IReadOnlyList<P2[]> pieces) => Workshop.Union(pieces) ?? UnionByLibrary(pieces);
+    internal static Region UnionByLibrary(IReadOnlyList<P2[]> pieces) => Union(pieces.Select(p => (NetTopologySuite.Geometries.Geometry)ToPolygon(p)).ToArray());
+
+    public static Region Union(params Region[] regions) => Workshop.Union(regions) ?? Union(regions.Where(r => !r.IsEmpty).Select(To).ToArray());
 
     private static Region Union(NetTopologySuite.Geometries.Geometry[] shapes)
     {
@@ -149,6 +155,11 @@ internal static class Shapes
     public static Region Without(Region a, Region b)
     {
         if (a.IsEmpty || b.IsEmpty) return a;
+        return Workshop.Combine(a, b, Sum.FirstOnly) ?? WithoutByLibrary(a, b);
+    }
+
+    internal static Region WithoutByLibrary(Region a, Region b)
+    {
         var (p, q) = (To(a), To(b));
         try
         {
@@ -180,9 +191,15 @@ internal static class Shapes
         if (a.IsEmpty) return a;
         int quarter = Math.Max(2, (int)Math.Ceiling(Math.PI / 2 / Step(Math.Abs(by))));
         // by default the library first simplifies the shape by a hundredth of the distance, which is far too much for a corner
+        double simplify = Math.Min(0.01, 0.002 / Math.Abs(by));
+        return Workshop.Grow(a, by, quarter, simplify) ?? GrowByLibrary(a, by, quarter, simplify);
+    }
+
+    internal static Region GrowByLibrary(Region a, double by, int quarter, double simplify)
+    {
         var shape = To(a);
         return From(Patiently(round => BufferOp.Buffer(round == null ? shape : NetTopologySuite.Precision.GeometryPrecisionReducer.Reduce(shape, round), by,
-            new BufferParameters(quarter) { SimplifyFactor = Math.Min(0.01, 0.002 / Math.Abs(by)) })));
+            new BufferParameters(quarter) { SimplifyFactor = simplify })));
     }
 
     /// <summary>
@@ -232,6 +249,11 @@ internal static class Shapes
     public static Region Common(Region a, Region b)
     {
         if (a.IsEmpty || b.IsEmpty) return new Region();
+        return Workshop.Combine(a, b, Sum.Both) ?? CommonByLibrary(a, b);
+    }
+
+    internal static Region CommonByLibrary(Region a, Region b)
+    {
         var (p, q) = (To(a), To(b));
         return From(Patiently(round => round == null
             ? OverlayNGRobust.Overlay(p, q, SpatialFunction.Intersection)

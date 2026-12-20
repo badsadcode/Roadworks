@@ -418,7 +418,7 @@ internal static class Structures
                     if (!cut) continue;
                     var p = c.PointAt(s);
                     int e = number++;
-                    bool holds = _held[e] || (_shared && !_known.ContainsKey(c) && IsCut(ends[e]) && _grid.In(p, p).Any(f => _known.ContainsKey(f.Chain)));
+                    bool holds = _held[e] || (_shared && !_known.ContainsKey(c) && IsCut(ends[e]) && _grid.In(p, p).ToList().Exists(f => _known.ContainsKey(f.Chain)));
                     _holds[(c, s == 0)] = holds;
                     if (holds) _fade[e] = (0, 1, false);
                 }

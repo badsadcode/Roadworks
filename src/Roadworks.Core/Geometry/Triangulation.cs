@@ -14,17 +14,37 @@ internal sealed class Triangulation
     private readonly List<int> _at = [];      // some triangle touching each vertex
     private int _count, _last;
     private readonly Stack<(int T, int I)> _check = new();
+    private readonly Queue<(int, int)> _crossed = new();
+    private readonly List<(int, int)> _made = [];
 
     public int TriangleCount => _count;
-    public IReadOnlyList<Mm> Points => _p;
+    public List<Mm> Points => _p;
     public int Corner(int t, int i) => _v[3 * t + i];
     public int Neighbour(int t, int i) => _n[3 * t + i];
     public bool IsFixed(int t, int i) => _c[3 * t + i];
     /// <summary>The first three vertices belong to the huge outer triangle.</summary>
     public bool IsOuter(int t) => Corner(t, 0) < 3 || Corner(t, 1) < 3 || Corner(t, 2) < 3;
 
-    public Triangulation(Mm min, Mm max)
+    private static readonly Reused.Pool<Triangulation> Free = new(() => new(), 8);
+    private Triangulation() { }
+
+    /// <summary>A triangulation of nothing yet, with room for everything in this box. Give it back when it is no longer needed (D23).</summary>
+    public static Triangulation Borrow(Mm min, Mm max)
     {
+        var t = Free.Borrow();
+        t.Start(min, max);
+        return t;
+    }
+
+    public static void Forget() => Free.Forget();
+    public static void Return(Triangulation t) => Free.Return(t);
+
+    public Triangulation(Mm min, Mm max) => Start(min, max);
+
+    private void Start(Mm min, Mm max)
+    {
+        _p.Clear(); _at.Clear(); _check.Clear();
+        _last = 0;
         long size = Math.Max(Math.Max(max.X - min.X, max.Z - min.Z), 1000);
         if (Math.Max(Math.Max(Math.Abs(min.X), Math.Abs(max.X)), Math.Max(Math.Abs(min.Z), Math.Abs(max.Z))) > Exact.Limit)
             throw new ArgumentException("A network must stay within 100 km of its origin; build the map in pieces.");
@@ -33,6 +53,7 @@ internal sealed class Triangulation
         _at.AddRange([0, 0, 0]);
         _v[0] = 0; _v[1] = 1; _v[2] = 2;
         _n[0] = _n[1] = _n[2] = -1;
+        _c[0] = _c[1] = _c[2] = false;
         _count = 1;
     }
 
@@ -208,7 +229,8 @@ internal sealed class Triangulation
         Mm pa = _p[a], pb = _p[b];
 
         // the edges a–b crosses, found by walking from a
-        var crossed = new Queue<(int, int)>();
+        var crossed = _crossed;
+        crossed.Clear();
         t = _at[a];
         int start = t;
         while (true)
@@ -236,7 +258,8 @@ internal sealed class Triangulation
             i = o < 0 ? CornerOf(u, r) : CornerOf(u, l);
         }
 
-        var made = new List<(int, int)>();
+        var made = _made;
+        made.Clear();
         int guard = 0, limit = 1000 + crossed.Count * crossed.Count * 20;
         while (crossed.Count > 0)
         {
