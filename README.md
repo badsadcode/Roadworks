@@ -74,7 +74,7 @@ Ryzen 9 5950X, nothing else running, 20 December 2026 (`roadworks bench`):
 | Real: round MIST's starting place, 208 roads, 5.4 km | 556 in all, with parking and crossings | | 1.0 s |
 | Real: Warsaw Śródmieście, 1661 roads, 36 km | 764 in all, with 630 areas | | 11.7 s |
 
-The times in this table are 0.3's; 0.4 takes about a third, but the table has not been measured anew.
+The times in this table are 0.3's; they have not been measured anew since 0.4 made building quicker.
 
 | A city in pieces of 256 m (`roadworks pieces`; Śródmieście, 16 pieces, .NET 10) | 0.3.1 | 0.4 |
 |---|---|---|
