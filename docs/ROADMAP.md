@@ -21,7 +21,7 @@ Their own sessions do this; nothing here touches them.
 - Pass the game's terrain as the height function. It should be smooth along roads; Roadworks follows it to 3 cm.
 - Take the terrain away at `openings`, and let the skirt hide the rest of the seam.
 - Build in pieces of up to a few hundred roads, in the background or beforehand, several at once. MIST's way needs no cuts: give every square the
-  whole roads that come within 60 m of it, and trim the triangles to the square. Results depend on what is near only, so neighbours fit.
+  whole roads that come within 60 m of it, and trim the triangles to the square. Neighbours fit, if `deck` is given for every bridge; what reaches farther than 60 m is listed in D24.
 - Or cut: roads that leave a piece end in `open_end` nodes. **Pieces of a whole country need one more thing**: both pieces must cut a road at the same point *and direction*,
   so cut in the middle of a straight stretch, away from junctions.
 

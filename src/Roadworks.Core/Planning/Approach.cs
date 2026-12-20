@@ -38,6 +38,13 @@ internal sealed class Approach
 
     /// <summary>At least this far past the last hole the road is back on the ground; farther when it has more to make up, at 4 cm a metre.</summary>
     private const double Fade = 12;
+    /// <summary>
+    /// But never farther than this, however steep that gets: a game builds in pieces that know 60 m around them, and a ramp
+    /// that reaches out of one piece into the next would end there in a step (D24). Holds for the deck's side too.
+    /// </summary>
+    public const double LongestRamp = 40;
+    /// <summary>A ramp behind a hole is shorter, so that both together stay within this, if <see cref="Fade"/> allows.</summary>
+    private const double HoleAndRamp = 55;
     /// <summary>Beside the road's own strip the change fades over this distance.</summary>
     private const double Edge = 3;
     /// <summary>No road follows a known deck farther than this over ground that is not there.</summary>
@@ -105,7 +112,7 @@ internal sealed class Approach
                 gap = line[last] - Ground(At(last));
                 beyond = 0;
             }
-            over = Math.Max(over, Math.Abs(gap) * 1.5 / 0.04);
+            over = Math.Max(over, Math.Min(Math.Abs(gap) * 1.5 / 0.04, Math.Clamp(HoleAndRamp - t.Far - last * step, Fade, LongestRamp)));
             for (; k <= n; k++)
             {
                 past[k] = beyond + (k - last) * step;

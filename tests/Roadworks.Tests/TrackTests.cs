@@ -187,6 +187,48 @@ public class TrackTests
         Assert.Equal(Ground(30, 0), HeightAt(r, "ground", 30, 0), 0.03);
     }
 
+    /// <summary>
+    /// A game builds in squares with the whole roads that come within 60 m. One square has the bridge, the next has not: what the
+    /// bridge does to the road on the ground must be over before the border (as at Rondo Mogilskie in Krakow, where it was not).
+    /// </summary>
+    [Theory, InlineData(3), InlineData(-3), InlineData(8)]
+    public void A_ramp_to_a_bridge_ends_before_the_next_piece(double gap)
+    {
+        // along z = 100: the bridge ends 62 m before the border at x = 0, its deck is known 10 m farther
+        double[] x = [-400, -260, -162, -62, -20, 120, 300];
+        var recipe = new Recipe();
+        for (int i = 0; i < x.Length; i++) recipe.Nodes.Add(new() { Id = $"n{i}", At = new(x[i], 100), Kind = i == 0 || i == x.Length - 1 ? NodeKind.OpenEnd : NodeKind.Auto });
+        for (int i = 0; i + 1 < x.Length; i++) recipe.Roads.Add(new() { Id = $"r{i}", From = $"n{i}", To = $"n{i + 1}", Type = "urban_street", Structure = i == 2 ? Structure.Bridge : Structure.Ground });
+        static double Ground(double x, double z) => 100 + 0.01 * x;
+        double? Deck(double x, double z) => x is > -172 and < -52 ? Ground(x, z) + gap : null;
+
+        var pieces = Pieces.Of(recipe, across: 2);
+        Assert.Equal(2, pieces.Count);
+        Assert.Equal([true, false], pieces.Select(p => p.Roads.Any(r => r.Structure == Structure.Bridge)));
+        var built = pieces.Prepend(recipe).Select(p => Roadbuilder.Build(p, null, Ground, Deck)).ToList();
+        Assert.All(built, b => Assert.Empty(ResultCheck.Check(b)));
+        foreach (double z in new[] { 97.0, 100, 103 })
+        {
+            foreach (double at in new[] { -8.0, 0, 8 })
+                foreach (var b in built) Assert.Equal(Ground(at, z), HeightAt(b, "ground", at, z), 0.05);
+            // and the bridge's end is where the deck is
+            Assert.Equal(Ground(-60, z) + gap, HeightAt(built[0], "ground", -60, z), 0.1);
+        }
+    }
+
+    [Fact]
+    public void Where_a_deck_is_known_only_farther_on_it_has_its_height_after_40_metres()
+    {
+        var recipe = new Recipe();
+        double[] x = [0, 60, 260, 320];
+        for (int i = 0; i < 4; i++) recipe.Nodes.Add(new() { Id = $"n{i}", At = new(x[i], 0), Kind = i is 0 or 3 ? NodeKind.OpenEnd : NodeKind.Auto });
+        for (int i = 0; i < 3; i++) recipe.Roads.Add(new() { Id = $"r{i}", From = $"n{i}", To = $"n{i + 1}", Type = "urban_street", Structure = i == 1 ? Structure.Bridge : Structure.Ground });
+        var r = Roadbuilder.Build(recipe, null, (_, _) => 100, (x, _) => x is > 66 and < 254 ? 103 : null);
+        Assert.Empty(ResultCheck.Check(r));
+        Assert.Equal(100, HeightAt(r, "bridge_1", 60.5, 0), 0.1);
+        foreach (double at in new[] { 101, 130, 219 }) Assert.Equal(103, HeightAt(r, "bridge_1", at, 0), 0.05);
+    }
+
     [Fact]
     public void Piers_keep_off_tracks_below()
     {

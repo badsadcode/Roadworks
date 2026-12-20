@@ -199,3 +199,18 @@ were NetTopologySuite's little objects for points and edges, 74 the sheet of out
 
 `roadworks pieces <map>` measures it, `GarbageTests` holds the limit, `ReusedTests` compares with the library, and `roadworks prints` gives a fingerprint of
 everything that comes out, to compare two versions of the program.
+
+## D24: A ramp to a bridge ends after 40 m, so that pieces fit together (0.4)
+MIST builds every square of 256 m on its own, with the whole roads that come within 60 m. At Rondo Mogilskie in Krakow a street had a step of 3 m
+between two squares: one knew a bridge 110 m away and was still on its way up to it, the other did not. The ramp was as long as 4 cm a metre made it,
+112 m for 3 m. Now it is at most 40 m (`Approach.LongestRamp`), on the ground and on the deck, however steep that gets; it only matters where a map's heights
+disagree by more than a metre. A hole that is followed and the ramp behind it stay within 55 m together, if the ramp keeps its 12 m.
+
+**What still reaches farther than 60 m**, found by comparing whole maps with their squares:
+- **A bridge or tunnel whose height is not given** (`deck`): its height comes from the ends of everything it hangs together with. At the viaduct of most
+  Poniatowskiego squares differ from the whole by up to 4.35 m. So: pass `deck`, all along the bridge. A gap in `deck` is bridged in a straight line from the nearest known places, however far.
+  Tunnels take no `deck`, so for them there is no way round it yet.
+- **A hole longer than 48 m** at a bridge's start: the road follows the known deck as far as the hole goes, and 12 m more.
+- **Piers** stand at even distances over the whole bridge; layers are numbered (`bridge_2`) over the whole piece.
+- **Dashes** are centred on their stretch of road, so their rhythm can jump where the far end of that road has a junction one square does not know.
+- **`track_gravel`'s second coordinate** counts from the track's first point, so sleepers can jump at a border.

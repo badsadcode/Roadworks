@@ -422,14 +422,14 @@ internal static class Structures
                     _holds[(c, s == 0)] = holds;
                     if (holds) _fade[e] = (0, 1, false);
                 }
-            // the difference fades slowly enough to be no hump: four centimetres a metre at most, where there is room
+            // the difference fades slowly enough to be no hump: four centimetres a metre at most, where there is room, but it ends somewhere
             for (int e = 0; e < _fade.Count; e++)
             {
                 double room = double.PositiveInfinity;
                 for (int o = 0; o < ends.Count; o++)
                     foreach (var c in _chains)
                         if (o != e && (c.From == ends[o] || c.To == ends[o])) room = Math.Min(room, c.From == ends[o] ? _far[c].Start[e] : _far[c].End[e]);
-                _fade[e] = _fade[e] with { Over = Math.Max(1, Math.Min(Math.Max(10, Math.Abs(_fade[e].Off) * 1.5 / 0.04), room / 2)) };
+                _fade[e] = _fade[e] with { Over = Math.Max(1, Math.Min(Math.Clamp(Math.Abs(_fade[e].Off) * 1.5 / 0.04, 10, Approach.LongestRamp), room / 2)) };
             }
             _middle = _ends.Count == 0 ? 1 : Math.Max(1, _chains.Max(c => Enumerable.Range(0, 41).Max(i => Enumerable.Range(0, _ends.Count).Min(e => Far(c, c.Length * i / 40, e)))));
         }
