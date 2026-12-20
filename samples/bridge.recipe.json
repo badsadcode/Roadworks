@@ -1,0 +1,94 @@
+{
+  "format": "roadworks-recipe",
+  "version": 1,
+  "name": "bridge",
+  "seed": 0,
+  "types": [],
+  "nodes": [
+    {
+      "id": "w",
+      "at": [-110, 0],
+      "kind": "open_end",
+      "corner_radius": 6
+    },
+    {
+      "id": "a",
+      "at": [-60, 0],
+      "kind": "auto",
+      "corner_radius": 6
+    },
+    {
+      "id": "b",
+      "at": [60, 6],
+      "kind": "auto",
+      "corner_radius": 6
+    },
+    {
+      "id": "e",
+      "at": [110, 10],
+      "kind": "open_end",
+      "corner_radius": 6
+    },
+    {
+      "id": "n",
+      "at": [4, -60],
+      "kind": "open_end",
+      "corner_radius": 6
+    },
+    {
+      "id": "s",
+      "at": [-4, 60],
+      "kind": "open_end",
+      "corner_radius": 6
+    }
+  ],
+  "roads": [
+    {
+      "id": "w_a",
+      "from": "w",
+      "to": "a",
+      "type": "urban_street",
+      "via": [],
+      "curve": "straight",
+      "bend_radius": 15,
+      "structure": "ground",
+      "driveway": false
+    },
+    {
+      "id": "a_b",
+      "from": "a",
+      "to": "b",
+      "type": "urban_street",
+      "via": [],
+      "curve": "straight",
+      "bend_radius": 15,
+      "structure": "bridge",
+      "driveway": false
+    },
+    {
+      "id": "b_e",
+      "from": "b",
+      "to": "e",
+      "type": "urban_street",
+      "via": [],
+      "curve": "straight",
+      "bend_radius": 15,
+      "structure": "ground",
+      "driveway": false
+    },
+    {
+      "id": "n_s",
+      "from": "n",
+      "to": "s",
+      "type": "boulevard",
+      "via": [],
+      "curve": "straight",
+      "bend_radius": 15,
+      "structure": "ground",
+      "driveway": false
+    }
+  ],
+  "areas": [],
+  "crossings": [],
+  "kerb_drops": []
+}

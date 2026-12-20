@@ -1,0 +1,112 @@
+{
+  "format": "roadworks-recipe",
+  "version": 1,
+  "name": "underpass",
+  "seed": 0,
+  "types": [],
+  "nodes": [
+    {
+      "id": "w",
+      "at": [-150, 0],
+      "kind": "open_end",
+      "corner_radius": 6
+    },
+    {
+      "id": "a",
+      "at": [-90, 0],
+      "kind": "auto",
+      "corner_radius": 6
+    },
+    {
+      "id": "b",
+      "at": [90, 0],
+      "kind": "auto",
+      "corner_radius": 6
+    },
+    {
+      "id": "e",
+      "at": [150, 0],
+      "kind": "open_end",
+      "corner_radius": 6
+    },
+    {
+      "id": "n",
+      "at": [0, -60],
+      "kind": "open_end",
+      "corner_radius": 6
+    },
+    {
+      "id": "c",
+      "at": [0, -20],
+      "kind": "auto",
+      "corner_radius": 6
+    },
+    {
+      "id": "s",
+      "at": [0, 60],
+      "kind": "open_end",
+      "corner_radius": 6
+    }
+  ],
+  "roads": [
+    {
+      "id": "w_a",
+      "from": "w",
+      "to": "a",
+      "type": "boulevard",
+      "via": [],
+      "curve": "straight",
+      "bend_radius": 15,
+      "structure": "ground",
+      "driveway": false
+    },
+    {
+      "id": "a_b",
+      "from": "a",
+      "to": "b",
+      "type": "boulevard",
+      "via": [],
+      "curve": "straight",
+      "bend_radius": 15,
+      "structure": "tunnel",
+      "driveway": false,
+      "rise": 8
+    },
+    {
+      "id": "b_e",
+      "from": "b",
+      "to": "e",
+      "type": "boulevard",
+      "via": [],
+      "curve": "straight",
+      "bend_radius": 15,
+      "structure": "ground",
+      "driveway": false
+    },
+    {
+      "id": "n_c",
+      "from": "n",
+      "to": "c",
+      "type": "urban_street",
+      "via": [],
+      "curve": "straight",
+      "bend_radius": 15,
+      "structure": "ground",
+      "driveway": false
+    },
+    {
+      "id": "c_s",
+      "from": "c",
+      "to": "s",
+      "type": "urban_street",
+      "via": [],
+      "curve": "straight",
+      "bend_radius": 15,
+      "structure": "ground",
+      "driveway": false
+    }
+  ],
+  "areas": [],
+  "crossings": [],
+  "kerb_drops": []
+}

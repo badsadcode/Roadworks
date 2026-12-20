@@ -84,6 +84,7 @@ internal sealed class Arrangement
         Merge(Lines.Select(l => (stands[l.U], stands[l.V], l.Tag)).ToList());
 
         var found = new List<int>();
+        HashSet<(int, int)>? fresh = null; // after the first pass only lines that are new can cross something
         for (int pass = 0; ; pass++)
         {
             if (pass == 60) throw new InvalidOperationException("The plan's outlines do not settle.");
@@ -104,7 +105,7 @@ internal sealed class Arrangement
             }
             // crossings; those on a line cut above wait for the next pass, when that line has moved
             var moved = cuts.Keys.ToHashSet();
-            foreach (var (i, j) in Pairs())
+            foreach (var (i, j) in Pairs(fresh))
             {
                 if (moved.Contains(i) || moved.Contains(j)) continue;
                 var a = Lines[i]; var b = Lines[j];
@@ -142,7 +143,10 @@ internal sealed class Arrangement
                 }
                 next.Add((from, v, tag));
             }
+            // checked are only the lines that stay as they are: a piece of one line can be the same as another that was just cut
+            var old = Lines.Where((_, i) => !cuts.ContainsKey(i)).Select(l => (l.U, l.V)).ToHashSet();
             Merge(next);
+            fresh = Lines.Select(l => (l.U, l.V)).Where(l => !old.Contains(l)).ToHashSet();
         }
     }
 
@@ -187,9 +191,11 @@ internal sealed class Arrangement
     }
 
     /// <summary>Pairs of lines whose boxes meet, always in the same order. A pair may come twice, which does no harm.</summary>
-    private List<(int, int)> Pairs()
+    private List<(int, int)> Pairs(HashSet<(int, int)>? only)
     {
         int n = Lines.Count;
+        var take = new bool[n];
+        for (int i = 0; i < n; i++) take[i] = only == null || only.Contains((Lines[i].U, Lines[i].V));
         var box = new (long X0, long X1, long Z0, long Z1)[n];
         for (int i = 0; i < n; i++)
         {
@@ -207,6 +213,7 @@ internal sealed class Arrangement
                 if (!cells.TryGetValue(key, out var list)) { cells[key] = [i]; continue; }
                 foreach (int j in list)
                 {
+                    if (!take[i] && !take[j]) continue;
                     var c = box[j];
                     if (b.X1 < c.X0 || c.X1 < b.X0 || b.Z1 < c.Z0 || c.Z1 < b.Z0) continue;
                     pairs.Add((j, i));

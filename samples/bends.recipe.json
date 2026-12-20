@@ -27,7 +27,12 @@
       "via": [[-20, -20],[0, 20]
       ],
       "curve": "straight",
-      "bend_radius": 15
+      "bend_radius": 15,
+      "structure": "ground",
+      "driveway": false
     }
-  ]
+  ],
+  "areas": [],
+  "crossings": [],
+  "kerb_drops": []
 }

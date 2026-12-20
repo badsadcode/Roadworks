@@ -56,7 +56,9 @@
       "type": "urban_street",
       "via": [],
       "curve": "straight",
-      "bend_radius": 15
+      "bend_radius": 15,
+      "structure": "ground",
+      "driveway": false
     },
     {
       "id": "w_a",
@@ -65,7 +67,9 @@
       "type": "urban_street",
       "via": [],
       "curve": "straight",
-      "bend_radius": 15
+      "bend_radius": 15,
+      "structure": "ground",
+      "driveway": false
     },
     {
       "id": "n_a",
@@ -74,7 +78,9 @@
       "type": "residential_street",
       "via": [],
       "curve": "straight",
-      "bend_radius": 15
+      "bend_radius": 15,
+      "structure": "ground",
+      "driveway": false
     },
     {
       "id": "a_s",
@@ -83,7 +89,9 @@
       "type": "residential_street",
       "via": [],
       "curve": "straight",
-      "bend_radius": 15
+      "bend_radius": 15,
+      "structure": "ground",
+      "driveway": false
     },
     {
       "id": "b_e",
@@ -92,7 +100,9 @@
       "type": "urban_street",
       "via": [],
       "curve": "straight",
-      "bend_radius": 15
+      "bend_radius": 15,
+      "structure": "ground",
+      "driveway": false
     },
     {
       "id": "ne_b",
@@ -101,7 +111,12 @@
       "type": "green_street",
       "via": [],
       "curve": "straight",
-      "bend_radius": 15
+      "bend_radius": 15,
+      "structure": "ground",
+      "driveway": false
     }
-  ]
+  ],
+  "areas": [],
+  "crossings": [],
+  "kerb_drops": []
 }

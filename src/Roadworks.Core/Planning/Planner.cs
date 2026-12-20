@@ -109,10 +109,11 @@ internal sealed class Planner
 
         // parking beside a street: no kerb in front of it, kerb and pavement behind it
         var beside = new List<Claim>();
+        var roadsNear = Boxes(Areas.Any(a => a.Area.OpenToRoad) ? roadPieces : []);
         var behind = new List<Claim>();
         foreach (var g in Areas.Where(a => a.Area is { Kind: AreaKind.CarPark, OpenToRoad: true }).GroupBy(a => GroundOf(a.Area)).OrderBy(g => g.Key.Surface))
         {
-            var shape = Shapes.Union(Shapes.Each(g.ToList(), a => Grown(a.Area, a.Shape, roadPieces)));
+            var shape = Shapes.Union(Shapes.Each(g.ToList(), a => Grown(a.Area, a.Shape, roadsNear)));
             beside.Add(new(g.Key, shape));
             double kerb = g.Max(a => a.Area.Kerb);
             if (kerb == 0) continue;
@@ -127,7 +128,8 @@ internal sealed class Planner
         // areas give way to the streets. A square takes the place of verges and pavements on it, which would be odd there
         var squares = new List<Claim>();
         var last = new List<Claim>();
-        var grown = Shapes.Each(Areas, a => Grown(a.Area, a.Shape, everything));
+        var allNear = Boxes(Areas.Count > 0 ? everything : []);
+        var grown = Shapes.Each(Areas, a => Grown(a.Area, a.Shape, allNear));
         for (int i = 0; i < Areas.Count; i++) Areas[i] = (Areas[i].Area, grown[i]);
         foreach (var (area, shape) in Areas)
             if (area.Kind != AreaKind.CarPark) AddKerbLines(shape, area.Height);
@@ -159,7 +161,7 @@ internal sealed class Planner
         claims.AddRange(behind);
         claims.AddRange(last);
         everything.AddRange(Areas.SelectMany(a => a.Shape.Rings).Where(r => P2.Area(r) > 0).Select(r => r.ToArray()));
-        claims.Add(new(default, Shapes.Grow(Shapes.Union(Shapes.Pockets(everything, 0.3, 2)), 0.005), Undecided: true));
+        claims.Add(new(default, Shapes.Union(Shapes.Pockets(everything, 0.3, 2)), Undecided: true));
 
         claims = claims.Where(c => c == whole || !c.Shape.IsEmpty).ToList();
         var d = Divider.Divide(claims, claims.IndexOf(whole), options.Deviation, !options.Kerbs, BendsAt, Decide, pins, layer.SeamPoints);
@@ -174,13 +176,19 @@ internal sealed class Planner
 
     private static Ground GroundOf(Area a) => new(a.Kind switch { AreaKind.Square => Kind.Square, AreaKind.CarPark => Kind.CarPark, _ => Kind.Green }, a.Made);
 
+    private static Grid<P2[]> Boxes(List<P2[]> pieces)
+    {
+        var grid = new Grid<P2[]>(40);
+        foreach (var q in pieces) grid.Add(new P2(q.Min(p => p.X), q.Min(p => p.Z)), new P2(q.Max(p => p.X), q.Max(p => p.Z)), q);
+        return grid;
+    }
+
     /// <summary>The area with the gaps closed that separate it from the streets beside it.</summary>
-    private static Region Grown(Area area, Region shape, List<P2[]> streets)
+    private static Region Grown(Area area, Region shape, Grid<P2[]> streets)
     {
         if (area.Join <= 0 || shape.IsEmpty) return shape;
         var corners = shape.Rings.SelectMany(r => r).ToList();
-        double x0 = corners.Min(p => p.X) - 8, x1 = corners.Max(p => p.X) + 8, z0 = corners.Min(p => p.Z) - 8, z1 = corners.Max(p => p.Z) + 8;
-        var near = streets.Where(q => q.Max(p => p.X) > x0 && q.Min(p => p.X) < x1 && q.Max(p => p.Z) > z0 && q.Min(p => p.Z) < z1).ToList();
+        var near = streets.In(new P2(corners.Min(p => p.X) - 8, corners.Min(p => p.Z) - 8), new P2(corners.Max(p => p.X) + 8, corners.Max(p => p.Z) + 8));
         if (near.Count == 0) return shape;
         var own = shape.Rings.Where(r => P2.Area(r) > 0).Select(r => r.ToArray()).ToList();
         // only gaps that touch the area: the streets' own corners are none of its business

@@ -31,6 +31,18 @@ public static class Bench
         return r;
     }
 
+    /// <summary>The time a recipe takes: the middle one of five, after one to warm up.</summary>
+    public static int RunFile(string path)
+    {
+        var recipe = RecipeFile.Load(path);
+        var r = Roadbuilder.Build(recipe);
+        var times = new List<double>();
+        for (int i = 0; i < 5; i++) { var w = Stopwatch.StartNew(); Roadbuilder.Build(recipe); times.Add(w.Elapsed.TotalMilliseconds); }
+        times.Sort();
+        Console.WriteLine($"{recipe.Name}: {recipe.Roads.Count} roads, {r.RoadLength / 1000:0.0} km, {r.Triangles} triangles, {times[2]:0} ms");
+        return 0;
+    }
+
     public static int Run()
     {
         foreach (var type in new[] { "residential_street", "urban_street", "boulevard", "rural_road" })

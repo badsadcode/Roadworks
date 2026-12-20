@@ -1,0 +1,123 @@
+{
+  "format": "roadworks-recipe",
+  "version": 1,
+  "name": "square",
+  "seed": 0,
+  "types": [],
+  "nodes": [
+    {
+      "id": "w",
+      "at": [-60, 0],
+      "kind": "open_end",
+      "corner_radius": 6
+    },
+    {
+      "id": "c",
+      "at": [0, 0],
+      "kind": "auto",
+      "corner_radius": 6
+    },
+    {
+      "id": "e",
+      "at": [60, 4],
+      "kind": "open_end",
+      "corner_radius": 6
+    },
+    {
+      "id": "s",
+      "at": [6, 60],
+      "kind": "open_end",
+      "corner_radius": 6
+    }
+  ],
+  "roads": [
+    {
+      "id": "w_c",
+      "from": "w",
+      "to": "c",
+      "type": "boulevard",
+      "via": [],
+      "curve": "straight",
+      "bend_radius": 15,
+      "structure": "ground",
+      "driveway": false
+    },
+    {
+      "id": "c_e",
+      "from": "c",
+      "to": "e",
+      "type": "urban_street",
+      "via": [],
+      "curve": "straight",
+      "bend_radius": 15,
+      "structure": "ground",
+      "driveway": false
+    },
+    {
+      "id": "c_s",
+      "from": "c",
+      "to": "s",
+      "type": "residential_street",
+      "via": [],
+      "curve": "straight",
+      "bend_radius": 15,
+      "structure": "ground",
+      "driveway": false
+    }
+  ],
+  "areas": [
+    {
+      "id": "square",
+      "kind": "square",
+      "outline": [[13, 11],[58, 11.5],[54, 52],[9.5, 50]
+      ],
+      "height": 0.15,
+      "kerb": 0.15,
+      "join": 1.5,
+      "over_roads": false,
+      "open_to_road": false,
+      "bays": false
+    },
+    {
+      "id": "lawn",
+      "kind": "green",
+      "outline": [[-50, 13.4],[-8, 13.4],[-3, 50],[-45, 46]
+      ],
+      "height": 0.15,
+      "kerb": 0.15,
+      "join": 1.5,
+      "over_roads": false,
+      "open_to_road": false,
+      "bays": false
+    }
+  ],
+  "crossings": [
+    {
+      "at": [-18, 0],
+      "width": 4,
+      "stripes": true
+    },
+    {
+      "at": [15, 1],
+      "width": 4,
+      "stripes": true
+    },
+    {
+      "at": [1, 14],
+      "width": 4,
+      "stripes": true
+    },
+    {
+      "at": [1.2, 15],
+      "width": 4,
+      "stripes": true
+    }
+  ],
+  "kerb_drops": [
+    {
+      "at": [40, 8],
+      "width": 4,
+      "height": 0.02
+    }
+  ]
+}

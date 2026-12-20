@@ -8,7 +8,7 @@ namespace Roadworks;
 /// <summary>How fine the result is. The defaults are for close-up views; <see cref="Distant"/> is a coarser version.</summary>
 public sealed record BuildOptions
 {
-    /// <summary>How far an outline may stray from the true curve, metres.</summary>
+    /// <summary>How far an outline may stray from the true curve, metres. With <see cref="Kerbs"/> on, 0.1 at most: a kerb is hardly wider.</summary>
     public double Deviation { get; init; } = 0.02;
     /// <summary>How far the surface may stray from the ground's height, metres.</summary>
     public double HeightDeviation { get; init; } = 0.03;
@@ -55,6 +55,7 @@ public static class Roadbuilder
     {
         var remarks = RecipeCheck.Check(recipe);
         var o = options ?? new BuildOptions();
+        if (o.Kerbs && o.Deviation > 0.1) o = o with { Deviation = 0.1 };
         if (ground == null && recipe.Ground is { } g) ground = g.At;
         bool flat = ground == null;
         ground ??= (_, _) => 0;

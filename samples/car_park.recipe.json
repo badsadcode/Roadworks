@@ -1,0 +1,84 @@
+{
+  "format": "roadworks-recipe",
+  "version": 1,
+  "name": "car_park",
+  "seed": 0,
+  "types": [],
+  "nodes": [
+    {
+      "id": "w",
+      "at": [-60, 0],
+      "kind": "open_end",
+      "corner_radius": 6
+    },
+    {
+      "id": "c",
+      "at": [0, 0],
+      "kind": "auto",
+      "corner_radius": 6
+    },
+    {
+      "id": "e",
+      "at": [60, 0],
+      "kind": "open_end",
+      "corner_radius": 6
+    },
+    {
+      "id": "p",
+      "at": [2, 24],
+      "kind": "auto",
+      "corner_radius": 6
+    }
+  ],
+  "roads": [
+    {
+      "id": "w_c",
+      "from": "w",
+      "to": "c",
+      "type": "urban_street",
+      "via": [],
+      "curve": "straight",
+      "bend_radius": 15,
+      "structure": "ground",
+      "driveway": false
+    },
+    {
+      "id": "c_e",
+      "from": "c",
+      "to": "e",
+      "type": "urban_street",
+      "via": [],
+      "curve": "straight",
+      "bend_radius": 15,
+      "structure": "ground",
+      "driveway": false
+    },
+    {
+      "id": "c_p",
+      "from": "c",
+      "to": "p",
+      "type": "residential_street",
+      "via": [],
+      "curve": "straight",
+      "bend_radius": 15,
+      "structure": "ground",
+      "driveway": false
+    }
+  ],
+  "areas": [
+    {
+      "id": "parking",
+      "kind": "car_park",
+      "outline": [[-34, 14],[38, 14],[38, 47],[-34, 47]
+      ],
+      "height": 0.15,
+      "kerb": 0.15,
+      "join": 1.5,
+      "over_roads": false,
+      "open_to_road": false,
+      "bays": true
+    }
+  ],
+  "crossings": [],
+  "kerb_drops": []
+}

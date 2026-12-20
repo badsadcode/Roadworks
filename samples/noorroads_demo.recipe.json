@@ -81,7 +81,9 @@
       "via": [[12, 70]
       ],
       "curve": "smooth",
-      "bend_radius": 15
+      "bend_radius": 15,
+      "structure": "ground",
+      "driveway": false
     },
     {
       "id": "centre_south_t",
@@ -90,7 +92,9 @@
       "type": "boulevard",
       "via": [],
       "curve": "straight",
-      "bend_radius": 15
+      "bend_radius": 15,
+      "structure": "ground",
+      "driveway": false
     },
     {
       "id": "centre_west",
@@ -100,7 +104,9 @@
       "via": [[-75, -15]
       ],
       "curve": "smooth",
-      "bend_radius": 15
+      "bend_radius": 15,
+      "structure": "ground",
+      "driveway": false
     },
     {
       "id": "centre_east",
@@ -110,7 +116,9 @@
       "via": [[75, 12]
       ],
       "curve": "smooth",
-      "bend_radius": 15
+      "bend_radius": 15,
+      "structure": "ground",
+      "driveway": false
     },
     {
       "id": "highway_west_south_t",
@@ -120,7 +128,9 @@
       "via": [[-85, -145]
       ],
       "curve": "smooth",
-      "bend_radius": 15
+      "bend_radius": 15,
+      "structure": "ground",
+      "driveway": false
     },
     {
       "id": "south_t_highway_east",
@@ -130,7 +140,9 @@
       "via": [[90, -125]
       ],
       "curve": "smooth",
-      "bend_radius": 15
+      "bend_radius": 15,
+      "structure": "ground",
+      "driveway": false
     },
     {
       "id": "east_highway_east",
@@ -140,7 +152,9 @@
       "via": [[175, -65]
       ],
       "curve": "smooth",
-      "bend_radius": 15
+      "bend_radius": 15,
+      "structure": "ground",
+      "driveway": false
     },
     {
       "id": "roundabout_north",
@@ -150,7 +164,9 @@
       "via": [[-18, 210]
       ],
       "curve": "smooth",
-      "bend_radius": 15
+      "bend_radius": 15,
+      "structure": "ground",
+      "driveway": false
     },
     {
       "id": "roundabout_north_east",
@@ -160,7 +176,9 @@
       "via": [[80, 135],[120, 175]
       ],
       "curve": "smooth",
-      "bend_radius": 15
+      "bend_radius": 15,
+      "structure": "ground",
+      "driveway": false
     },
     {
       "id": "roundabout_north_west",
@@ -170,7 +188,9 @@
       "via": [[-75, 160]
       ],
       "curve": "smooth",
-      "bend_radius": 15
+      "bend_radius": 15,
+      "structure": "ground",
+      "driveway": false
     },
     {
       "id": "west_highway_west",
@@ -180,7 +200,12 @@
       "via": [[-175, -65]
       ],
       "curve": "smooth",
-      "bend_radius": 15
+      "bend_radius": 15,
+      "structure": "ground",
+      "driveway": false
     }
-  ]
+  ],
+  "areas": [],
+  "crossings": [],
+  "kerb_drops": []
 }

@@ -299,8 +299,8 @@ internal static class Structures
                         if (!Agree(a, p, b, q, a.At(p), b.At(q))) continue;
                         taken.Add(p); taken.Add(~q);
                     }
-                    foreach (int p in a.Points.Where(p => !taken.Contains(p)).ToList()) if (!b.Insert(a, p)) a.Merge(p);
-                    foreach (int q in b.Points.Where(q => !taken.Contains(~q) && !a.Has(b, q)).ToList()) if (!a.Insert(b, q)) b.Merge(q);
+                    foreach (int p in a.Points.Where(p => !taken.Contains(p)).ToList()) if (!b.Insert(a, p) && !a.Merge(p)) b.Insert(a, p, 0.0035);
+                    foreach (int q in b.Points.Where(q => !taken.Contains(~q) && !a.Has(b, q)).ToList()) if (!a.Insert(b, q) && !b.Merge(q)) a.Insert(b, q, 0.0035);
                 }
         }
         foreach (var p in plans) Tidy(p);
@@ -393,11 +393,11 @@ internal static class Structures
             return P2.Cross(q - p, r - p) > thin * Math.Max(P2.Distance(p, q), Math.Max(P2.Distance(q, r), P2.Distance(r, p)));
         }
 
-        public bool CanMove(int v, Mm to)
+        public bool CanMove(int v, Mm to, double thin = 0.011)
         {
             if (_v[v] == to) return true;
             foreach (var (a, b, c) in _tri)
-                if ((a == v || b == v || c == v) && !Fine(a == v ? to : _v[a], b == v ? to : _v[b], c == v ? to : _v[c])) return false;
+                if ((a == v || b == v || c == v) && !Fine(a == v ? to : _v[a], b == v ? to : _v[b], c == v ? to : _v[c], thin)) return false;
             return !_v.Contains(to);
         }
 
@@ -412,14 +412,14 @@ internal static class Structures
         /// Takes out a point that the other side can do nothing with, because it is a few centimetres from a better one:
         /// the edge between the two shrinks to nothing, and the triangle on it goes.
         /// </summary>
-        public void Merge(int gone)
+        public bool Merge(int gone)
         {
             foreach (var (t, i) in _edges.OrderBy(e => Edge(e.T, e.I) is var (u, v) ? P2.Distance(At(u), At(v)) : 0).ToList())
             {
                 var (u, v) = Edge(t, i);
                 if (u != gone && v != gone) continue;
                 int stay = u == gone ? v : u;
-                if (P2.Distance(At(u), At(v)) > 0.1) return;
+                if (P2.Distance(At(u), At(v)) > 0.1) return false;
                 bool fine = true;
                 for (int q = 0; q < _tri.Count && fine; q++)
                 {
@@ -447,8 +447,9 @@ internal static class Structures
                 Points.Remove(gone);
                 _edges.Clear();
                 _edges.AddRange(AllEdges());
-                return;
+                return true;
             }
+            return false;
         }
 
         private void Relink(int t, int from, int to)
@@ -458,7 +459,7 @@ internal static class Structures
         }
 
         /// <summary>Puts the other side's point into the edge it lies on. False when it lies on one and that cannot be done.</summary>
-        public bool Insert(Seam other, int theirs)
+        public bool Insert(Seam other, int theirs, double thin = 0.011)
         {
             P2 p = other.At(theirs);
             bool free = true;
@@ -471,7 +472,7 @@ internal static class Structures
                 P2 on = P2.Lerp(At(u), At(v), at);
                 Mm? place = null;
                 foreach (var c in new[] { p, on, (p + on) * 0.5 })
-                    if (Mm.From(c) is var to && Fine(_v[far], _v[u], to) && Fine(_v[far], to, _v[v]) && !_v.Contains(to) && other.CanMove(theirs, to)) { place = to; break; }
+                    if (Mm.From(c) is var to && Fine(_v[far], _v[u], to, thin) && Fine(_v[far], to, _v[v], thin) && !_v.Contains(to) && other.CanMove(theirs, to, thin)) { place = to; break; }
                 if (place is not { } spot) { free = false; continue; }
                 other.Move(theirs, spot, other._height[theirs], 0);
                 int m = _v.Count, w = i == 0 ? _tri[t].A : i == 1 ? _tri[t].B : _tri[t].C, n = _tri.Count;

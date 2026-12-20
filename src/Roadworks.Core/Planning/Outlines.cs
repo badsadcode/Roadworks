@@ -117,7 +117,9 @@ internal sealed class Outlines(IReadOnlyList<Mm> source)
     {
         const long room = Arrangement.Reach;
         double dx = q.X - p.X, dz = q.Z - p.Z, l = Math.Sqrt(dx * dx + dz * dz);
-        if (l < 4000)
+        // the swept triangle can also reach past the ends of the line from p to q, where a search along it would not look
+        double ahead = (m.X - p.X) * dx + (m.Z - p.Z) * dz;
+        if (l < 4000 || ahead < 0 || ahead > l * l)
             return _grid.In(new Mm(Math.Min(p.X, Math.Min(m.X, q.X)) - room, Math.Min(p.Z, Math.Min(m.Z, q.Z)) - room),
                 new Mm(Math.Max(p.X, Math.Max(m.X, q.X)) + room, Math.Max(p.Z, Math.Max(m.Z, q.Z)) + room));
         double off = Math.Abs((m.X - p.X) * dz - (m.Z - p.Z) * dx) / l;

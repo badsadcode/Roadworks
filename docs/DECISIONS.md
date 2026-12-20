@@ -8,8 +8,7 @@ runs anywhere. The command line is a thin program on top. The games will use a f
 
 ## D2: The recipe is strict, readable JSON
 Nodes, roads, road types; documented in [RECIPE_FORMAT.md](RECIPE_FORMAT.md). Versioned. A misspelt field is an error, not
-ignored (Tecton T3). Names for what comes later (`areas`, `crossings`, `kerb_drops`, `bridges`, `tunnels`) are refused with
-"planned but not built yet" rather than silently dropped. A road's drawn line is the **middle of its carriageway**,
+ignored (Tecton T3). A road's drawn line is the **middle of its carriageway**,
 because that is what OpenStreetMap lines are; left and right sides are described separately.
 
 ## D3: One drawing in whole millimetres, triangulated once
@@ -22,7 +21,10 @@ The heart of it, explained in [CONCEPT.md](CONCEPT.md). Details that matter:
 - Each line carries a number that says which claims begin and end there. When two lines fall together the numbers add up.
   Who owns a triangle follows from the lines crossed on the way to it; nothing is measured, so nothing can be misjudged.
 - A line is only cut when both pieces are shorter than it was. Without that rule, two points on the two sides of a
-  4 cm line sent it back and forth for ever (found by the first samples).
+  4 cm line sent it back and forth for ever (found by the first samples). Cut in several places at once, *every* piece must
+  be shorter (seed 233).
+- After the first round only new lines are checked for crossings. A line counts as checked only if it was not cut: a piece
+  of one line can equal another that just was (found by the Poniatowski bridge).
 - In a strip that narrows to almost nothing, the points at hand can leave no choice but a splinter. Then the line opposite
   gets one more point (seed 10235). And simplifying a line may not make a needle, two lines leaving one point at under two
   degrees (seed 504560).
@@ -82,3 +84,51 @@ Samples show what we thought of. `roadworks torture` and the test suite make up 
 one degree, links shorter than the road is wide, roads crossing without a junction, roundabouts on top of each other) and
 check the triangles without trusting how they were made, partly with another library. Planted faults prove the checker
 itself works. A "splinter" is a triangle less than 3 mm thin.
+
+## D13: Areas are claims too, and give way to the streets
+Squares, car parks and lawns are drawn outlines. In the ranking they come after carriageways and kerbs, so sloppy drawing
+(and maps are sloppy) never damages a street. A square takes the place of verges and pavements on it; a lawn and a car
+park give way to them as well. `over_roads` turns it round for pedestrian zones. Gaps up to `join` (1.5 m) between an area
+and the streets beside it are closed, because nobody draws to the centimetre.
+A road that *ends inside* a car park opens into it: there the car park replaces that road's kerb and pavement.
+`open_to_road` is for parking beside a street: no kerb in front, kerb and pavement run round behind.
+
+## D14: Driveways are not junctions
+On Polish streets the pavement runs on across a driveway, with the kerb lowered. As junctions, the 546 driveways of central
+Warsaw would have chopped every pavement to pieces. So a `driveway` ranks below the streets and their pavements, has no
+kerbs of its own, and lowers each kerb it crosses to 3 cm.
+Crossings lower both kerbs to 2 cm over their width, coming back up over a metre; the median opens for them. A crossing
+mapped on a junction moves to the nearest free stretch, and two on one spot become one.
+
+## D15: A bridge or a tunnel is a sheet of its own
+A flat plan cannot hold two roads above each other. So the network is cut where a road leaves the ground, and each bridge,
+cutting and covered tunnel gets its own sheet, its own meshes and a name (`bridge_1`), by which a game seen from above can
+hide it. What makes the pieces fit:
+- **Both sides of a cut are planned from the same line**, and the points of the road's cross section there are laid on both
+  sheets before anything else. First points never move (D3). What other roads add near the cut is matched afterwards, point
+  for point; a point only one side has is put into the other side's edge.
+- The first attempt matched everything afterwards and produced flipped triangles: exactly the "repair later" this project
+  is against. Random networks with bridges everywhere found it.
+- **Height**: the straight line between the ground at the ends plus a `rise` (6.5 m unless given) that grows smoothly to the
+  middle. At a junction with ground roads the first metres stay on the ground. A bridge shorter than 12 m after that stays
+  on the ground, with a remark.
+- **Tunnels** start as open cuttings with retaining walls and get their ceiling, 5 m up, once they are 5.8 m deep. `openings` in
+  the manifest says where a game must take its terrain away.
+- Piers stand every 24 m where the deck is high enough, and step aside for roads below.
+
+## D16: What OpenStreetMap does not say is guessed, in one place
+`Osm/OsmImport.cs`, explained in [OSM.md](OSM.md). It works from whole lines, not from the games' map file, where roads are
+already cut at junctions. Foot and cycle paths of their own are left out: each would make a junction with the street it
+crosses. Sidewalks mapped separately are read as "this street has a pavement".
+
+## D17: The editor is a thin window on a tested document
+`Roadworks.Editing` holds the recipe, undo and every operation, and knows no window; `Roadworks.App` (Avalonia, like Tecton)
+shows it. Undo keeps whole recipes as text: they are small, and going back is then exact by construction. Building runs in
+the background and always catches up with the latest change. The window is tested with real mouse and key events on a
+screen that does not exist, so tests never disturb whoever is using the computer. (The first version of that test passed
+without finishing, because nobody waited for it. It now has to say that it got to the end.)
+
+## D18: Big networks are worked on in tiles
+Growing, shrinking and uniting whole-town outlines was most of the time. Those steps now look at 120 to 150 m tiles, several at
+once; a tile sees everything that reaches into it, so there are no seams, and the order of the results is fixed. Layers are
+planned side by side too. With kerbs on, `deviation` stops at 10 cm: a 15 cm strip cannot survive a 20 cm error.

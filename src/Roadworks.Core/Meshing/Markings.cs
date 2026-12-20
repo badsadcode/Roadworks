@@ -84,11 +84,15 @@ internal static class MarkingPlanner
         if (ring.Average(p => P2.Dot(p - o, v)) < 0) v = -v;
         double u0 = ring.Min(p => P2.Dot(p - o, u)), u1 = ring.Max(p => P2.Dot(p - o, u)), v1 = ring.Max(p => P2.Dot(p - o, v));
         const double deep = 5, wide = 2.5, aisle = 6, edge = 0.4;
+        // only the pieces of road that come near this car park
+        P2 low = new(ring.Min(p => p.X) - 30, ring.Min(p => p.Z) - 30), high = new(ring.Max(p => p.X) + 30, ring.Max(p => p.Z) + 30);
+        var near = roads.SelectMany(c => Enumerable.Range(0, c.Points.Count - 1).Select(i => (A: c.Points[i], B: c.Points[i + 1], Half: c.Half(c.At[i]))))
+            .Where(q => Math.Max(q.A.X, q.B.X) > low.X && Math.Min(q.A.X, q.B.X) < high.X && Math.Max(q.A.Z, q.B.Z) > low.Z && Math.Min(q.A.Z, q.B.Z) < high.Z).ToList();
         bool Free(P2 p)
         {
             if (!Shapes.Holds(shape, p)) return false;
             for (int i = 0; i < ring.Count; i++) if (p.ToSegment(ring[i], ring[(i + 1) % ring.Count], out _) < edge - 0.05) return false;
-            return roads.All(c => Enumerable.Range(0, c.Points.Count - 1).All(i => p.ToSegment(c.Points[i], c.Points[i + 1], out _) > c.Half(c.At[i]) + 0.3));
+            return near.All(q => p.ToSegment(q.A, q.B, out _) > q.Half + 0.3);
         }
         int count = (int)Math.Floor((u1 - u0 - 2 * edge) / wide);
         double first = u0 + (u1 - u0 - count * wide) / 2;

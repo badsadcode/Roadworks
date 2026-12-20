@@ -45,6 +45,15 @@ public class PlanTests
     }
 
     [Fact]
+    public void Kerbs_are_never_simplified_beyond_their_own_width()
+    {
+        var recipe = Samples.All().First(s => s.Name == "small_town").Recipe;
+        var r = Roadbuilder.Build(recipe, new BuildOptions { Deviation = 0.5 });
+        Assert.Empty(ResultCheck.Check(r));
+        Assert.Equal(Surface(Roadbuilder.Build(recipe, new BuildOptions { Deviation = 0.1 })), Surface(r));
+    }
+
+    [Fact]
     public void Every_corner_of_five_roads_is_rounded()
     {
         // a polygon library once lost one of these five corners without a word (docs/DECISIONS.md D4)

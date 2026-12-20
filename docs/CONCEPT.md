@@ -26,8 +26,11 @@ width, squares. Each failure needs its own repair, and every repair has its own 
    see every change, because there is only one line between them.
 6. **Height.** Only now do points get a height, and kerbs become steps: a wall between two points that already exist.
 
-So there are no gaps between parts, because there are no parts that were made separately. A square or a car park (step 3
-of the roadmap) is one more claim in the list, and it will share its edges with the road in the same way.
+So there are no gaps between parts, because there are no parts that were made separately. A square or a car park is one more
+claim in the list, and shares its edges with the road in the same way.
+
+A bridge cannot be on the same sheet as the road under it, so it gets its own. Where the two sheets meet, both start from the
+same points.
 
 ## Why it looks like a road
 
@@ -40,5 +43,5 @@ of the roadmap) is one more claim in the list, and it will share its edges with 
 
 ## What it is not
 
-Not a map importer, not a terrain tool, not a game. It gets a recipe and a height function and gives back triangles,
-lines and data. The editor (step 2) will be a separate program on top, as Tecton Studio is on Tecton.Core.
+Not a terrain tool and not a game. The library gets a recipe and a height function and gives back triangles, lines and data.
+The command line, the editor and the OpenStreetMap import only make recipes.

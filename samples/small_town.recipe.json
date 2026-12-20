@@ -92,7 +92,9 @@
       "type": "boulevard",
       "via": [],
       "curve": "straight",
-      "bend_radius": 15
+      "bend_radius": 15,
+      "structure": "ground",
+      "driveway": false
     },
     {
       "id": "x1_x2",
@@ -101,7 +103,9 @@
       "type": "boulevard",
       "via": [],
       "curve": "straight",
-      "bend_radius": 15
+      "bend_radius": 15,
+      "structure": "ground",
+      "driveway": false
     },
     {
       "id": "x2_ring",
@@ -111,7 +115,9 @@
       "via": [[40, 2]
       ],
       "curve": "smooth",
-      "bend_radius": 15
+      "bend_radius": 15,
+      "structure": "ground",
+      "driveway": false
     },
     {
       "id": "ring_e",
@@ -121,7 +127,9 @@
       "via": [[130, 12]
       ],
       "curve": "smooth",
-      "bend_radius": 15
+      "bend_radius": 15,
+      "structure": "ground",
+      "driveway": false
     },
     {
       "id": "x1_n1",
@@ -130,7 +138,9 @@
       "type": "urban_street",
       "via": [],
       "curve": "straight",
-      "bend_radius": 15
+      "bend_radius": 15,
+      "structure": "ground",
+      "driveway": false
     },
     {
       "id": "x2_n2",
@@ -139,7 +149,9 @@
       "type": "green_street",
       "via": [],
       "curve": "straight",
-      "bend_radius": 15
+      "bend_radius": 15,
+      "structure": "ground",
+      "driveway": false
     },
     {
       "id": "ring_n3",
@@ -148,7 +160,9 @@
       "type": "urban_street",
       "via": [],
       "curve": "straight",
-      "bend_radius": 15
+      "bend_radius": 15,
+      "structure": "ground",
+      "driveway": false
     },
     {
       "id": "n2_far",
@@ -157,7 +171,9 @@
       "type": "residential_street",
       "via": [],
       "curve": "straight",
-      "bend_radius": 15
+      "bend_radius": 15,
+      "structure": "ground",
+      "driveway": false
     },
     {
       "id": "far_n3",
@@ -166,7 +182,9 @@
       "type": "residential_street",
       "via": [],
       "curve": "straight",
-      "bend_radius": 15
+      "bend_radius": 15,
+      "structure": "ground",
+      "driveway": false
     },
     {
       "id": "x1_s1",
@@ -175,7 +193,9 @@
       "type": "residential_street",
       "via": [],
       "curve": "straight",
-      "bend_radius": 15
+      "bend_radius": 15,
+      "structure": "ground",
+      "driveway": false
     },
     {
       "id": "s1_s2",
@@ -184,7 +204,9 @@
       "type": "cobbled_street",
       "via": [],
       "curve": "straight",
-      "bend_radius": 15
+      "bend_radius": 15,
+      "structure": "ground",
+      "driveway": false
     },
     {
       "id": "x2_s2",
@@ -193,7 +215,9 @@
       "type": "one_sided_street",
       "via": [],
       "curve": "straight",
-      "bend_radius": 15
+      "bend_radius": 15,
+      "structure": "ground",
+      "driveway": false
     },
     {
       "id": "s2_s3",
@@ -203,7 +227,9 @@
       "via": [[45, 72]
       ],
       "curve": "smooth",
-      "bend_radius": 15
+      "bend_radius": 15,
+      "structure": "ground",
+      "driveway": false
     },
     {
       "id": "ring_s3",
@@ -213,7 +239,9 @@
       "via": [[92, 55]
       ],
       "curve": "smooth",
-      "bend_radius": 15
+      "bend_radius": 15,
+      "structure": "ground",
+      "driveway": false
     },
     {
       "id": "s1_dead",
@@ -222,7 +250,12 @@
       "type": "residential_street",
       "via": [],
       "curve": "straight",
-      "bend_radius": 15
+      "bend_radius": 15,
+      "structure": "ground",
+      "driveway": false
     }
-  ]
+  ],
+  "areas": [],
+  "crossings": [],
+  "kerb_drops": []
 }

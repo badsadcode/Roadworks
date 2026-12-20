@@ -26,7 +26,7 @@ public static class Program
           roadworks torture <seed,seed,...>
           roadworks torture <first seed> <count> [--threads n]
               builds and checks random networks; failing seeds are printed and drawn in out/torture
-          roadworks bench
+          roadworks bench [recipe.json]
               triangles and times; only meaningful with nothing else running
 
         Exit codes: 0 fine, 1 something is wrong with the recipe or the result, 2 wrong use.
@@ -75,6 +75,7 @@ public static class Program
                 }
                 case ("torture", 2): return Torment(ulong.Parse(words[1]), int.Parse(words[2]), int.Parse(options.GetValueOrDefault("--threads", "8")));
                 case ("bench", 0): return Bench.Run();
+                case ("bench", 1): return Bench.RunFile(words[1]);
                 case ("help", _): Console.WriteLine(Help); return words.Count > 0 || options.Count > 0 ? 0 : 2;
                 default: return Wrong("Unknown command, or the wrong number of words after it.");
             }
@@ -118,6 +119,7 @@ public static class Program
     {
         var r = Roadbuilder.Build(RecipeFile.Load(path));
         foreach (string s in r.Remarks) Console.WriteLine("remark: " + s);
+        Console.WriteLine("fingerprint " + ResultCheck.Fingerprint(r));
         var bad = ResultCheck.Check(r);
         foreach (string s in bad) Console.WriteLine("wrong: " + s);
         Console.WriteLine($"{r.RoadLength:0} m of road, {r.Triangles} triangles, {(bad.Count == 0 ? "nothing wrong" : bad.Count + " things wrong")}");

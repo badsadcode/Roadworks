@@ -121,7 +121,20 @@ internal static class Shapes
 
     // ---- sums (NetTopologySuite's; nothing else in Roadworks knows it, so it can be swapped here)
 
-    public static Region Union(IEnumerable<P2[]> pieces) => Union(pieces.Select(p => (NetTopologySuite.Geometries.Geometry)ToPolygon(p)).ToArray());
+    public static Region Union(IEnumerable<P2[]> pieces)
+    {
+        var all = pieces as IReadOnlyList<P2[]> ?? pieces.ToList();
+        if (all.Count < 300) return Union(all.Select(p => (NetTopologySuite.Geometries.Geometry)ToPolygon(p)).ToArray());
+        // a whole town: neighbourhoods first, several at a time, then those together
+        var tiles = new SortedDictionary<(int, int), List<P2[]>>();
+        foreach (var p in all)
+        {
+            var key = ((int)Math.Floor(p[0].X / 150), (int)Math.Floor(p[0].Z / 150));
+            if (tiles.TryGetValue(key, out var l)) l.Add(p); else tiles[key] = [p];
+        }
+        var parts = Each(tiles.Values.ToList(), t => Union(t.Select(p => (NetTopologySuite.Geometries.Geometry)ToPolygon(p)).ToArray()));
+        return Union(parts);
+    }
 
     public static Region Union(params Region[] regions) => Union(regions.Where(r => !r.IsEmpty).Select(To).ToArray());
 

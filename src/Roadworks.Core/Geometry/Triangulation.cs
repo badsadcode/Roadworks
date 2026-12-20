@@ -222,7 +222,7 @@ internal sealed class Triangulation
         while (true)
         {
             int r = _v[3 * t + (i + 1) % 3], l = _v[3 * t + (i + 2) % 3];
-            if (_c[3 * t + i]) throw new InvalidOperationException("Two fixed edges cross.");
+            if (_c[3 * t + i]) throw new InvalidOperationException($"Two fixed edges cross: {pa.ToP2()} to {pb.ToP2()} and {_p[r].ToP2()} to {_p[l].ToP2()}.");
             if (Exact.Orient(pa, pb, _p[r]) == 0 || Exact.Orient(pa, pb, _p[l]) == 0) throw new InvalidOperationException("A vertex lies on a fixed edge.");
             crossed.Enqueue((r, l));
             int u = _n[3 * t + i];

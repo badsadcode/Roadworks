@@ -1,0 +1,158 @@
+{
+  "format": "roadworks-recipe",
+  "version": 1,
+  "name": "driveways",
+  "seed": 0,
+  "types": [],
+  "nodes": [
+    {
+      "id": "w",
+      "at": [-50, 0],
+      "kind": "open_end",
+      "corner_radius": 6
+    },
+    {
+      "id": "a",
+      "at": [-18, 0],
+      "kind": "auto",
+      "corner_radius": 6
+    },
+    {
+      "id": "b",
+      "at": [14, 0],
+      "kind": "auto",
+      "corner_radius": 6
+    },
+    {
+      "id": "e",
+      "at": [50, 0],
+      "kind": "open_end",
+      "corner_radius": 6
+    },
+    {
+      "id": "c",
+      "at": [-18, 24],
+      "kind": "auto",
+      "corner_radius": 6
+    },
+    {
+      "id": "d",
+      "at": [14, 26],
+      "kind": "auto",
+      "corner_radius": 6
+    },
+    {
+      "id": "f",
+      "at": [14, -24],
+      "kind": "auto",
+      "corner_radius": 6
+    }
+  ],
+  "roads": [
+    {
+      "id": "w_a",
+      "from": "w",
+      "to": "a",
+      "type": "green_street",
+      "via": [],
+      "curve": "straight",
+      "bend_radius": 15,
+      "structure": "ground",
+      "driveway": false
+    },
+    {
+      "id": "a_b",
+      "from": "a",
+      "to": "b",
+      "type": "green_street",
+      "via": [],
+      "curve": "straight",
+      "bend_radius": 15,
+      "structure": "ground",
+      "driveway": false
+    },
+    {
+      "id": "b_e",
+      "from": "b",
+      "to": "e",
+      "type": "green_street",
+      "via": [],
+      "curve": "straight",
+      "bend_radius": 15,
+      "structure": "ground",
+      "driveway": false
+    },
+    {
+      "id": "a_c",
+      "from": "a",
+      "to": "c",
+      "type": "forest_track",
+      "via": [],
+      "curve": "straight",
+      "bend_radius": 15,
+      "structure": "ground",
+      "driveway": true
+    },
+    {
+      "id": "b_d",
+      "from": "b",
+      "to": "d",
+      "type": "forest_track",
+      "via": [],
+      "curve": "straight",
+      "bend_radius": 15,
+      "structure": "ground",
+      "driveway": true
+    },
+    {
+      "id": "c_d",
+      "from": "c",
+      "to": "d",
+      "type": "forest_track",
+      "via": [],
+      "curve": "straight",
+      "bend_radius": 15,
+      "structure": "ground",
+      "driveway": true
+    },
+    {
+      "id": "f_b",
+      "from": "f",
+      "to": "b",
+      "type": "cobbled_street",
+      "via": [],
+      "curve": "straight",
+      "bend_radius": 15,
+      "structure": "ground",
+      "driveway": true
+    }
+  ],
+  "areas": [
+    {
+      "id": "bays",
+      "kind": "car_park",
+      "outline": [[-12, 3],[7, 3],[7, 8],[-12, 8]
+      ],
+      "height": 0.15,
+      "kerb": 0.15,
+      "join": 1.5,
+      "over_roads": false,
+      "open_to_road": true,
+      "bays": false
+    },
+    {
+      "id": "along",
+      "kind": "car_park",
+      "outline": [[-40, -3],[-5, -3],[-5, -5.6],[-40, -5.6]
+      ],
+      "height": 0.15,
+      "kerb": 0.15,
+      "join": 1.5,
+      "over_roads": false,
+      "open_to_road": true,
+      "bays": false
+    }
+  ],
+  "crossings": [],
+  "kerb_drops": []
+}

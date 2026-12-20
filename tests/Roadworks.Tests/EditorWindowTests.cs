@@ -43,6 +43,7 @@ public class EditorWindowTests
     [Fact]
     public async Task Roads_can_be_drawn_moved_and_undone_with_mouse_and_keys()
     {
+        bool finished = false;
         using var session = HeadlessUnitTestSession.StartNew(typeof(EditorWindowTests));
         await session.Dispatch(async () =>
         {
@@ -62,7 +63,7 @@ public class EditorWindowTests
 
             // a square, a crossing
             w.KeyPressQwerty(PhysicalKey.Digit3, RawInputModifiers.None);
-            foreach (var p in new P2[] { new(10, 20), new(55, 24), new(50, 55), new(8, 50) }) Click(w, p);
+            foreach (var p in new P2[] { new(12, 11), new(58, 20.3), new(50, 55), new(8, 50) }) Click(w, p);
             w.KeyPressQwerty(PhysicalKey.Enter, RawInputModifiers.None);
             Assert.Single(d.Recipe.Areas);
             w.KeyPressQwerty(PhysicalKey.Digit6, RawInputModifiers.None);
@@ -87,6 +88,8 @@ public class EditorWindowTests
             Directory.CreateDirectory(folder);
             using (var frame = w.CaptureRenderedFrame()!) frame.Save(Path.Combine(folder, "editor.png"));
             Assert.Empty(ResultCheck.Check(Roadbuilder.Build(d.Snapshot())));
+            return finished = true; // a result, or Dispatch would hand back a task within a task and nobody would wait for this
         }, CancellationToken.None);
+        Assert.True(finished);
     }
 }

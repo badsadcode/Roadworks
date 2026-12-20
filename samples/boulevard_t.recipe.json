@@ -38,7 +38,9 @@
       "type": "boulevard",
       "via": [],
       "curve": "straight",
-      "bend_radius": 15
+      "bend_radius": 15,
+      "structure": "ground",
+      "driveway": false
     },
     {
       "id": "c_e180",
@@ -47,7 +49,9 @@
       "type": "boulevard",
       "via": [],
       "curve": "straight",
-      "bend_radius": 15
+      "bend_radius": 15,
+      "structure": "ground",
+      "driveway": false
     },
     {
       "id": "c_e90",
@@ -56,7 +60,12 @@
       "type": "urban_street",
       "via": [],
       "curve": "straight",
-      "bend_radius": 15
+      "bend_radius": 15,
+      "structure": "ground",
+      "driveway": false
     }
-  ]
+  ],
+  "areas": [],
+  "crossings": [],
+  "kerb_drops": []
 }

@@ -26,6 +26,11 @@ public class RandomTests(ITestOutputHelper output)
         Assert.All(new ulong[] { 574, 898, 10235, 504560, 2002821 }, seed => Assert.Null(Torture.Try(seed, false)));
 
     [Fact]
+    public void Seams_that_once_failed_stay_fixed() =>
+        // points on the two sides of a seam that did not meet, or met so badly that a triangle flipped; 233: outlines that never settled
+        Assert.All(new ulong[] { 5, 63, 105, 176, 187, 191, 225, 230, 233, 285, 332, 369, 481, 605, 1057, 1066, 10223, 12115 }, seed => Assert.Null(Torture.Try(seed)));
+
+    [Fact]
     public void Neighbouring_seeds_give_different_networks()
     {
         // they once did not: each was the last one's sequence moved by one place

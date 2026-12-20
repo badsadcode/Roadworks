@@ -32,7 +32,9 @@
       "type": "boulevard",
       "via": [],
       "curve": "straight",
-      "bend_radius": 15
+      "bend_radius": 15,
+      "structure": "ground",
+      "driveway": false
     },
     {
       "id": "b_c",
@@ -41,7 +43,12 @@
       "type": "residential_street",
       "via": [],
       "curve": "straight",
-      "bend_radius": 15
+      "bend_radius": 15,
+      "structure": "ground",
+      "driveway": false
     }
-  ]
+  ],
+  "areas": [],
+  "crossings": [],
+  "kerb_drops": []
 }
